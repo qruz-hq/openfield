@@ -54,14 +54,12 @@ export function PromptCard({
         resting && "opacity-45",
       )}
     >
-      {sketch ? null : (
-        <ReferenceRow
-          store={store}
-          model={model}
-          pending={uploads.pending}
-          onUpload={(files) => void uploads.upload(files)}
-        />
-      )}
+      <ReferenceRow
+        store={store}
+        model={model}
+        pending={uploads.pending}
+        onUpload={(files) => void uploads.upload(files)}
+      />
       <textarea
         ref={text}
         // Sketch & point's placeholder runs to two lines.

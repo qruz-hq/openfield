@@ -106,7 +106,9 @@ export async function saveUpload(svc: Services, file: Blob): Promise<UploadRespo
     // reply is always kind 'uploaded' (§8.3).
     const existing = findLiveAssetBySha256(db, staged.sha256, "uploaded");
     // An upload was never made by a job, so it never ran again after a restart.
-    if (existing) return { asset: toAsset(existing, isFavourite(db, existing.id), false), duplicate: true };
+    if (existing) {
+      return { asset: toAsset(existing, isFavourite(db, existing.id), false), duplicate: true, added: false };
+    }
   }
   const row = insertAsset(db, {
     id: staged.assetId,
@@ -121,5 +123,9 @@ export async function saveUpload(svc: Services, file: Blob): Promise<UploadRespo
   });
   const rung = THUMB_RUNGS[svc.settings.get().feedZoom] ?? 456;
   svc.thumbs.warm(row, Thumbs.sizeFor({ h: rung }));
-  return { asset: toAsset(getAsset(db, row.id) ?? row, false, false), duplicate: staged.duplicate };
+  return {
+    asset: toAsset(getAsset(db, row.id) ?? row, false, false),
+    duplicate: staged.duplicate,
+    added: true,
+  };
 }

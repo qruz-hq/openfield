@@ -402,7 +402,7 @@ test("an Edit node in Sketch & point: marks drawn in the window, listed in its s
   ).toBeVisible();
 });
 
-test("an Edit node's settings switch to Sketch & point: the wired mask goes, references stay home", async ({
+test("an Edit node's settings switch to Sketch & point: the wired mask goes, references stay", async ({
   page,
   request,
 }) => {
@@ -488,18 +488,15 @@ test("an Edit node's settings switch to Sketch & point: the wired mask goes, ref
     0,
   );
 
-  // Sketch & point: the link into the Mask input goes with it, and the references are left out.
+  // Sketch & point: the link into the Mask input goes with it, and the references go with the marks.
   await other.click();
   await expect(other).toHaveAttribute("aria-checked", "true");
   await expect(handleOf(page, aliases.e!, "target", "mask")).toHaveCount(0);
   await expect(settings.getByText("No marks yet. Add them to point at what to change.")).toBeVisible();
-  await expect(settings.getByRole("button", { name: "Add a reference image" })).toHaveCount(0);
+  await expect(settings.getByRole("button", { name: "Add a reference image" })).toBeVisible();
   const refs = handleOf(page, aliases.e!, "target", "input_images");
-  await expect(refs).toHaveAttribute(
-    "aria-label",
-    "Reference images ×n. Sketch & point doesn't use reference images",
-  );
-  await expect(refs).toHaveClass(/of-port-off/);
+  await expect(refs).toHaveAttribute("aria-label", "Reference images ×n");
+  await expect(refs).not.toHaveClass(/of-port-off/);
   await expect.poll(savedNode).toEqual({ mode: "sketch", into: ["image", "input_images"] });
 
   // One undo brings back painting and the mask's link together. Keys pressed in the settings never
@@ -511,7 +508,7 @@ test("an Edit node's settings switch to Sketch & point: the wired mask goes, ref
   await expect(settings.getByRole("button", { name: "Add a reference image" })).toBeVisible();
   await expect.poll(savedNode).toEqual({ mode: null, into: ["image", "input_images", "mask"] });
 
-  // Again, then run: the prompt alone, on the image alone.
+  // Again, then run: the prompt, on the image and its reference.
   await other.click();
   await expect.poll(savedNode).toEqual({ mode: "sketch", into: ["image", "input_images"] });
   await settings.getByRole("button", { name: /^Run/ }).click();

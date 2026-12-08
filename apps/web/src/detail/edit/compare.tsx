@@ -171,7 +171,16 @@ function CompareHandle({
   const x = frame.image.left + split * frame.image.width;
   if (x < 0 || x > frame.width) return null;
 
-  const clamp = (value: number) => Math.min(1, Math.max(0, value));
+  // Zoomed in, only part of the image is on screen: the handle stops at its edges. Past them it
+  // would leave the screen mid-drag, and with it the pointer it holds, so the release went
+  // unnoticed and the split kept following the mouse.
+  const low = Math.max(0, -frame.image.left / frame.image.width);
+  const high = Math.min(1, (frame.width - frame.image.left) / frame.image.width);
+  const clamp = (value: number) => Math.min(high, Math.max(low, value));
+  const clampKey = (value: number) => Math.min(1, Math.max(0, value));
+  const end = () => {
+    drag.current = null;
+  };
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
     // The handle's own drag: the image under it mustn't pan.
@@ -183,10 +192,12 @@ function CompareHandle({
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const start = drag.current;
     if (!start || start.id !== event.pointerId) return;
+    // The button came up where we couldn't hear it: the drag is over.
+    if ((event.buttons & 1) === 0) return end();
     onSplitChange(clamp(start.split + (event.clientX - start.x) / frame.image.width));
   };
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
-    if (drag.current?.id === event.pointerId) drag.current = null;
+    if (drag.current?.id === event.pointerId) end();
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = event.shiftKey ? SPLIT_STEP * 10 : SPLIT_STEP;
@@ -204,7 +215,7 @@ function CompareHandle({
     // Ahead of the view's own arrows, which would step to another image.
     event.preventDefault();
     event.stopPropagation();
-    onSplitChange(clamp(next));
+    onSplitChange(clampKey(next));
   };
 
   const percent = Math.round(split * 100);
@@ -222,6 +233,7 @@ function CompareHandle({
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
+      onLostPointerCapture={end}
       onKeyDown={onKeyDown}
       className="pointer-events-auto absolute top-0 flex h-full w-32 -translate-x-1/2 cursor-ew-resize touch-none flex-col items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       style={{ left: x }}

@@ -1742,7 +1742,6 @@
         "style": "Style",
         "many": "{name} ×n",
         "noReferences": "This model doesn't take reference images",
-        "sketchNoReferences": "Sketch & point doesn't use reference images",
         "startFrame": "Start frame",
         "endFrame": "End frame",
         "video": "Video",
@@ -2004,7 +2003,7 @@
         "prompts": "Variations takes at most {max} prompts. This has {count}.",
         "promptLine": "Each Variations prompt can be at most {max} characters. Prompt {index} has {count}.",
         "models": "Variations takes at most {max} models. This has {count}.",
-        "marksImage": "Marks go on the image being edited, as Sketch & point doesn't send reference images. Mark {index} is on image {image}: leave its image out or set it to 1."
+        "marksImage": "Marks go on the image being edited. Mark {index} is on image {image}: leave its image out or set it to 1."
       },
       "whichLayer": "{node} has an output per layer. Say which one: {ports}.",
       "sketchMask": "{node} points with marks, so it has no mask input. Paint a mask in it first to connect one."
@@ -2196,6 +2195,14 @@
       "recreating": "{count, plural, one {Recreating # image.} other {Recreating # images.}}",
       "recreatingVideo": "{count, plural, one {Recreating # video.} other {Recreating # videos.}}",
       "preparingDownload": "{count, plural, one {Getting # image ready.} other {Getting # images ready.}}"
+    },
+    "upload": {
+      "button": "Upload",
+      "drop": "Drop images to add them to your library",
+      "dropInto": "Drop images to add them to {folder}",
+      "types": "JPG, PNG, WebP or HEIC",
+      "added": "{count, plural, one {Added # image.} other {Added # images.}}",
+      "alreadyThere": "{count, plural, one {This image is already in your library.} other {These images are already in your library.}}"
     },
     "emptyStates": {
       "favorites": {

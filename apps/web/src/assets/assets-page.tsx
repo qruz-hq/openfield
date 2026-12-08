@@ -26,6 +26,7 @@ import { useSelection } from "./selection";
 import { SelectionBar } from "./selection-bar";
 import { focusLibrarySearch, LibrarySidebar } from "./sidebar";
 import { useLibraryTree } from "./tree";
+import { DropOverlay, useFileDrop, useLibraryUpload } from "./upload";
 
 // /assets, /assets/favourites, /assets/trash and /assets/folder/:id (§2.8, design Q1RlD, s5XLm,
 // axD2H, nvzy5): the sidebar, then the view's header, its filters and the grid. Clicking an image
@@ -56,6 +57,10 @@ export function AssetsPage() {
     () => (folderNode ? { id: folderNode.folder.id, name: folderNode.folder.name } : undefined),
     [folderNode],
   );
+  const upload = useLibraryUpload(folder);
+  // Uploads land in All images, or in the open folder; never in Favorites or the Trash.
+  const canUpload = !query.q && (view === "all" || (view === "folder" && folder !== undefined));
+  const drop = useFileDrop((files) => void upload.upload(files), canUpload);
   const filtered = isFiltered(query);
   // The filter row opens with the Filter button, and by itself while anything is searched (§2.8).
   const filtersOpen = view !== "trash" && (filtersWanted || filtered);
@@ -135,7 +140,8 @@ export function AssetsPage() {
   return (
     <div className="flex min-h-0 flex-1">
       <LibrarySidebar route={route} tree={tree.data} actions={folderActions} />
-      <section aria-label={title} className="relative ml-px flex min-w-0 flex-1 flex-col">
+      <section aria-label={title} className="relative ml-px flex min-w-0 flex-1 flex-col" {...drop.handlers}>
+        {upload.picker}
         <div className="flex shrink-0 flex-col px-25">
           <LibraryHeader
             query={query}
@@ -152,6 +158,7 @@ export function AssetsPage() {
             }
             onEmptyTrash={() => actions.emptyTrash(counts?.trash ?? total ?? 0)}
             onOpenFolder={folderActions.open}
+            upload={canUpload ? upload : undefined}
           />
           {filtersOpen ? <FilterRow route={route} tree={tree.data} summary={summary.data} /> : null}
         </div>
@@ -189,10 +196,12 @@ export function AssetsPage() {
             activeId={assetId}
             onOpen={openDetail}
             onOpenFolder={folderActions.open}
-            empty={<LibraryEmpty route={route} folderName={folder?.name} />}
+            // Under the drop overlay nothing else should read through.
+            empty={drop.over ? null : <LibraryEmpty route={route} folderName={folder?.name} />}
           />
         )}
         <SelectionBar view={view} folder={folder} actions={actions} />
+        {drop.over ? <DropOverlay folderName={folder?.name} /> : null}
       </section>
       <FolderMenuHost tree={tree.data} actions={folderActions} />
       <ConfirmHost />

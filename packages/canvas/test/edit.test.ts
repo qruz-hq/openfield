@@ -37,7 +37,7 @@ const textOnly: ModelListItem = {
   modelId: "words",
   capabilities: { ...banana.capabilities, ops: { ...banana.capabilities.ops, imageEdit: false } },
 };
-/** A model that reads marks and takes no references: Sketch & point never sends any. */
+/** A model that reads marks and takes references, as Seedream does. */
 const marker: ModelListItem = {
   ...banana,
   key: "byteplus:marker",
@@ -47,11 +47,21 @@ const marker: ModelListItem = {
   capabilities: {
     ...banana.capabilities,
     marks: { kinds: ["point", "box"], max: 20 },
+  },
+};
+/** The same, but one that takes no references. */
+const lonelyMarker: ModelListItem = {
+  ...marker,
+  key: "byteplus:lonely-marker",
+  modelId: "lonely-marker",
+  displayName: "Lonely marker",
+  capabilities: {
+    ...marker.capabilities,
     references: { ...banana.capabilities.references, supported: false },
   },
 };
 const ctx = buildEngineContext(
-  [banana, painter, textOnly, marker],
+  [banana, painter, textOnly, marker, lonelyMarker],
   { defaultModel: banana.key, defaultBatch: 1, defaultAspect: null },
   undefined,
 );
@@ -399,7 +409,7 @@ describe("the Edit node", () => {
     ]);
   });
 
-  test("sketching, its references stay drawn but unsent, as on the Edit tab", async () => {
+  test("sketching, its references go with the marks, as on the Edit tab", async () => {
     const point = { kind: "point" as const, at: { x: 0.5, y: 0.5 } };
     const withRef = (params: Record<string, unknown>, ref = OTHER) =>
       docOf(
@@ -407,31 +417,23 @@ describe("the Edit node", () => {
         [edge("e1", "u", "images", "e", "image"), edge("e2", "r", "images", "e", "input_images")],
       );
     const sketch = { mode: "sketch", marks: [point] };
-    // The port stays on the rail, linked, and says why it's dimmed.
+    // The port is on the rail and in use.
     expect(
-      specRegistry.nodePorts(withRef(sketch), "e", "in").find((p) => p.id === "input_images"),
-    ).toMatchObject({
-      unused: "canvas.nodes.ports.sketchNoReferences",
-    });
-    // Nothing stops the run on references the model can't take, and none go with it.
+      specRegistry.nodePorts(withRef(sketch), "e", "in").find((p) => p.id === "input_images")!.unused,
+    ).toBeUndefined();
+    // The reference goes as one, with the marks and no mask.
     const plan = await compile(withRef(sketch));
     expect(plan.blocked).toEqual({});
     const { item } = plan.items.find((i) => i.item.nodeId === "e")!;
-    expect(item.inputs.map((i) => i.port)).toEqual(["image"]);
+    expect(item.inputs.map((i) => i.port)).toEqual(["image", "input_images"]);
     expect(item.calls[0]!.marks).toEqual([point]);
     expect(item.calls[0]!.mask).toBeUndefined();
-    // A new reference doesn't put it out of date, so it doesn't run (and bill) again.
+    // Another reference is another edit.
     const fp = async (doc: DocSlice) => (await fingerprintsOf(doc)).e;
-    expect(await fp(withRef(sketch, MASK))).toBe(await fp(withRef(sketch)));
-    const done = await ran(withRef(sketch), "e", [BASE]);
-    const swapped = { ...done, params: { ...done.params, r: { assetIds: [MASK] } } };
-    expect((await evaluate(swapped)).get("e")!.upToDate).toBe(true);
-    // Painting again, the same model's references are in the way once more.
-    const paint = await evaluate(withRef({}));
-    expect(paint.get("e")!.blocker).toMatchObject({ kind: "references_unsupported" });
-    expect(
-      specRegistry.nodePorts(withRef({}), "e", "in").find((p) => p.id === "input_images")!.unused,
-    ).toBeUndefined();
+    expect(await fp(withRef(sketch, MASK))).not.toBe(await fp(withRef(sketch)));
+    // A model that takes none says so, as it does when painting.
+    const lonely = await evaluate(withRef({ ...sketch, model: lonelyMarker.key }));
+    expect(lonely.get("e")!.blocker).toMatchObject({ kind: "references_unsupported" });
   });
 
   test("sketching, marks go on the image being edited only", () => {

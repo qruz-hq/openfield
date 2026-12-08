@@ -284,6 +284,10 @@ export async function bulk(
 
 const invalidateLists = () => queryClient.invalidateQueries({ queryKey: queryKeys.allAssets });
 const invalidateSummary = () => queryClient.invalidateQueries({ queryKey: libraryKeys.summaryRoot });
+
+/** Lists and counts again, after images arrive that no event announces (uploads). */
+export const refreshLibrary = () =>
+  Promise.all([queryClient.invalidateQueries({ queryKey: libraryKeys.lists }), invalidateSummary()]);
 const invalidateFolders = () => queryClient.invalidateQueries({ queryKey: libraryKeys.folders });
 const trashLists = () => ({ queryKey: libraryKeys.list({ trash: "1" }) });
 

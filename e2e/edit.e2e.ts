@@ -842,6 +842,56 @@ test("the new image is compared with the original, before and after or by what c
   await expect(toolbar(page)).toBeVisible();
 });
 
+test("zoomed in, the compare handle stops at the edge of the view and lets go when the button does", async ({
+  page,
+}) => {
+  await editable(page, unique("zoomed berries"));
+  const view = detail(page);
+  await paintAndDescribe(page, "Pale, dried berries");
+  await generateIn(page).click();
+  await expect(panelOf(page).getByText(/^Saved as 1 new image/)).toBeVisible({ timeout: 20_000 });
+  const handle = view.getByRole("slider", { name: "Drag to compare" });
+  const start = (await handle.boundingBox())!;
+  const y = start.y + start.height / 2;
+  const fitted = (await page.locator("[data-compare-after]").boundingBox())!.width;
+
+  // Zoom in on the handle, so only part of the image is on screen.
+  await page.mouse.move(start.x + start.width / 2, y);
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, -100);
+  await page.keyboard.up("Control");
+  await expect
+    .poll(async () => (await page.locator("[data-compare-after]").boundingBox())!.width)
+    .toBeGreaterThan(fitted * 1.5);
+  const media = (await view.getByRole("img").first().boundingBox())!;
+  const knob = (await handle.boundingBox())!;
+
+  // Dragged well past the right edge, it stays on screen at the edge.
+  await page.mouse.move(knob.x + knob.width / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(media.x + media.width + 80, y, { steps: 20 });
+  await expect(handle).toBeVisible();
+  const atEdge = (await handle.boundingBox())!;
+  expect(atEdge.x + atEdge.width / 2).toBeLessThanOrEqual(media.x + media.width);
+  await page.mouse.up();
+  const value = await handle.getAttribute("aria-valuenow");
+
+  // With the button up, moving across the image leaves it where it was let go.
+  await page.mouse.move(knob.x - 200, y, { steps: 20 });
+  await page.mouse.move(knob.x + knob.width / 2, y, { steps: 10 });
+  await expect(handle).toHaveAttribute("aria-valuenow", value!);
+
+  // Panning the image ends with the button too.
+  const image = page.locator("[data-compare-after]");
+  await page.mouse.move(knob.x - 150, y);
+  await page.mouse.down();
+  await page.mouse.move(knob.x - 90, y + 40, { steps: 6 });
+  await page.mouse.up();
+  const panned = (await image.boundingBox())!;
+  await page.mouse.move(knob.x - 300, y + 120, { steps: 10 });
+  expect((await image.boundingBox())!.x).toBeCloseTo(panned.x, 0);
+});
+
 test("a whole-image model says so, Keep the rest can be turned off, and the monthly limit asks first", async ({
   page,
 }) => {

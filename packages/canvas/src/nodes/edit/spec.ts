@@ -170,15 +170,10 @@ export const EDIT_PORTS: readonly PortSpec[] = [
 
 /**
  * Sketch & point's version of the rail: the Mask input is hidden and ignored, its slot kept. The
- * references stay drawn and linked for painting again, but go unsent, as on the Edit tab: the marks
- * are numbered on the image being edited alone.
+ * references go with the marks, as on the Edit tab; the marks stay on the image being edited.
  */
 const SKETCH_PORTS: readonly PortSpec[] = EDIT_PORTS.map((p) =>
-  p.id === "mask"
-    ? { ...p, hidden: true, keepSlot: true }
-    : p.id === "input_images"
-      ? { ...p, unused: "canvas.nodes.ports.sketchNoReferences" as const }
-      : p,
+  p.id === "mask" ? { ...p, hidden: true, keepSlot: true } : p,
 );
 
 /** A saved node that sketches rather than paints, from its raw params. */
@@ -354,10 +349,9 @@ export const editEngine: NodeEngine<EditParams> = {
     const model = ctx.model(key)!;
     // A model that can't edit is as good as missing here, as a video model is.
     if (!editsImages(model.capabilities)) return { kind: "model_unavailable", model: model.key };
-    // What the person has to fix whatever else is missing comes first (STANDING_BLOCKERS). Sketching
-    // sends no references, so none can be in the way.
+    // What the person has to fix whatever else is missing comes first (STANDING_BLOCKERS).
     const sketch = node.params.mode === "sketch";
-    const references = sketch ? null : referenceBlocker(model, imageCount(imagesOf(inputs, "input_images")));
+    const references = referenceBlocker(model, imageCount(imagesOf(inputs, "input_images")));
     if (references) return references;
     if (sketch) {
       if (!model.capabilities.marks) return { kind: "marks_unsupported", model: model.key };
@@ -394,8 +388,7 @@ export const editEngine: NodeEngine<EditParams> = {
     const resolved = resolveFor(model, p, p.batch);
     const base = imagesOf(inputs, "image");
     const mask = sentMask(node, inputs);
-    // Sketching, the marks point at the image being edited alone, so references stay home.
-    const references = p.mode === "sketch" ? [] : imagesOf(inputs, "input_images");
+    const references = imagesOf(inputs, "input_images");
     // As the server decides (core adapterOpFor): an inpaint where the model takes the mask, else a
     // whole-image edit. The mask goes either way, so the server can put back what's outside it.
     const op = mask.length > 0 && model.capabilities.ops.inpaint ? "inpaint" : "edit";

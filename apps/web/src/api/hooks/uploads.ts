@@ -1,4 +1,11 @@
-import { formatBytes, t, UPLOAD_EXTENSIONS, UPLOAD_MAX_BYTES, type UploadResponse } from "@openfield/core";
+import {
+  formatBytes,
+  t,
+  UPLOAD_EXTENSIONS,
+  UPLOAD_MAX_BYTES,
+  UPLOAD_MIME_TYPES,
+  type UploadResponse,
+} from "@openfield/core";
 import { api, call } from "../client";
 import { ApiError } from "../raw";
 
@@ -7,6 +14,11 @@ import { ApiError } from "../raw";
 
 /** For <input type="file" accept>. */
 export const UPLOAD_ACCEPT = UPLOAD_EXTENSIONS.join(",");
+
+/** Whether a picked or dropped file is an image we take, by its type or else its name. */
+export const isImageFile = (file: File) =>
+  (UPLOAD_MIME_TYPES as readonly string[]).includes(file.type) ||
+  UPLOAD_EXTENSIONS.some((ext) => file.name.toLowerCase().endsWith(ext));
 
 export function uploadImage(file: File): Promise<UploadResponse> {
   // Checked here too: past the server's limit the request never reaches a route that could say why.
@@ -28,19 +40,23 @@ export function uploadImage(file: File): Promise<UploadResponse> {
 
 /**
  * Uploads in order, one at a time so the library keeps the order they were picked in. Returns the
- * images that made it and the files that didn't, with why.
+ * images that made it, which of them were earlier uploads coming back (nothing new in the
+ * library), and the files that didn't, with why.
  */
 export async function uploadImages(
   files: readonly File[],
-): Promise<{ assetIds: string[]; failed: { file: File; error: unknown }[] }> {
+): Promise<{ assetIds: string[]; duplicates: string[]; failed: { file: File; error: unknown }[] }> {
   const assetIds: string[] = [];
+  const duplicates: string[] = [];
   const failed: { file: File; error: unknown }[] = [];
   for (const file of files) {
     try {
-      assetIds.push((await uploadImage(file)).asset.id);
+      const { asset, added } = await uploadImage(file);
+      assetIds.push(asset.id);
+      if (!added) duplicates.push(asset.id);
     } catch (error) {
       failed.push({ file, error });
     }
   }
-  return { assetIds, failed };
+  return { assetIds, duplicates, failed };
 }

@@ -329,6 +329,14 @@ test("marks drawn on the image, measured against the design, then sent with the 
   await page.keyboard.press("Escape");
   await expect(popover).toHaveCount(0);
 
+  // Remove in the popover takes the mark away. A throwaway second box, so the rest runs as before.
+  await drag(page, await at(page, 0.6, 0.2), await at(page, 0.9, 0.4));
+  const second = page.getByRole("dialog", { name: "Mark 2 · Box" });
+  await expect(second).toBeVisible();
+  await second.getByRole("button", { name: "Remove mark 2" }).click();
+  await expect(second).toHaveCount(0);
+  await expect(view.locator('[data-mark-chip="2"]')).toHaveCount(0);
+
   // Mark 2: an amber point, its colour set on the toolbar's swatch first.
   await toolbar.getByRole("button", { name: "Mark color" }).click();
   await page.getByRole("button", { name: "Use #E8A33D" }).click();
@@ -401,6 +409,21 @@ test("marks drawn on the image, measured against the design, then sent with the 
     .fill("Turn the vase in mark 1 into red brushed steel, make the berries at mark 2 amber.");
   await expect(generate).toBeEnabled();
   await expect(generate).toContainText(/~\$0\.045/);
+  // A reference image goes with the marks, after the image being edited.
+  const photo = await page.evaluate(async () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 64;
+    canvas.height = 64;
+    const g = canvas.getContext("2d")!;
+    g.fillStyle = "#8a8f96";
+    g.fillRect(0, 0, 64, 64);
+    const blob = await new Promise<Blob>((resolve) => canvas.toBlob((b) => resolve(b!), "image/png"));
+    return Array.from(new Uint8Array(await blob.arrayBuffer()));
+  });
+  await panel
+    .locator('input[type="file"]')
+    .setInputFiles({ name: "steel.png", mimeType: "image/png", buffer: Buffer.from(photo) });
+  await expect(panel.locator("[data-reference]")).toHaveCount(1);
   const firstEdit = page.waitForRequest((r) => r.url().endsWith("/api/edit") && r.method() === "POST");
   await generate.click();
   const body = (await firstEdit).postDataJSON() as {
@@ -408,6 +431,7 @@ test("marks drawn on the image, measured against the design, then sent with the 
     model: string;
     base: { assetId: string };
     mask?: unknown;
+    references?: { assetId: string }[];
     marks: {
       kind: string;
       from?: { x: number; y: number };
@@ -419,6 +443,7 @@ test("marks drawn on the image, measured against the design, then sent with the 
   };
   expect(body).toMatchObject({ op: "edit", model: PRO, base: { assetId: id } });
   expect(body.mask).toBeUndefined();
+  expect(body.references).toHaveLength(1);
   expect(body.marks.map((m) => m.kind)).toEqual(["box", "point", "stroke"]);
   const box = body.marks[0]!;
   expect(box).toMatchObject({ color: "#C8102E", material: "Brushed steel" });

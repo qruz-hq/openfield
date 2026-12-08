@@ -44,7 +44,7 @@ import { openOnMark } from "./mask-window";
 //
 // On a model that reads marks, the switch between Paint area and Sketch & point comes first (design
 // RIMVE6Wb5c). In Sketch & point (design ILw0tWC0ex) the Marks card takes the Mask card's place,
-// there are no references (they aren't sent), the marks are listed under the model without the lines
+// the references go with the marks as when painting, the marks are listed under the model without the lines
 // sent with the prompt, there's no aspect ratio, and Keep the rest is off by default with just its
 // switch. A model that can't read marks goes back to painting, as the Edit tab does.
 
@@ -105,7 +105,7 @@ export function EditInspector({ nodeId }: { nodeId: string }) {
         value={params.prompt}
         onChange={(prompt) => setParams({ prompt }, "prompt")}
         references={!!model?.capabilities.references.supported}
-        referenceRow={!sketch}
+        referenceRow
         // Words typed before a Prompt node was linked still go after its words, until cleared.
         placeholder={t(
           analysis?.upstreamText ? "canvas.nodes.generate.promptPlaceholder" : "edit.prompt.placeholder",

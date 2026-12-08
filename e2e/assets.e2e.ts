@@ -477,3 +477,81 @@ test("delete moves to the trash, restore puts folders and favourite back, and th
   expect(queryDb(home, "select folder_id from asset_folders where asset_id = ?", ids[0]!)).toHaveLength(2);
   expect(queryDb(home, "select asset_id from favourites where asset_id = ?", ids[0]!)).toHaveLength(1);
 });
+
+/** A small PNG of one random colour, so each upload is new to the library. */
+async function freshPng(page: Page): Promise<number[]> {
+  return page.evaluate(async () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 64;
+    canvas.height = 64;
+    const g = canvas.getContext("2d")!;
+    g.fillStyle = `hsl(${Math.floor(Math.random() * 360)} 70% ${20 + Math.floor(Math.random() * 60)}%)`;
+    g.fillRect(0, 0, 64, 64);
+    const blob = await new Promise<Blob>((resolve) => canvas.toBlob((b) => resolve(b!), "image/png"));
+    return Array.from(new Uint8Array(await blob.arrayBuffer()));
+  });
+}
+
+test("Upload adds photos to All images, and files dropped on a folder go into it", async ({ page }) => {
+  const token = await sessionToken(page.request);
+  const name = unique("Uploads");
+  await api(page.request, token, "POST", "/api/folders", { name });
+
+  await page.goto("/assets");
+  const before = await viewCount(page, "All images");
+  const photo = Buffer.from(await freshPng(page));
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Upload", exact: true }).click();
+  await (await chooser).setFiles({ name: "photo.png", mimeType: "image/png", buffer: photo });
+  await expect(toasts(page)).toContainText("Added 1 image.");
+  await expect(viewLink(page, "All images")).toHaveText(new RegExp(`${before + 1}$`));
+
+  // The same photo again is the one already there.
+  const again = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Upload", exact: true }).click();
+  await (await again).setFiles({ name: "photo copy.png", mimeType: "image/png", buffer: photo });
+  await expect(toasts(page)).toContainText("This image is already in your library.");
+  await expect(viewLink(page, "All images")).toHaveText(new RegExp(`${before + 1}$`));
+
+  // A photo saved from an image made here is a new upload of its own, so it counts as added.
+  const madeId = await makeImage(page.request, token, unique("a saved render"));
+  const { asset: madeAsset } = await api<{ asset: { fileUrl: string } }>(
+    page.request,
+    token,
+    "GET",
+    `/api/assets/${madeId}`,
+  );
+  const made = await page.request.get(madeAsset.fileUrl, { headers: { [SESSION_HEADER]: token } });
+  expect(made.ok()).toBe(true);
+  await page.reload();
+  const withMade = await viewCount(page, "All images");
+  const saved = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Upload", exact: true }).click();
+  await (await saved).setFiles({ name: "render.png", mimeType: "image/png", buffer: await made.body() });
+  await expect(toasts(page)).toContainText("Added 1 image.");
+  await expect(viewLink(page, "All images")).toHaveText(new RegExp(`${withMade + 1}$`));
+
+  // Dropped from the desktop onto an open folder: into the library and into the folder.
+  await openFolder(page, name);
+  const bytes = await freshPng(page);
+  const files = await page.evaluateHandle((data) => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([new Uint8Array(data)], "dropped.png", { type: "image/png" }));
+    return transfer;
+  }, bytes);
+  const region = page.getByRole("region", { name });
+  await region.dispatchEvent("dragover", { dataTransfer: files });
+  await expect(page.getByTestId("library-drop")).toContainText(`Drop images to add them to ${name}`);
+  await region.dispatchEvent("drop", { dataTransfer: files });
+  await expect(page.getByTestId("library-drop")).toHaveCount(0);
+  await expect(toasts(page)).toContainText(`Added 1 image to ${name}.`);
+  // Off the row, so it shows its count rather than its menu.
+  await page.mouse.move(900, 500);
+  await expect(row(page, name)).toHaveAccessibleName(`${name} 1`);
+  await expect(page.getByRole("region", { name }).getByRole("gridcell")).toHaveCount(1);
+  await expect(viewLink(page, "All images")).toHaveText(new RegExp(`${withMade + 2}$`));
+
+  // Favorites and the Trash take no uploads.
+  await viewLink(page, "Favorites").click();
+  await expect(page.getByRole("button", { name: "Upload", exact: true })).toHaveCount(0);
+});
