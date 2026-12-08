@@ -56,7 +56,9 @@ export function toSeedreamBody(
   inputs: SeedreamInputs,
   opts: { fast: boolean },
 ): SeedreamBody {
-  const { prompt } = promptWithMarks(req.promptAfterPreset.trim(), req.marks);
+  const { prompt } = promptWithMarks(req.promptAfterPreset.trim(), req.marks, {
+    editWithReferences: req.op === "edit" && inputs.images.length > 1,
+  });
   const body: SeedreamBody = {
     model: spec.modelId,
     prompt,

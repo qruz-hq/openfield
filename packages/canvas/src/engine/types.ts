@@ -85,7 +85,7 @@ export interface PortSpec {
   gone?: boolean;
   /**
    * Inputs only: drawn dimmed and still linked, though the node doesn't read it in its current
-   * settings (an Edit node's references while it sketches). Says why in the port's tooltip, and what
+   * settings. Says why in the port's tooltip, and what
    * comes in on it doesn't count towards the node being up to date.
    */
   unused?: MessageKey;

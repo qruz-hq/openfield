@@ -316,6 +316,25 @@ describe("marks in the prompt", () => {
     } as Partial<GenerateRequest>);
     const body = toSeedreamBody(spec(PRO), req, { images: ["data:image/png;base64,AA"] }, { fast: false });
     expect(body.prompt).toContain("Image 1 <point>0 999</point>.");
+    expect(body.prompt).not.toContain("references");
+  });
+
+  test("an edit with references says Image 1 is the one to change, and the images go in order", async () => {
+    const req = await call(PRO, {
+      op: "edit",
+      prompt: "Make the vase look like the steel in image 2",
+      base: { assetId: newId(), role: "base" },
+      references: [{ assetId: newId(), role: "subject" }],
+      marks: [{ kind: "box", from: { x: 0.1, y: 0.1 }, to: { x: 0.5, y: 0.5 } }],
+    } as Partial<GenerateRequest>);
+    const images = ["data:image/png;base64,BASE", "data:image/png;base64,REF"];
+    const body = toSeedreamBody(spec(PRO), req, { images }, { fast: false });
+    expect(body.image).toEqual(images);
+    expect(body.prompt).toBe(
+      "Make the vase look like the steel in image 2\n\n" +
+        "Marked places:\n1. Image 1 <bbox>100 100 500 500</bbox>.\n\n" +
+        "Change Image 1. The other images are references.",
+    );
   });
 });
 

@@ -138,7 +138,7 @@ async function storeMask(
   }
   if (staged.duplicate) {
     const existing = findLiveMask(db, staged.sha256, base.id);
-    if (existing) return { asset: toAsset(existing, false, false), duplicate: true };
+    if (existing) return { asset: toAsset(existing, false, false), duplicate: true, added: false };
   }
   // Drawn on the image, so it hangs off it in the lineage. The library, the feed and the image's
   // own list of what was made from it all leave masks out.
@@ -155,7 +155,7 @@ async function storeMask(
     parentAssetId: base.id,
     rootAssetId: base.rootAssetId,
   });
-  return { asset: toAsset(row, false, false), duplicate: staged.duplicate };
+  return { asset: toAsset(row, false, false), duplicate: staged.duplicate, added: true };
 }
 
 /** A live image that can be edited with a mask, or a refusal naming `field`. */

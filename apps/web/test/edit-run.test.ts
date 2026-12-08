@@ -57,6 +57,7 @@ afterAll(() => {
 const saved = (id: string): UploadResponse => ({
   asset: { ...asset(at(0), { id, kind: "mask" }), deletedAt: null } as UploadResponse["asset"],
   duplicate: false,
+  added: true,
 });
 const refusal = (status: number, field: string, userMessage: string) =>
   Response.json(

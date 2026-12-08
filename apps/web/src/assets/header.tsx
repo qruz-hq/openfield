@@ -21,6 +21,7 @@ import { Fragment, type ReactNode } from "react";
 import { startNewFolder } from "./folder-actions";
 import { openFolderMenu } from "./folder-menu";
 import { COLUMNS_BY_ZOOM } from "./layout";
+import { type LibraryUpload, UploadButton } from "./upload";
 
 // Library / Header / {Folder, Folder / Deep, Trash, Search} (design PEPQO, y3xNHk, TYC2O, X2HLS):
 // 64 tall, the title and its count on the left, the view's tools on the right.
@@ -38,6 +39,8 @@ export interface LibraryHeaderProps {
   trashNote?: string;
   onEmptyTrash?: () => void;
   onOpenFolder: (id: string) => void;
+  /** All images and folders only. */
+  upload?: LibraryUpload;
 }
 
 export function LibraryHeader({
@@ -51,6 +54,7 @@ export function LibraryHeader({
   trashNote,
   onEmptyTrash,
   onOpenFolder,
+  upload,
 }: LibraryHeaderProps) {
   const searching = Boolean(query.q);
   const path = query.view === "folder" && query.folderId && tree ? folderPath(tree, query.folderId) : [];
@@ -102,6 +106,7 @@ export function LibraryHeader({
     title = folder ? <Breadcrumb path={path} onOpen={onOpenFolder} /> : null;
     tools = (
       <>
+        {upload ? <UploadButton upload={upload} /> : null}
         <Button
           variant="secondary"
           size="s"
@@ -126,6 +131,12 @@ export function LibraryHeader({
     title = <Title>{t(query.view === "favourites" ? "assets.views.favorites" : "assets.views.all")}</Title>;
     tools = (
       <>
+        {upload && query.view === "all" ? (
+          <>
+            <UploadButton upload={upload} />
+            <Divider orientation="vertical" />
+          </>
+        ) : null}
         {filterButton}
         {zoomSlider}
       </>

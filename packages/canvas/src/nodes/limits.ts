@@ -24,7 +24,7 @@ export const NODE_LIMITS = {
     featherPx: { min: 0, max: MASK_COMPOSITE_MAX_PX },
     expandPx: { min: 0, max: MASK_COMPOSITE_MAX_PX },
     sensitivity: { min: KEEP_REST_SENSITIVITY.min, max: KEEP_REST_SENSITIVITY.max },
-    // Sketch & point sends no references: every mark is on the image being edited.
+    // Every mark is on the image being edited; references go with them unmarked.
     marks: { image: 1 },
   },
   "image.layers": { prompt: { maxChars: LAYERS_PROMPT_MAX }, maxLayers: { min: 1, max: LAYERS_MAX } },
@@ -59,8 +59,8 @@ export function limitProblem(type: string, params: Readonly<Record<string, unkno
       if (count > GENERATE_PROMPT_MAX) {
         return t("canvas.edits.limits.editPrompt", { max: GENERATE_PROMPT_MAX, count });
       }
-      // Sketch & point sends no references (nodes/edit/spec.ts), so a mark on one would point at
-      // nothing the model sees.
+      // Marks are drawn on the image being edited (the marks window shows no other), so one on a
+      // reference has nowhere to be drawn.
       const marks = Array.isArray(params.marks) ? params.marks : [];
       const off = marks.findIndex((m) => isRecord(m) && typeof m.image === "number" && m.image > 1);
       return off >= 0

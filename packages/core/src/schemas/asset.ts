@@ -328,6 +328,11 @@ export const uploadResponseSchema = z.object({
   asset: assetSchema,
   /** The same bytes were already in the library. */
   duplicate: z.boolean(),
+  /**
+   * A new image joined the library. False only when an earlier upload came back; the same bytes as
+   * an image made here still become an upload of their own.
+   */
+  added: z.boolean(),
 });
 
 /** GET /api/assets/:id/export */

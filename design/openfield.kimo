@@ -647,6 +647,8 @@
 
 , "0FcVlAovXJ": {"type":"instance","parent":"lvZAgKeiRu","order":"a1","name":"Run all","of":"byh7K0","overrides":{"W9VQg0":{"set":{"content":"~$0.65"}}}}
 
+, "0G984Fv6SG": {"type":"frame","parent":"bbe0nZ7MuZ","order":"a1","name":"Grid","w":{"mode":"fill"},"layout":{"dir":"column","gap":18}}
+
 , "0GWd9gzuez": {"type":"ellipse","parent":"rKeq1VYkpx","order":"a26Ah","name":"Painted","x":61,"y":119,"w":96,"h":86,"fill":{"$ref":"accent"}}
 
 , "0GsEN7JDMP": {"type":"instance","parent":"6PJp73xO5s","order":"a8lhQ","name":"Tile 9","of":"si4Pz0","props":{"w":150,"h":{"mode":"fill"}},"overrides":{"lg5vH0":{"set":{"fill":{"kind":"image","src":"./assets/bebaf52f8a95ef7d.jpg"}}}}}
@@ -717,7 +719,13 @@
 
 , "1JrzOWdVEB": {"type":"frame","parent":"7kfFTK5MGR","order":"a1","name":"Group · OpenAI","w":{"mode":"fill"},"layout":{"dir":"column"}}
 
+, "1Jyp6B3rTa": {"type":"instance","parent":"GplX6mXVRT","order":"a0","name":"Section title","of":"hJ9bs0","props":{"w":{"mode":"fill"}}}
+
 , "1KqQqOuglx": {"type":"instance","parent":"ediyXmsCnU","order":"a59gb","name":"Panel","of":"4NQLaUdh5g","x":1080,"y":8}
+
+, "1MlMCPkCA4": {"type":"instance","parent":"Cgm2tJfK66","order":"a0","name":"Nav","of":"WmrBz0","x":0,"y":0}
+
+, "1PSZraF11d": {"type":"instance","parent":"N1m4qIVUUs","order":"a0","name":"Date header","of":"FEaIC0","props":{"w":{"mode":"fill"}}}
 
 , "1PtcIZY8Qc": {"type":"text","parent":"sL8sQZcLVu","order":"a0gcl","name":"Kind","content":"Box","style":{"font":"Inter","size":13,"weight":500},"fill":{"$ref":"text-primary"}}
 
@@ -765,6 +773,8 @@
 
 , "1yWqtShG8R": {"type":"instance","parent":"f90S4YuAoH","order":"a3xG1","name":"Toolbar","of":"jk02HG1ctk","x":350,"y":840}
 
+, "29wCiscTER": {"type":"instance","parent":"QXgEstWFOW","order":"a0","name":"Card","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/0d9ce30a1f5a00d4.jpg"}}}
+
 , "2A7T4Go1iu": {"type":"text","parent":"H0jbTlIT4L","order":"a0k7F","name":"Title","content":"White vases, red berries","style":{"font":"Inter","size":13,"weight":500},"fill":{"$ref":"text-primary"}}
 
 , "2Aq6tUqBG8": {"type":"frame","parent":"UABJL6W0qo","order":"a1f6g","name":"Cell · Touch up toolbar / Original","layout":{"dir":"column","gap":14}}
@@ -799,6 +809,8 @@
 
 , "2UXTwYwSYS": {"type":"frame","parent":"1q6hW3ut8G","order":"a1XGH","name":"Text","w":{"mode":"fill"},"layout":{"dir":"column","gap":1}}
 
+, "2VoFljRvyt": {"type":"frame","parent":"OTt4ksyjEq","order":"a0","name":"Row 1","layout":{"dir":"row","gap":18}}
+
 , "2XCUOE4Emu": {"type":"frame","parent":"9wKtv803VG","order":"a0oTx","name":"References","layout":{"dir":"row","gap":6,"align":"center"}}
 
 , "2bV3EseFV4": {"type":"frame","parent":"Y8B0Qi8cr8","order":"a0QcZ","name":"Sketch / Mark chip","component":true,"w":22,"h":22,"radius":11,"fill":"#C8102E","stroke":{"paint":{"$ref":"surface"},"width":2},"layout":{"dir":"row","justify":"center","align":"center"}}
@@ -810,6 +822,8 @@
 , "2mQrLVoIad": {"type":"instance","parent":"Eeu0xtgWQf","order":"aJCa9","name":"Layers","of":"hJET2AMcq3","x":560,"y":239.5}
 
 , "2pUTRX19mu": {"type":"frame","parent":"epAPf9QTJL","order":"a0","name":"Backdrop","x":-120,"y":-80,"w":1320,"h":1060,"clip":true,"opacity":0.22,"fill":{"kind":"image","src":"./assets/79e498b16706271c.jpg"},"layout":{"dir":"row"},"meta":{"pen.metadata":{"author":"Priscilla Du Preez 🇨🇦","link":"https://unsplash.com/@priscilladupreez","type":"unsplash","username":"priscilladupreez"}}}
+
+, "2wFn9jtwW6": {"type":"frame","parent":"f0Qabud25v","order":"a3Nwp","name":"Drop overlay","x":268,"y":56,"w":1160,"h":832,"radius":16,"fill":"#17191CE6","stroke":{"paint":{"$ref":"accent"},"width":2,"dash":[6,4]},"layout":{"dir":"column","gap":12,"justify":"center","align":"center"}}
 
 , "2x9tDWDc0e": {"type":"frame","parent":"OOfOWXgI6M","order":"a0jDf","name":"Crop","x":2,"y":2,"w":24,"h":24,"clip":true}
 
@@ -828,6 +842,8 @@
 , "3GjNbV2qfv": {"type":"instance","parent":"JYJSUrM1XY","order":"a3jDU","name":"Toolbar","of":"EViwhI65XJ","x":350,"y":840}
 
 , "3HnIEoLC2Y": {"type":"instance","parent":"LEObnHCnKu","order":"a0","name":"Search","of":"NVBfK0","props":{"w":{"mode":"fill"}}}
+
+, "3JNcPBAq64": {"type":"instance","parent":"7ujzTnbOuj","order":"a3","name":"Card","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/53abc074647ca63b.jpg"}}}
 
 , "3M7XfdnEy2": {"type":"frame","parent":"hJET2AMcq3","order":"a1iJf","name":"Card","x":0,"y":0,"w":320,"h":288,"radius":14,"clip":true,"fill":{"$ref":"elevated"},"stroke":{"paint":{"$ref":"border"}},"layout":{"dir":"column"}}
 
@@ -863,7 +879,7 @@
 
 , "3sSTl43uzz": {"type":"text","parent":"OmkAnLp21Z","order":"a0wVr","name":"Label","content":"Images","style":{"font":"Inter","size":13,"weight":500},"fill":{"$ref":"text-primary"}}
 
-, "3tMSThfPAK": {"type":"instance","parent":"42o8VYRkhr","order":"a3rYh","name":"Prompt","of":"WYVVphaWWT","props":{"w":{"mode":"fill"}},"overrides":{"GWvyRgTJh0":{"set":{"visible":false}},"bMXZjeZTm2":{"set":{"content":"Turn the vase in mark 1 into red brushed steel, make the berries at mark 2 amber, and add a small white bird where I sketched mark 3."}}}}
+, "3tMSThfPAK": {"type":"instance","parent":"42o8VYRkhr","order":"a3rYh","name":"Prompt","of":"WYVVphaWWT","props":{"w":{"mode":"fill"}},"overrides":{"GWvyRgTJh0":{"set":{"visible":true}},"bMXZjeZTm2":{"set":{"content":"Turn the vase in mark 1 into the brushed steel from image 2, make the berries at mark 2 amber, and add a small white bird where I sketched mark 3."}}}}
 
 , "3ushszns9Z": {"type":"frame","parent":"D0JLciG9E2","order":"a3Nud","name":"Cell · Point","layout":{"dir":"column","gap":14}}
 
@@ -874,6 +890,8 @@
 , "3ydiGwTdUW": {"type":"instance","parent":"Gm3qAbsFP9","order":"a0pje","name":"Canvas / Inspector / Image edit / Smart / Ran","of":"KyWrAiBwam","component":true,"overrides":{"Hs9ijcnp0B":{"set":{"of":"zZUqtzzXxh"}},"Hte3GPK2tJ":{"set":{"layout":{"dir":"column","gap":12,"justify":"end"}}},"z07EOah7ZL":{"set":{"y":185,"h":575}}}}
 
 , "3z5vIXLqFw": {"type":"frame","parent":"D1MOqikqay","order":"a0XAc","name":"Mask","x":236,"y":128,"w":170,"h":210,"opacity":0.5,"effects":[{"kind":"blur","radius":8}]}
+
+, "40f96jTWnw": {"type":"instance","parent":"Cgm2tJfK66","order":"a1","name":"Sidebar","of":"PPlzK0","x":0,"y":44}
 
 , "42o8VYRkhr": {"type":"frame","parent":"tX2qBuhhvR","order":"a0X4p","name":"Image edit / Panel / Sketch & point","component":true,"w":352,"h":884,"radius":20,"clip":true,"fill":{"$ref":"elevated"},"stroke":{"paint":{"$ref":"border"}},"layout":{"dir":"column","gap":12,"pad":12}}
 
@@ -914,6 +932,8 @@
 , "4P5K4oLil9": {"type":"instance","parent":"SjRzfXeJop","order":"a6","name":"Top bar left","of":"JDH760","x":12,"y":12,"overrides":{"jEWck0":{"set":{"content":"Still life series"}}}}
 
 , "4PgkWLwVhn": {"type":"instance","parent":"GJLbNV9hNa","order":"a1HZG","name":"Divider","of":"mA2sK0","props":{"w":{"mode":"fill"}}}
+
+, "4PrpaIQJwB": {"type":"text","parent":"q4ZIJyMkNw","order":"a1oO7","name":"Line","content":"JPG, PNG, WebP or HEIC","style":{"font":"Inter","size":12,"weight":400},"fill":{"$ref":"text-tertiary"}}
 
 , "4RJVOgHZGv": {"type":"instance","parent":"42o8VYRkhr","order":"a04Qd","name":"Header","of":"cTbEQ0","props":{"w":{"mode":"fill"}}}
 
@@ -967,6 +987,8 @@
 
 , "4yMFqK7sU0": {"type":"frame","parent":"vy7dLW9DJY","order":"a0","name":"Cell · Start","layout":{"dir":"column","gap":14}}
 
+, "50FRsCQOSI": {"type":"instance","parent":"Jv9cwl6f7c","order":"a0","name":"Header","of":"z1cgnV","props":{"w":{"mode":"fill"}}}
+
 , "52rZCeGKJ6": {"type":"instance","parent":"rh2pMfruqE","order":"a16Rk","name":"Segment 1K","of":"Yr4wt0","props":{"w":{"mode":"fill"}},"overrides":{"oipL70":{"set":{"content":"1K"}}}}
 
 , "55Mk5gjHHR": {"type":"frame","parent":"aePPDsbetI","order":"a2wNX","name":"Section · Mask tools","w":{"mode":"fill"},"layout":{"dir":"column","gap":20}}
@@ -1017,6 +1039,8 @@
 
 , "62nYmqdyVt": {"type":"frame","parent":"gBkzUMWf3A","order":"a1dMo","name":"Segmented","w":{"mode":"fill"},"radius":10,"fill":{"$ref":"surface"},"layout":{"dir":"row","gap":4,"pad":3}}
 
+, "64ZmrfsLGw": {"type":"instance","parent":"jLAeVyebka","order":"a2","name":"Card 3","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/990a6fecc2b1e0e4.jpg"}}}
+
 , "65DhHAZFFf": {"type":"frame","parent":"JkkjrnmTOF","order":"a0jvD","name":"Text","w":{"mode":"fill"},"layout":{"dir":"column","gap":2}}
 
 , "68tUcs1nSh": {"type":"instance","parent":"A4sok9IYIV","order":"a2coI","name":"Open in Layers","of":"wDqaA0","props":{"w":{"mode":"fill"}},"overrides":{"Wo7TA0":{"set":{"content":"Open in Layers"}},"iw1OZ0":{"set":{"icon":"layers"}}}}
@@ -1026,6 +1050,8 @@
 , "6AEv4r2vaE": {"type":"ellipse","parent":"3z5vIXLqFw","order":"a1OZU","name":"Painted","x":31,"y":70,"w":110,"h":100,"fill":{"$ref":"accent"}}
 
 , "6AHgqpa92l": {"type":"text","parent":"PoElAZ8fGZ","order":"a1Y3V","name":"Section note","content":"Images that were split carry a layers badge. Each layer image says where it came from.","style":{"font":"Inter","size":12,"weight":400},"fill":{"$ref":"text-tertiary"}}
+
+, "6AcSlWXVF7": {"type":"instance","parent":"LjyNucnrkF","order":"a3","name":"Card","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/eb6829fc2df9936c.jpg"}}}
 
 , "6B1P9UYtZN": {"type":"frame","parent":"WWx6tU4fem","order":"a0IWW","name":"Backdrop","x":-120,"y":-80,"w":1320,"h":1060,"clip":true,"opacity":0.22,"fill":{"kind":"image","src":"./assets/79e498b16706271c.jpg"},"layout":{"dir":"row"},"meta":{"pen.metadata":{"author":"Priscilla Du Preez 🇨🇦","link":"https://unsplash.com/@priscilladupreez","type":"unsplash","username":"priscilladupreez"}}}
 
@@ -1056,6 +1082,8 @@
 , "6QmsMrjBE3": {"type":"path","parent":"oCGY4jOop8","order":"a6DyS","name":"Your mask","x":159.64705882352942,"y":86.58823529411765,"w":115,"h":142.05882352941177,"d":"M27.06 8.12C47.35 0 67.65 5.41 70.35 27.06C75.76 40.59 94.71 47.35 95.38 74.41C108.24 84.56 108.24 128.53 81.18 138.68C60.88 143.41 44.65 135.29 40.59 121.76C20.29 121.76 6.76 108.24 9.47 87.94C0 67.65 0 40.59 6.76 27.06C10.15 16.91 16.91 10.15 27.06 8.12Z","viewBox":[0,0,115,142.05882352941177],"fill":[],"stroke":{"paint":{"$ref":"text-secondary"},"width":1.5,"dash":[5,4]}}
 
 , "6SChnslurU": {"type":"ellipse","parent":"xoepyKKA7c","order":"a44jU","name":"Painted","x":29,"y":10,"w":70,"h":60,"fill":{"$ref":"accent"}}
+
+, "6ToCZmjU9u": {"type":"instance","parent":"iQnxb8hugD","order":"a1","name":"Card 2","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/bebaf52f8a95ef7d.jpg"}}}
 
 , "6U0F7UaCTC": {"type":"instance","parent":"SNNiL0","order":"a40No","name":"Use as reference","of":"Aewxj0","overrides":{"y4qpl0":{"set":{"icon":"image-plus"}}}}
 
@@ -1107,6 +1135,8 @@
 
 , "77iIyg3MkK": {"type":"text","parent":"OksXr3NhlN","order":"a1WEa","name":"Caption","content":"Image edit / Toolbar / Sketch & point / Nothing drawn · Undo, Redo and Clear dimmed","style":{"font":"Inter","size":11,"weight":400},"fill":{"$ref":"text-tertiary"}}
 
+, "789Sb38WU8": {"type":"frame","parent":"0G984Fv6SG","order":"a1","name":"Row 2","layout":{"dir":"row","gap":18}}
+
 , "78G9Cdz0n1": {"type":"text","parent":"w30Z9Fybv8","order":"a1xOw","name":"Caption","w":320,"content":"Canvas / Node / Layers · done: one port per layer, named by the model, with its description cut to one line. The base is first.","grow":"fixed-width","style":{"font":"Inter","size":11,"weight":400,"lineHeight":1.45},"fill":{"$ref":"text-tertiary"}}
 
 , "79Fvpok0bK": {"type":"instance","parent":"tCsGY1IIkS","order":"a0GyI","name":"Sketch / Mark row / Selected","of":"HL7cTxlglm","component":true,"props":{"fill":{"$ref":"accent-soft"}}}
@@ -1139,6 +1169,10 @@
 
 , "7bWsdE3Y0i": {"type":"rect","parent":"LDVOYPcUxN","order":"a0d8D","name":"Image","x":-8,"y":-14,"w":43,"h":58,"fill":{"kind":"image","src":"./assets/6063d712d7f084c9.jpg"}}
 
+, "7c6oAl88aC": {"type":"frame","parent":"f0Qabud25v","order":"a2","name":"Main","x":256,"y":44,"w":1184,"h":856,"clip":true,"layout":{"dir":"column","pad":[0,25]}}
+
+, "7eqkFgtY1f": {"type":"instance","parent":"2VoFljRvyt","order":"a2","name":"Card 3","of":"ULgBc0","overrides":{"XbtRb0":{"set":{"fill":{"kind":"image","src":"./assets/db0bcf2641dc1d90.jpg"}}}}}
+
 , "7f9am10xVj": {"type":"instance","parent":"OPROjAzVvO","order":"a16Rk","name":"Segment 1K","of":"Yr4wt0","props":{"w":{"mode":"fill"}},"overrides":{"oipL70":{"set":{"content":"1K"}}}}
 
 , "7kYBzlT0cP": {"type":"text","parent":"TyEnXMos47","order":"a3er1","name":"Value","w":40,"content":"50%","grow":"fixed-width","style":{"font":"JetBrains Mono","size":12,"weight":400},"fill":{"$ref":"text-primary"}}
@@ -1151,9 +1185,13 @@
 
 , "7nAI1Hmaf7": {"type":"instance","parent":"Ht71895pMW","order":"a3A7B","name":"Visibility","of":"TovGQ0","overrides":{"B4EbBS":{"set":{"icon":"eye"}}}}
 
+, "7p9fAdqs1a": {"type":"instance","parent":"Cgm2tJfK66","order":"a46ry","name":"Toast · Uploaded","of":"oRVir0","x":620,"y":828,"overrides":{"j1ZXyT":{"set":{"content":"Added 3 images."}},"w8F6r0":{"set":{"props":{"visible":false}}}}}
+
 , "7qfkp6pHCU": {"type":"instance","parent":"YYkh7rc2sd","order":"a65g5","name":"Media chrome","of":"Rsrfa0","x":1010,"y":848,"overrides":{"H6JDW7":{"set":{"props":{"visible":false}}}}}
 
 , "7sGA5k7qy8": {"type":"text","parent":"mlr8FqIVQ6","order":"a0oQM","name":"Title","content":"Components · Image edit (v8)","style":{"font":"Inter","size":28,"weight":600},"fill":{"$ref":"text-primary"}}
+
+, "7ujzTnbOuj": {"type":"frame","parent":"SGuj5Lqowm","order":"a0","name":"Row 1","layout":{"dir":"row","gap":18}}
 
 , "7v41x4zUMC": {"type":"frame","parent":"FyFnKC7kXd","order":"a1ARI","name":"Cell · Toolbar sketch","layout":{"dir":"column","gap":14}}
 
@@ -1225,6 +1263,8 @@
 
 , "8fuqUZnUY9": {"type":"instance","parent":"DU19ExJcxQ","order":"a1902","name":"Divider 1","of":"jsktt0"}
 
+, "8k7Z4q89Qs": {"type":"instance","parent":"SKH7KdTulO","order":"a0","name":"Date header","of":"FEaIC0","props":{"w":{"mode":"fill"}},"overrides":{"laBwh0":{"set":{"content":"September 21"}}}}
+
 , "8lGBQ0u15b": {"type":"instance","parent":"lwWz4LEE8G","order":"a1R2Y","name":"Tabs","of":"6BLlnhtVsO","props":{"w":{"mode":"fill"}}}
 
 , "8ltrl4fKLk": {"type":"frame","parent":"sYnVDjWGTz","order":"a1Jtq","name":"Outputs","w":{"mode":"fill"},"h":48,"layout":{"dir":"row","gap":8,"pad":[0,28,0,12],"align":"center"}}
@@ -1237,6 +1277,8 @@
 
 , "8ve6BMSIxS": {"type":"instance","parent":"MV2WNKprJN","order":"a0Vm0u","name":"Row · Nano Banana Pro","of":"A66OT0","props":{"w":{"mode":"fill"}}}
 
+, "8wLewuWDpA": {"type":"frame","parent":"ZpKSDC9Hxx","order":"a1","name":"Grid","w":{"mode":"fill"},"layout":{"dir":"column","gap":18}}
+
 , "8zn1RlUaRk": {"type":"text","parent":"wVyAGNohPF","order":"a1apJ","name":"Caption","w":352,"content":"Image edit / Panel / Layers / Separating · the form rests; the bar slides back and forth because the time isn't known","grow":"fixed-width","style":{"font":"Inter","size":11,"weight":400,"lineHeight":1.45},"fill":{"$ref":"text-tertiary"}}
 
 , "8zzY4JiVUr": {"type":"instance","parent":"HKorO31xoH","order":"a3","name":"Composer","of":"P9NcBs","x":160,"y":738,"overrides":{"XdPII0/e4sR9a":{"set":{"content":"Up to"}},"XdPII0/yDTEy0":{"set":{"content":"$0.14"}},"bgYFp0":{"set":{"content":"Four storyboard frames: a paper boat drifting down a rainy street at dusk","fill":{"$ref":"text-primary"}}},"fTkuN0/YMB160":{"set":{"content":"2K"}},"kHM6L0":{"replace":true},"mI0za0":{"replace":true}}}
@@ -1246,6 +1288,8 @@
 , "90zcWGUQpb": {"type":"instance","parent":"gE73OxCUB4","order":"a9v0u","name":"Divider 3","of":"jsktt0"}
 
 , "9598N44LuJ": {"type":"frame","parent":"IfsZexitXK","order":"a678W","name":"Cell · Smart / Kept by mask only","layout":{"dir":"column","gap":14}}
+
+, "95E0e1oCBa": {"type":"instance","parent":"7ujzTnbOuj","order":"a2","name":"Card","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/b67bc4f38cc849a8.jpg"}}}
 
 , "96pFoLj9Bj": {"type":"instance","parent":"GCugSMFGGB","order":"a54sP","name":"Price","of":"1Ya06nKobc","props":{"w":{"mode":"fill"}}}
 
@@ -2217,6 +2261,8 @@
 
 , "CFm14rkXEW": {"type":"frame","parent":"1q6hW3ut8G","order":"a0HDK","name":"Thumb","w":28,"h":28,"radius":6,"clip":true,"fill":{"$ref":"elevated-2"},"stroke":{"paint":{"$ref":"border"}}}
 
+, "CG3K3n3A1R": {"type":"instance","parent":"789Sb38WU8","order":"a3","name":"Card 4","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/4e2ef333962ba6ea.jpg"}}}
+
 , "CGNSU0": {"type":"frame","parent":"zkhz40","order":"a2","name":"Cell · Tooltip row","layout":{"dir":"column","gap":10}}
 
 , "CGyE20": {"type":"text","parent":"D3Ub20","order":"a1","name":"Caption","content":"Sheet / Reference set card","style":{"font":"Inter","size":11,"weight":400},"fill":{"$ref":"text-tertiary"}}
@@ -2278,6 +2324,8 @@
 , "CR4Ig0": {"type":"instance","parent":"reJuI0","order":"a0","name":"Settings","of":"ohpFX0","overrides":{"D27v8a":{"set":{"icon":"settings-2"}},"VV3Wp0":{"set":{"content":"Settings"}}}}
 
 , "CRG420": {"type":"instance","parent":"ra1000","order":"a2","name":"Grid size","of":"YIIuz0","overrides":{"pxD4b0/XqZMy0":{"set":{"content":"How many images fit in a row."}},"pxD4b0/m8pUt3":{"set":{"content":"Grid size"}},"sBpI70":{"set":{"content":"3"}}}}
+
+, "CRT3heCND9": {"type":"frame","parent":"GplX6mXVRT","order":"a1","name":"Cards","layout":{"dir":"row","gap":18}}
 
 , "CRgfJ0": {"type":"instance","parent":"b1SSIr","order":"a2","name":"Swatch · text-tertiary","of":"nVlpe0","overrides":{"HeW3Y0":{"set":{"content":"#F5F6F7 · 38%"}},"MSfRy0":{"set":{"content":"Placeholders and disabled"}},"dNobD0":{"set":{"fill":{"$ref":"elevated"}}},"o2DEkq":{"set":{"visible":true,"fill":{"$ref":"text-tertiary"}}},"x0pGC1":{"set":{"content":"text-tertiary"}}}}
 
@@ -2358,6 +2406,8 @@
 , "CgBWm0": {"type":"frame","parent":"vpKfc0","order":"a1","name":"Cell · Detail / Section / Details","layout":{"dir":"column","gap":10}}
 
 , "CglOQ0": {"type":"text","parent":"xi7Vq0","order":"a1","name":"Caption","w":344,"content":"Canvas / Node / Video · the card is the video's first frame at its ratio. In: prompt, start frame, end frame. Out: video.","grow":"fixed-width","style":{"font":"Inter","size":11,"weight":400},"fill":{"$ref":"text-tertiary"}}
+
+, "Cgm2tJfK66": {"type":"frame","parent":null,"order":"b1ZVUr","name":"Assets · Uploaded","x":16320,"y":1100,"w":1440,"h":900,"clip":true,"fill":{"$ref":"surface"},"page":"a2iGW8dtCF"}
 
 , "Ch6230": {"type":"text","parent":"j10BJF","order":"a1","name":"Detail","w":{"mode":"fill"},"content":"$accent-line base and a light pulse running from the source port to the target port, over and over until the run ends","grow":"fixed-width","style":{"font":"Inter","size":11,"weight":400,"lineHeight":1.45},"fill":{"$ref":"text-tertiary"}}
 
@@ -3015,6 +3065,8 @@
 
 , "EH59p0": {"type":"frame","parent":"A9enlY","order":"a2","name":"Change","layout":{"dir":"row","gap":4,"align":"center"}}
 
+, "EHCevjq8hf": {"type":"frame","parent":"2wFn9jtwW6","order":"a0ZBV","name":"Icon circle","w":40,"h":40,"radius":999,"fill":{"$ref":"elevated-2"},"layout":{"dir":"row","justify":"center","align":"center"}}
+
 , "EHDh70": {"type":"text","parent":"B3MXo3","order":"a1","name":"Label","content":"Delete","style":{"font":"Inter","size":13,"weight":600},"fill":{"$ref":"text-primary"}}
 
 , "EI17u0": {"type":"text","parent":"CYWUa0","order":"a1","name":"Label","content":"Generate","style":{"font":"Inter","size":14,"weight":600},"fill":{"$ref":"accent-fg"}}
@@ -3579,6 +3631,8 @@
 
 , "FefvE0": {"type":"frame","parent":"pUMP60","order":"a4","name":"Cell · Error","layout":{"dir":"column","gap":10}}
 
+, "Ff1vCx3L1X": {"type":"frame","parent":"N1m4qIVUUs","order":"a1","name":"Grid","w":{"mode":"fill"},"layout":{"dir":"column","gap":18}}
+
 , "Ff82G0": {"type":"frame","parent":null,"order":"aA","name":"Settings · Defaults","x":3040,"y":0,"w":1440,"h":900,"clip":true,"fill":{"$ref":"surface"},"layout":{"dir":"column"},"page":"d9vH44KuTs"}
 
 , "FfiB33kbCa": {"type":"instance","parent":"SxjZ7hOUoT","order":"a2mXH","name":"Close","of":"TovGQ0","overrides":{"B4EbBS":{"set":{"icon":"x"}}}}
@@ -3817,6 +3871,8 @@
 
 , "GELlQ0": {"type":"instance","parent":"DZSXl0","order":"a2","name":"Tile 7","of":"si4Pz0","props":{"w":371,"h":{"mode":"fill"}},"overrides":{"lg5vH0":{"set":{"fill":{"kind":"image","src":"./assets/caea7dea389e847b.jpg"}}}}}
 
+, "GElkIW9bVs": {"type":"instance","parent":"LjyNucnrkF","order":"a1","name":"Card","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/9f760310687e9b54.jpg"}}}
+
 , "GF11G8dQEH": {"type":"frame","parent":"yFaZYMsxW1","order":"a3ywy","name":"Center","x":0,"y":0,"position":"absolute","w":320,"h":427,"visible":false,"layout":{"dir":"column","gap":10,"justify":"center","align":"center"}}
 
 , "GF1ZRBoJlS": {"type":"text","parent":"yAcY5EFfem","order":"a11f8","name":"Title","w":{"mode":"fill"},"content":"Edit","grow":"fixed-width","style":{"font":"Inter","size":14,"weight":600},"fill":{"$ref":"text-primary"}}
@@ -3844,6 +3900,8 @@
 , "GHiyX0": {"type":"frame","parent":null,"order":"aL","name":"Image workspace · Styles","x":3040,"y":0,"w":1440,"h":900,"clip":true,"fill":{"$ref":"surface"},"page":"NQWLMS0tEe"}
 
 , "GI2GD0": {"type":"text","parent":"AYvng0","order":"a0","name":"Name","content":"Generate","style":{"font":"Inter","size":13,"weight":500},"fill":{"$ref":"text-primary"}}
+
+, "GIAGqPt85i": {"type":"instance","parent":"QXgEstWFOW","order":"a1","name":"Card","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/bebaf52f8a95ef7d.jpg"}}}
 
 , "GIr6s0": {"type":"frame","parent":"yj2N60","order":"a1","name":"Section · Parts","w":{"mode":"fill"},"fill":{"$ref":"surface"},"layout":{"dir":"column","gap":20}}
 
@@ -3932,6 +3990,8 @@
 , "GYBGg0": {"type":"text","parent":"Kl7bC0","order":"a0","name":"Section title","content":"Restarts","style":{"font":"Inter","size":16,"weight":600},"fill":{"$ref":"text-primary"}}
 
 , "GYMVg0": {"type":"instance","parent":"kCAkk0","order":"a7","name":"Prompt","of":"pFPMj0","x":382,"y":286,"props":{"w":148,"h":75.5,"radius":7,"stroke":{"paint":{"$ref":"border"},"width":0.5},"layout":{"dir":"column","pad":4}},"overrides":{"Avjk40":{"set":{"x":142,"y":31.75,"props":{"w":12,"h":12,"radius":6,"stroke":{"paint":{"$ref":"border-strong"},"width":0.5}}}},"Avjk40/eAA5Y0":{"set":{"w":6,"h":6}},"OHYsN0":{"set":{"y":-11,"props":{"layout":{"dir":"row","gap":3,"align":"center"}}}},"OHYsN0/EZoZX0":{"set":{"style":{"font":"Inter","size":6,"weight":500}}},"Q6sBk9":{"set":{"x":-6,"y":31.75,"props":{"w":12,"h":12,"radius":6,"stroke":{"paint":{"$ref":"border-strong"},"width":0.5}}}},"Q6sBk9/eAA5Y0":{"set":{"w":6,"h":6}},"h8JmOh":{"set":{"content":"White tulips in a clear vase, soft spring light. Pale pink wall, gentle shadows.","style":{"font":"Inter","size":6.5,"weight":400,"lineHeight":1.5}}},"sGfuB0":{"set":{"content":"80 / 4000","style":{"font":"JetBrains Mono","size":5.5,"weight":400}}},"w6khK0":{"set":{"radius":7,"layout":{"dir":"column","gap":4,"pad":6,"justify":"between"}}}}}
+
+, "GYv1Pe8IrD": {"type":"instance","parent":"789Sb38WU8","order":"a0","name":"Card 1","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/c747bf11a316ed08.jpg"}}}
 
 , "GZFTZ0": {"type":"frame","parent":"raYDn0","order":"a3","name":"Row · Export and toasts","w":{"mode":"fill"},"layout":{"dir":"row","gap":24}}
 
@@ -4052,6 +4112,8 @@
 , "Gow450": {"type":"frame","parent":"eI87M0","order":"a0","name":"Column · Tools","w":{"mode":"fill"},"layout":{"dir":"column","gap":28}}
 
 , "GpUPwfEHyz": {"type":"instance","parent":"fQLyeXmGeL","order":"a0TTS","name":"Layer · Red berries","of":"Ht71895pMW","props":{"w":{"mode":"fill"}},"overrides":{"T2ol9q9tG3":{"set":{"content":"Red berries"}},"UXq630TjMP":{"set":{"x":-10,"y":-18,"w":58,"h":77}},"iwJO9Xeq5B":{"set":{"content":"Cluster of red berries on thin…"}}}}
+
+, "GplX6mXVRT": {"type":"frame","parent":"S9Ceun7GES","order":"a0","name":"Group · Folders","w":{"mode":"fill"},"layout":{"dir":"column","gap":8}}
 
 , "Gpu4j0": {"type":"instance","parent":"cCm1i0","order":"a2","name":"In port","of":"U0AR80","x":212,"y":90}
 
@@ -4955,6 +5017,8 @@
 
 , "J55an3": {"type":"frame","parent":"HF8Q70","order":"a0","name":"Panel","w":164,"radius":16,"fill":"#17191CB8","stroke":{"paint":{"$ref":"border"}},"effects":[{"kind":"backdrop-blur","radius":10.45}],"layout":{"dir":"column","gap":10,"pad":14}}
 
+, "J5Ro4blbvZ": {"type":"instance","parent":"RZpEE0","order":"ZzP4c","name":"Upload","of":"ohpFX0","overrides":{"D27v8a":{"set":{"icon":"upload"}},"VV3Wp0":{"set":{"content":"Upload"}}}}
+
 , "J5YT80Vsae": {"type":"instance","parent":"rphXN0","order":"a2Vcco","name":"Item Edit","of":"U7CWh0","props":{"w":{"mode":"fill"}},"overrides":{"T3GeS0":{"set":{"icon":"brush"}},"Ta06r0":{"set":{"props":{"visible":false}}},"cCub40":{"set":{"content":"Edit"}}}}
 
 , "J5ewq0": {"type":"instance","parent":"gYXnz0","order":"a5","name":"Minimap","of":"zM5C90","x":12,"y":708,"overrides":{"C2JhGr":{"set":{"name":"Story","x":123.9,"y":75.2,"w":19.2,"h":24,"fill":{"$ref":"border-strong"}}},"M8vCA0":{"set":{"name":"Square post","x":123.9,"y":46.4,"w":19.2,"h":24,"fill":{"$ref":"border-strong"}}},"bMcq30":{"set":{"name":"Hero shot","x":86.9,"y":49.1,"w":19.2,"h":24}},"e7nja2":{"replace":true},"pVXBq0":{"set":{"name":"References","x":61.9,"y":59,"w":16.8,"h":16.8,"fill":{"$ref":"border"}}},"pypCg0":{"set":{"y":12,"w":173,"h":108}},"wZM2h0":{"set":{"name":"Prompt","x":61.9,"y":46.4,"w":17.8,"h":9.1}},"yavDb0":{"set":{"name":"Note","x":94.6,"y":84.6,"w":14.4,"h":9.6,"fill":{"$ref":"border"}}}}}
@@ -4998,6 +5062,8 @@
 , "J7r250": {"type":"instance","parent":"A7YGpD","order":"a1","name":"Name input","of":"RzGet0","props":{"w":{"mode":"fill"}},"overrides":{"EiCU10":{"set":{"content":"Late summer film","fill":{"$ref":"text-primary"}}}}}
 
 , "J7rsfH": {"type":"text","parent":"HOprd0","order":"a1","name":"Amount","content":"$0.52","style":{"font":"JetBrains Mono","size":12,"weight":400},"fill":{"$ref":"text-primary"}}
+
+, "J7wQbj8FWD": {"type":"instance","parent":"RZpEE0","order":"ZzizBm","name":"Divider","of":"TUshz0"}
 
 , "J8210w": {"type":"instance","parent":"B58bXz","order":"a3","name":"Composer","of":"P9NcBs","x":160,"y":738,"overrides":{"fTkuN0":{"replace":true}}}
 
@@ -5328,6 +5394,8 @@
 , "JuMuf0": {"type":"text","parent":"EoLYe0","order":"a4","name":"SHARE","w":148,"content":"SHARE","grow":"fixed-width","style":{"font":"Inter","size":11,"weight":600,"letterSpacing":0.66,"align":"right"},"fill":{"$ref":"text-tertiary"}}
 
 , "JuabH0": {"type":"frame","parent":"m6Snm0","order":"a5","name":"Cell · Batch speed","fill":{"$ref":"surface"},"layout":{"dir":"column","gap":14,"pad":[26,12,0,12]}}
+
+, "Jv9cwl6f7c": {"type":"frame","parent":"Cgm2tJfK66","order":"a2","name":"Main","x":256,"y":44,"w":1184,"h":856,"clip":true,"layout":{"dir":"column","pad":[0,25]}}
 
 , "JvPZu0": {"type":"text","parent":"iz5430","order":"a1","name":"Caption","content":"Agents / Client row / Live · working right now, names the canvas","style":{"font":"Inter","size":11,"weight":400},"fill":{"$ref":"text-tertiary"}}
 
@@ -6083,6 +6151,8 @@
 
 , "LjHfH0": {"type":"frame","parent":"WxG7l0","order":"a1","name":"Cell · With label","layout":{"dir":"column","gap":10}}
 
+, "LjyNucnrkF": {"type":"frame","parent":"Ff1vCx3L1X","order":"a0","name":"Row 1","layout":{"dir":"row","gap":18}}
+
 , "LkGxw0": {"type":"instance","parent":"aqHjk0","order":"a1","name":"Status","of":"ZsDYX0"}
 
 , "LkMQs0": {"type":"text","parent":"wkCt70","order":"a1","name":"Spent","w":88,"content":"$7.52","grow":"fixed-width","style":{"font":"JetBrains Mono","size":12,"weight":400,"align":"right"},"fill":{"$ref":"text-tertiary"}}
@@ -6627,6 +6697,8 @@
 
 , "N1eur0": {"type":"instance","parent":"dKbXU0","order":"a5","name":"Copy","of":"W9uNn0","overrides":{"NllYk0":{"set":{"content":"Copy"}}}}
 
+, "N1m4qIVUUs": {"type":"frame","parent":"S9Ceun7GES","order":"a1","name":"Group · Today","w":{"mode":"fill"},"layout":{"dir":"column","gap":8}}
+
 , "N1sE3F": {"type":"text","parent":"B6FnY0","order":"a1","name":"Caption","content":"Icon button / Tool / 36","style":{"font":"Inter","size":11,"weight":400},"fill":{"$ref":"text-tertiary"}}
 
 , "N1xhr0": {"type":"text","parent":"C3UB80","order":"a0","name":"Key","content":"⌘K","style":{"font":"JetBrains Mono","size":12,"weight":500},"fill":{"$ref":"text-secondary"}}
@@ -6825,6 +6897,8 @@
 
 , "NTBjq0": {"type":"instance","parent":"z9ejlx","order":"a1","name":"Works best with","of":"g0U6M0","overrides":{"WRbFs0/nlfkM0":{"replace":true},"fvlaO0/XqZMy0":{"set":{"content":"A hint only. The style works with any model."}},"fvlaO0/m8pUt3":{"set":{"content":"Works best with"}}}}
 
+, "NTDlfUPN0k": {"type":"instance","parent":"jLAeVyebka","order":"a1","name":"Card 2","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/53abc074647ca63b.jpg"}}}
+
 , "NUXc6kazBB": {"type":"frame","parent":"dOEI4KzxA0","order":"a2uN8","name":"Cell · Quick keep switch / Off","layout":{"dir":"column","gap":14}}
 
 , "NUwyP0": {"type":"frame","parent":"uwVfe0","order":"a2","name":"Cell · Generating again · hover, 3 references","fill":{"$ref":"surface"},"layout":{"dir":"column","gap":14,"pad":[26,12,0,12]}}
@@ -6850,6 +6924,8 @@
 , "NYzBZ0": {"type":"icon","parent":"zbEKh0","order":"a1","name":"Icon 16","w":16,"h":16,"set":"lucide","icon":"search","color":{"$ref":"text-secondary"}}
 
 , "NZAJu0": {"type":"text","parent":"LbPJz0","order":"a0","name":"Label","content":"Image","style":{"font":"Inter","size":14,"weight":600},"fill":{"$ref":"accent"}}
+
+, "NZO7W33tKi": {"type":"frame","parent":"CjrWb3jA5z","order":"a1i4E","name":"References","layout":{"dir":"row","gap":6,"align":"center"}}
 
 , "NaFkO0": {"type":"instance","parent":"raH000","order":"a8","name":"Empty trash","of":"pTAiW0","overrides":{"EqlvQ0/XqZMy0":{"set":{"content":"Deletes 14 images for good."}},"EqlvQ0/m8pUt3":{"set":{"content":"Empty trash"}},"wstSF0/OsP2q0":{"set":{"content":"Empty trash"}}}}
 
@@ -7211,6 +7287,8 @@
 
 , "OTcX4JYU1Q": {"type":"text","parent":"F9YFRtKmrq","order":"a1T9P","name":"Caption","content":"Sketch / Mark chip / Selected · bone ring","style":{"font":"Inter","size":11,"weight":400},"fill":{"$ref":"text-tertiary"}}
 
+, "OTt4ksyjEq": {"type":"frame","parent":"gONHtwU3dk","order":"a1","name":"Grid","w":{"mode":"fill"},"layout":{"dir":"column","gap":18}}
+
 , "OUazS0": {"type":"frame","parent":"AYvSl0","order":"a1","name":"To","w":{"mode":"fill"},"layout":{"dir":"row","gap":8,"align":"center"}}
 
 , "OUszE0": {"type":"instance","parent":"lsrGi0","order":"a1","name":"Control","of":"e4Mxw0","props":{"w":{"mode":"fill"}}}
@@ -7268,6 +7346,8 @@
 , "OfY6X0": {"type":"frame","parent":"cwRlZ0","order":"a1","name":"Caption","w":{"mode":"fill"},"layout":{"dir":"column","gap":4}}
 
 , "OfbEw0": {"type":"instance","parent":"c2Gbt0","order":"a0","name":"Spend","of":"f9fk2S"}
+
+, "OfjcYHvFip": {"type":"instance","parent":"7ujzTnbOuj","order":"a4","name":"Card","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/990a6fecc2b1e0e4.jpg"}}}
 
 , "Og5ac0": {"type":"rect","parent":"cAIZQ0","order":"aE","name":"Hairline","w":{"mode":"fill"},"h":1,"fill":{"$ref":"border"}}
 
@@ -7549,6 +7629,8 @@
 
 , "PNpJX0": {"type":"instance","parent":"MafnQ0","order":"a3","name":"Prompt","of":"pFPMj0","x":24,"y":330,"props":{"stroke":{"paint":{"$ref":"accent-line"},"width":2,"align":"outside"}}}
 
+, "POUSgx0zn9": {"type":"icon","parent":"EHCevjq8hf","order":"a09xH","name":"Icon","w":18,"h":18,"set":"lucide","icon":"upload","color":{"$ref":"text-secondary"}}
+
 , "POXU4J9rDX": {"type":"frame","parent":"w96i3Hkub4","order":"a1x1m","name":"Cell · Off","layout":{"dir":"column","gap":14}}
 
 , "PPBuY0": {"type":"frame","parent":"DRVoH0","order":"a0","name":"Title row","w":{"mode":"fill"},"layout":{"dir":"row","gap":10,"align":"end"}}
@@ -7748,6 +7830,8 @@
 , "PyzEa0": {"type":"text","parent":"k4vQTg","order":"a2","name":"Label","content":"Total · 10 images","style":{"font":"Inter","size":12,"weight":400},"fill":{"$ref":"text-secondary"}}
 
 , "PzFcq0": {"type":"rect","parent":"E5rzMt","order":"aj","name":"Jun · Nano Banana 2","x":767,"y":92.7,"w":24,"h":21.2,"fill":{"$ref":"chart-3"}}
+
+, "PzRf6c9Ynl": {"type":"text","parent":"q4ZIJyMkNw","order":"a0Gy9","name":"Title","content":"Drop images to add them to Acme","style":{"font":"Inter","size":14,"weight":600},"fill":{"$ref":"text-primary"}}
 
 , "PzXvDq9a1x": {"type":"rect","parent":"l4wGVLeIAh","order":"a37ws","name":"Handle","x":404,"y":336,"w":8,"h":8,"fill":{"$ref":"text-primary"},"stroke":{"paint":{"$ref":"canvas"}}}
 
@@ -8001,6 +8085,8 @@
 
 , "QWTAI0": {"type":"frame","parent":"pPm4S0","order":"a0","name":"Cell · Style","layout":{"dir":"column","gap":14,"pad":[26,12,0,12]}}
 
+, "QXgEstWFOW": {"type":"frame","parent":"SGuj5Lqowm","order":"a1","name":"Row 2","layout":{"dir":"row","gap":18}}
+
 , "QXspR0": {"type":"instance","parent":"z36IAD","order":"a3","name":"Folder · Spring 2026","of":"O8PR5N","props":{"w":{"mode":"fill"},"layout":{"dir":"row","gap":8,"pad":[0,8,0,44],"align":"center"}},"overrides":{"MYoZV0":{"set":{"visible":false}},"PnGRQ0":{"set":{"content":"Spring 2026"}}}}
 
 , "QYOC60": {"type":"frame","parent":"tezvs0","order":"a0","name":"Detail / Panel / Info","component":true,"w":352,"h":884,"radius":20,"clip":true,"fill":{"$ref":"elevated"},"stroke":{"paint":{"$ref":"border"}},"layout":{"dir":"column","gap":12,"pad":12}}
@@ -8060,6 +8146,8 @@
 , "QjIVb0": {"type":"instance","parent":"vXjIG0","at":"U5aeb0","order":"a0","name":"Tile","of":"jnzZ10"}
 
 , "QjJR00": {"type":"instance","parent":"G3tF8c","order":"a2","name":"Swatch · border-strong","of":"nVlpe0","overrides":{"HeW3Y0":{"set":{"content":"#FFFFFF · 16%"}},"MSfRy0":{"set":{"content":"Focus on neutral controls"}},"dNobD0":{"set":{"fill":{"$ref":"border-strong"}}},"x0pGC1":{"set":{"content":"border-strong"}}}}
+
+, "QjcZ0tlo9Y": {"type":"instance","parent":"iQnxb8hugD","order":"a4","name":"Card 5","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/901fd43c8ffb9053.jpg"}}}
 
 , "Qjd4b0": {"type":"instance","parent":"EVf5t0","order":"a0","name":"Empty · Trash","of":"hEaXC0","overrides":{"AT0Je0":{"set":{"content":"The trash is empty"}},"BYhfR0":{"set":{"props":{"visible":false}}},"IGntt0":{"set":{"icon":"trash-2"}},"R07zv0":{"set":{"content":"Deleted images stay here until you delete them for good."}}}}
 
@@ -8336,6 +8424,8 @@
 , "RMuTf8MTjh": {"type":"frame","parent":"SPFi6esXtD","order":"a0jfz","name":"Size row","w":{"mode":"fill"},"layout":{"dir":"row","gap":8}}
 
 , "RNW2c0": {"type":"instance","parent":"z843o0","order":"a1","name":"Out port","of":"E3h6t0","x":0,"y":0}
+
+, "ROBFFCxDsH": {"type":"instance","parent":"LjyNucnrkF","order":"a2","name":"Card","of":"dVwPY0","props":{"fill":{"kind":"image","src":"./assets/db0bcf2641dc1d90.jpg"}}}
 
 , "ROLo90": {"type":"frame","parent":"v3Zfg0","order":"a0","name":"Title row","w":{"mode":"fill"},"layout":{"dir":"row","gap":10,"align":"end"}}
 
@@ -8651,6 +8741,8 @@
 
 , "S9C8G0": {"type":"frame","parent":"v91Qc0","order":"a8","name":"Row · Trash and bars","w":{"mode":"fill"},"layout":{"dir":"row","gap":40}}
 
+, "S9Ceun7GES": {"type":"frame","parent":"7c6oAl88aC","order":"a1","name":"Groups","w":{"mode":"fill"},"layout":{"dir":"column","gap":20}}
+
 , "S9D8hv": {"type":"ellipse","parent":"x31Ei0","order":"a0","name":"Dot","w":8,"h":8,"fill":{"$ref":"accent-fg"}}
 
 , "S9OWJQ": {"type":"instance","parent":"kkLjX0","order":"a5","name":"Option · All time","of":"HbhUt0","props":{"w":{"mode":"fill"}},"overrides":{"F640KT":{"set":{"props":{"visible":false}}},"SmbUA0":{"set":{"content":"All time"}}}}
@@ -8697,9 +8789,13 @@
 
 , "SGXxB0": {"type":"text","parent":"crhgy0","order":"a0","name":"Section title","content":"Parts","style":{"font":"Inter","size":16,"weight":600},"fill":{"$ref":"text-primary"}}
 
+, "SGuj5Lqowm": {"type":"frame","parent":"SKH7KdTulO","order":"a1","name":"Grid","w":{"mode":"fill"},"layout":{"dir":"column","gap":18}}
+
 , "SHzgoJ2EcW": {"type":"frame","parent":"Rqrly0BYSz","order":"a0dPA","name":"Section header","w":{"mode":"fill"},"layout":{"dir":"column","gap":10}}
 
 , "SJJfm0": {"type":"text","parent":"RtPJJ0","order":"a1","name":"Caption","content":"Settings / Option card / Idle · Availability badge hidden by default","style":{"font":"Inter","size":11,"weight":400},"fill":{"$ref":"text-tertiary"}}
+
+, "SKH7KdTulO": {"type":"frame","parent":"S9Ceun7GES","order":"a2","name":"Group · September 21","w":{"mode":"fill"},"layout":{"dir":"column","gap":8}}
 
 , "SKLpPzYTYn": {"type":"frame","parent":"1uByFS7mg0","order":"a1taw","name":"Knob","x":0,"y":104,"w":32,"h":32,"radius":999,"fill":{"$ref":"overlay"},"stroke":{"paint":{"$ref":"border-strong"}},"effects":[{"kind":"backdrop-blur","radius":8}],"layout":{"dir":"row","justify":"center","align":"center"}}
 
@@ -8828,6 +8924,8 @@
 , "Sf41q0": {"type":"instance","parent":"ppNTV0","at":"RXz9X0/gzxhc0","order":"a2","name":"Segment 3","of":"oa1JL0","props":{"w":{"mode":"fill"}},"overrides":{"o5jf10":{"set":{"content":"Default"}}}}
 
 , "Sfhtm0": {"type":"frame","parent":"Z8znT1","order":"a0","name":"Text","w":{"mode":"fill"},"layout":{"dir":"column","gap":2}}
+
+, "SfhvXyADAx": {"type":"instance","parent":"NZO7W33tKi","order":"a1mwP","name":"Add reference","of":"UjXOH0"}
 
 , "Sge120": {"type":"frame","parent":null,"order":"ay","name":"Dialog · Google settings · Speed","x":4560,"y":1260,"w":1440,"h":940,"clip":true,"fill":{"$ref":"surface"},"page":"d9vH44KuTs"}
 
@@ -9139,6 +9237,8 @@
 
 , "TO5WG0": {"type":"text","parent":"NwR6Y0","order":"a0","name":"Label","content":"Generate","style":{"font":"Inter","size":15,"weight":600},"fill":{"$ref":"accent-fg"}}
 
+, "TO5tuYvoAe": {"type":"instance","parent":"iQnxb8hugD","order":"a3","name":"Card 4","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/fe8c938c22c1874c.jpg"}}}
+
 , "TODSHYnNQ0": {"type":"instance","parent":"ti6eAtZKQq","order":"a84Gt","name":"Media chrome","of":"Rsrfa0","x":1010,"y":848,"overrides":{"H6JDW7":{"set":{"props":{"visible":false}}}}}
 
 , "TORhI0": {"type":"path","parent":"HYzlp0","order":"a3","x":18.345,"y":12.459,"w":8.353,"h":10.114,"d":"M22.99633 4.07634l-20.98666 29.25334c-3.52 4.88-2.29333 11.97333 2.71999 15.49332 5.04001 3.38667 11.81333 1.62667 15.41334-3.38666l19.73333-27.86667c3.25333-4.93333 2.21333-11.81333-2.45333-15.65333-4.56-3.28-10.77333-2.21333-14.42667 2.16z","fill":{"$ref":"accent"}}
@@ -9162,6 +9262,8 @@
 , "TT2oS0": {"type":"instance","parent":"rF1590","order":"a5","name":"Version · Original","of":"hjSVW0","props":{"w":{"mode":"fill"}},"overrides":{"MZ04E0":{"set":{"fill":{"kind":"image","src":"./assets/6063d712d7f084c9.jpg"}}},"PCVfc0":{"set":{"content":"22 min ago"}},"rdfcD0":{"set":{"content":"Original"}}}}
 
 , "TT7BI0": {"type":"frame","parent":"OvKE00","order":"a6","name":"Style B","x":3,"y":84,"w":58,"h":36,"radius":4,"clip":true,"fill":{"$ref":"elevated"},"stroke":{"paint":{"$ref":"border"}},"layout":{"dir":"column"}}
+
+, "TTTGkWczE6": {"type":"instance","parent":"789Sb38WU8","order":"a2","name":"Card 3","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/ccc0861775314eaf.jpg"}}}
 
 , "TUgzX0": {"type":"instance","parent":"gKmAQ0","order":"a0","name":"Inspector / Prompt row / Empty","of":"NCXEo0","component":true,"overrides":{"PscUv0":{"set":{"content":"4"}},"r02dE9":{"set":{"content":"Describe another take","fill":{"$ref":"text-tertiary"}}}}}
 
@@ -9589,6 +9691,8 @@
 
 , "UdpWu0": {"type":"instance","parent":"AMxIS0","at":"gfwwv0/SP8Wc0","order":"a1","name":"Item · Models","of":"PDRCJ0","props":{"w":{"mode":"fill"}},"overrides":{"gVD6l0":{"set":{"visible":false}},"jmxp50":{"set":{"content":"Models"}},"vzfjR0":{"set":{"icon":"layers"}}}}
 
+, "UdvKVytHPJ": {"type":"instance","parent":"f0Qabud25v","order":"a1","name":"Sidebar","of":"R0kf8n","x":0,"y":44,"overrides":{"BOnzb0":{"replace":true},"tuwfr0":{"replace":true}}}
+
 , "Udxkn3250J": {"type":"text","parent":"8Mknr6zsaX","order":"a1VXa","name":"Caption","content":"Canvas / Node / Image edit / Hover · variant of the base: Edit mask opens the mask window","style":{"font":"Inter","size":11,"weight":400},"fill":{"$ref":"text-tertiary"}}
 
 , "UeLhN0": {"type":"frame","parent":"k1WrBm","order":"a0","name":"Text area","w":{"mode":"fill"},"h":{"mode":"fill"},"radius":3,"fill":{"$ref":"surface"},"layout":{"dir":"column","gap":2,"pad":[4,3]}}
@@ -9846,6 +9950,8 @@
 , "VMhgD0": {"type":"text","parent":"lfLtq0","order":"a0","name":"Name","content":"Body strong","style":{"font":"Inter","size":13,"weight":600,"lineHeight":1.3846153846153846},"fill":{"$ref":"text-primary"}}
 
 , "VMubk0": {"type":"text","parent":"Dxa0V0","order":"a1","name":"Caption","content":"Text · Dimmed","style":{"font":"Inter","size":11,"weight":400},"fill":{"$ref":"text-tertiary"}}
+
+, "VN088TYtge": {"type":"instance","parent":"7ujzTnbOuj","order":"a0","name":"Card","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/94e73ffe2770602f.jpg"}}}
 
 , "VNEij0": {"type":"frame","parent":"vpKfc0","order":"a3","name":"Actions stack","layout":{"dir":"column","gap":40}}
 
@@ -10671,6 +10777,8 @@
 
 , "XPpIT0": {"type":"frame","parent":"JJz0X0","order":"a0","name":"Segmented / 2","component":true,"w":200,"radius":10,"fill":{"$ref":"surface"},"layout":{"dir":"row","gap":4,"pad":3}}
 
+, "XPpqMR662G": {"type":"instance","parent":"ZpKSDC9Hxx","order":"a0","name":"Date header","of":"FEaIC0","props":{"w":{"mode":"fill"}},"overrides":{"laBwh0":{"set":{"content":"Yesterday"}}}}
+
 , "XQcJbqq8dh": {"type":"frame","parent":"epAPf9QTJL","order":"a1","name":"Media","x":276,"y":98,"w":528,"h":704,"radius":4,"clip":true,"fill":{"kind":"image","src":"./assets/d9fe0edfa9397464.jpg"},"layout":{"dir":"row"},"meta":{"pen.metadata":{"author":"Mary Skrynnikova 💛💙","link":"https://unsplash.com/@mary_skr","type":"unsplash","username":"mary_skr"}}}
 
 , "XRB4TZ5SHM": {"type":"ellipse","parent":"m5oEyPbP2J","order":"a35De","name":"Painted","x":14,"y":107,"w":80,"h":70,"fill":{"$ref":"accent"}}
@@ -10744,6 +10852,8 @@
 , "XZVII0": {"type":"frame","parent":"n05yyy","order":"a6","name":"Step 22","w":{"mode":"fill"},"layout":{"dir":"column","gap":8}}
 
 , "XZjdp0": {"type":"frame","parent":"dJkSL0","order":"a0","name":"Filters","layout":{"dir":"row","gap":8,"align":"center"}}
+
+, "XaUIs4NSqQ": {"type":"instance","parent":"AbWrt0","order":"ZzZUj","name":"Upload","of":"ohpFX0","overrides":{"D27v8a":{"set":{"icon":"upload"}},"VV3Wp0":{"set":{"content":"Upload"}}}}
 
 , "XaVic0": {"type":"instance","parent":"J76S95","order":"a1","name":"Back","of":"Yr4wt0","props":{"w":{"mode":"fill"}},"overrides":{"oipL70":{"set":{"content":"Back"}}}}
 
@@ -10882,6 +10992,8 @@
 , "Y0xwm7SsKX": {"type":"instance","parent":"SjRzfXeJop","order":"aIML4","name":"Edge · Generate to Edit image","of":"USl4U0","x":420,"y":359.5,"props":{"w":140,"h":54},"overrides":{"Bjkf90":{"set":{"w":140,"h":54,"d":"M0 54c70 0 70-54 140-54","viewBox":[0,0,140,54]}}}}
 
 , "Y10npuYpSa": {"type":"ellipse","parent":"TdTHZGnksP","order":"a44jU","name":"Painted","x":29,"y":10,"w":70,"h":60,"fill":{"$ref":"accent"}}
+
+, "Y12FalF0qh": {"type":"instance","parent":"jLAeVyebka","order":"a0","name":"Card 1","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/b67bc4f38cc849a8.jpg"}}}
 
 , "Y13uW0": {"type":"frame","parent":"rOifv0","order":"a0","name":"Chip","w":40,"h":40,"radius":10,"fill":{"$ref":"chart-2-wash"}}
 
@@ -11152,6 +11264,8 @@
 , "YfyPT0": {"type":"icon","parent":"VYP7Y0","order":"a0","name":"Check","w":16,"h":16,"set":"lucide","icon":"check","color":{"$ref":"accent"}}
 
 , "Yg8LtQDZYL": {"type":"text","parent":"h4x3vGufQW","order":"a1INJ","name":"Subtitle","w":{"mode":"fill"},"content":"3 marks on the input image","grow":"fixed-width","style":{"font":"Inter","size":12,"weight":400},"fill":{"$ref":"text-tertiary"}}
+
+, "YgFLzWlx0J": {"type":"instance","parent":"789Sb38WU8","order":"a1","name":"Card 2","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/6d8fc53a61ed8006.jpg"}}}
 
 , "YgNSi0": {"type":"instance","parent":"kCiTF0","order":"a3","name":"GPT Image 2","of":"I5L3en","overrides":{"G0vjV0":{"set":{"content":"GPT Image 2"}},"cvBIt0":{"set":{"fill":{"$ref":"chart-4"}}}}}
 
@@ -11553,6 +11667,8 @@
 
 , "ZpFgj0": {"type":"instance","parent":"kXDKT0","order":"a2","name":"Card","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/b67bc4f38cc849a8.jpg"}}}
 
+, "ZpKSDC9Hxx": {"type":"frame","parent":"x3NA2iTX3P","order":"a1","name":"Group · Yesterday","w":{"mode":"fill"},"layout":{"dir":"column","gap":8}}
+
 , "ZpSrw0": {"type":"instance","parent":"YUUjv0","order":"a2","name":"Tile 7","of":"si4Pz0","props":{"w":371,"h":{"mode":"fill"}},"overrides":{"lg5vH0":{"set":{"fill":{"kind":"image","src":"./assets/caea7dea389e847b.jpg"}}}}}
 
 , "Zps8S0": {"type":"text","parent":"i76AEe","order":"a1","name":"Caption","content":"Slider zoom","style":{"font":"Inter","size":11,"weight":400},"fill":{"$ref":"text-tertiary"}}
@@ -11828,6 +11944,8 @@
 , "abCGq0": {"type":"frame","parent":"Xu88h0","order":"a0","name":"Section header","w":{"mode":"fill"},"layout":{"dir":"column","gap":10}}
 
 , "abKSM0": {"type":"instance","parent":"rEqaB0","order":"a4","name":"Composer","of":"P9NcBs","x":160,"y":738}
+
+, "ac8Sus5rRt": {"type":"instance","parent":"789Sb38WU8","order":"a5","name":"Card 6","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/bd83b3dca43408fe.jpg"}}}
 
 , "acCBi9G6ao": {"type":"text","parent":"yNP91SPEYB","order":"a1Pzk","name":"Caption","w":352,"content":"Image edit / Keep the rest / Smart / Canvas after run · canvas Edit node that already ran. Any change here blends its result again for free; nodes after it show Inputs changed. Fix spots by hand opens the touch up window (it reuses the Model result row, not Save as new image).","grow":"fixed-width","style":{"font":"Inter","size":11,"weight":400,"lineHeight":1.45},"fill":{"$ref":"text-tertiary"}}
 
@@ -12203,6 +12321,8 @@
 
 , "bZXl20": {"type":"frame","parent":"xz6FB0","order":"a1","name":"Label","layout":{"dir":"column","gap":2}}
 
+, "bZqCjsnVig": {"type":"instance","parent":"CRT3heCND9","order":"a1","name":"Folder · Summer 2026","of":"AjRdL0","overrides":{"Cn6Yw0":{"set":{"content":"0"}},"EB5bj0":{"set":{"visible":false}},"IqTq10":{"set":{"content":"Summer 2026"}},"X1ujA0":{"set":{"visible":false}},"l8zcuF":{"set":{"visible":false}}}}
+
 , "baBfu0": {"type":"text","parent":"Kuexh0","order":"a2","name":"Today","content":"14 images · $0.56 today","style":{"font":"JetBrains Mono","size":12,"weight":400},"fill":{"$ref":"text-secondary"}}
 
 , "baQzk0": {"type":"instance","parent":"k1tvEB","at":"A04xN0","order":"a0","name":"Select","of":"IBH3g0"}
@@ -12214,6 +12334,8 @@
 , "bbOUg0": {"type":"frame","parent":"bGYf40","order":"a1","name":"Cell · Field select","layout":{"dir":"column","gap":10}}
 
 , "bbOyr0": {"type":"rect","parent":"cDzvA0","order":"a0","name":"Shape","w":56,"h":56,"radius":10,"fill":{"$ref":"elevated"},"stroke":{"paint":{"$ref":"border-strong"}}}
+
+, "bbe0nZ7MuZ": {"type":"frame","parent":"x3NA2iTX3P","order":"a2","name":"Group · September 21","w":{"mode":"fill"},"layout":{"dir":"column","gap":8}}
 
 , "bbtJhFAnpu": {"type":"ellipse","parent":"tv6eDyAYYy","order":"a5DRp","name":"Preset #7A4FD0","w":20,"h":20,"fill":"#7A4FD0","stroke":{"paint":{"$ref":"border-strong"}}}
 
@@ -12317,6 +12439,8 @@
 
 , "btZT20": {"type":"icon","parent":"tManJ0","order":"a0","name":"Plus","w":14,"h":14,"set":"lucide","icon":"plus","color":{"$ref":"text-tertiary"}}
 
+, "btpX1gS3S6": {"type":"instance","parent":"bbe0nZ7MuZ","order":"a0","name":"Date header","of":"FEaIC0","props":{"w":{"mode":"fill"}},"overrides":{"laBwh0":{"set":{"content":"September 21"}}}}
+
 , "bu1Q80": {"type":"text","parent":"PhvzM0","order":"a1","name":"Images word","content":"images","style":{"font":"Inter","size":11,"weight":400},"fill":{"$ref":"text-tertiary"}}
 
 , "buEn80": {"type":"frame","parent":"pUMP60","order":"a7","name":"Cell · Badge danger","layout":{"dir":"column","gap":10}}
@@ -12336,6 +12460,8 @@
 , "bwhQp0": {"type":"instance","parent":"ZEEav0","order":"a0","name":"Group label","of":"tbGGt0","props":{"w":{"mode":"fill"}},"overrides":{"Njkxm0":{"set":{"content":"Recent"}}}}
 
 , "bwnjS0": {"type":"text","parent":"THLZ70","order":"a1","name":"Caption","content":"Icon button / Secondary / 44×40","style":{"font":"Inter","size":11,"weight":400},"fill":{"$ref":"text-tertiary"}}
+
+, "bwtmLGjfLy": {"type":"instance","parent":"gONHtwU3dk","order":"a0","name":"Date header","of":"WSX7k0","props":{"w":{"mode":"fill"}},"overrides":{"laBwh0":{"set":{"content":"Today"}}}}
 
 , "bxGOQnW7Yg": {"type":"instance","parent":"NUXc6kazBB","order":"a0Egw","name":"Image edit / Quick keep switch / Off","of":"nF4cjNlmCp","component":true,"overrides":{"uWC9xKzAAK":{"set":{"of":"MGrOY0"}}}}
 
@@ -12402,6 +12528,8 @@
 , "c5STq0": {"type":"frame","parent":"s2Hkpp","order":"a1","name":"Cell · Option list","layout":{"dir":"column","gap":10}}
 
 , "c5rzFC": {"type":"icon","parent":"KqBOT0","order":"a0","name":"Icon","w":14,"h":14,"set":"lucide","icon":"sparkles","color":{"$ref":"accent-fg"}}
+
+, "c5vngIMylX": {"type":"instance","parent":"789Sb38WU8","order":"a4","name":"Card 5","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/3019a771f6ba23ad.jpg"}}}
 
 , "c60fqs": {"type":"instance","parent":"A22Mwf","order":"a5","name":"Colors sheet","of":"i3cLk0","x":160,"y":186,"overrides":{"D5HcEI":{"replace":true},"FBVZ90":{"replace":true},"KCPB70":{"set":{"content":"Match the colors of a photo you like."}},"N7Y3j1":{"replace":true},"OvqC70":{"replace":true},"ab1Vb0/EI17u0":{"set":{"content":"Use a photo"}},"ab1Vb0/n5q2sa":{"set":{"icon":"image-plus"}},"bVxpv0":{"set":{"fill":{"kind":"image","src":"./assets/19bbcdb15afea951.jpg"}}},"c2Pbao":{"replace":true},"ch9ER0":{"replace":true},"d3u2c0":{"set":{"fill":{"kind":"image","src":"./assets/0aabd7361bd044fd.jpg"}}},"hRdzR0":{"replace":true},"i2JRac":{"replace":true},"ipek70/p6pQlo":{"set":{"content":"Search colors"}},"mQexW0":{"set":{"fill":{"kind":"image","src":"./assets/ff25a8aa1c0bd112.jpg"}}},"mTVao0":{"set":{"content":"Pick colors"}},"v5g860":{"replace":true},"vwK8j0":{"replace":true},"y7roz0":{"replace":true},"z2fxjq":{"replace":true}}}
 
@@ -13331,6 +13459,8 @@
 
 , "eMt1k0": {"type":"instance","parent":"DhP1W0","order":"a1","name":"Out port","of":"U0AR80","x":0,"y":0}
 
+, "eN2WZRVLcP": {"type":"instance","parent":"f0Qabud25v","order":"a0","name":"Nav","of":"WmrBz0","x":0,"y":0}
+
 , "eNl0C0": {"type":"instance","parent":"z6cmB0","order":"a2","name":"Tile 3","of":"si4Pz0","props":{"h":{"mode":"fill"}},"overrides":{"lg5vH0":{"set":{"fill":{"kind":"image","src":"./assets/26c69c03314888f8.jpg"}}}}}
 
 , "eNrL6O2hJ9": {"type":"instance","parent":"R0lRASMUN2","order":"a70Uc","name":"Row · GPT Image 2 · Needs a key","of":"hMRhd0","props":{"w":{"mode":"fill"},"visible":false},"overrides":{"Lcbhg0":{"set":{"content":"Needs an OpenAI key"}},"m5ki20":{"set":{"of":"jnzZ10"}},"rhwk00":{"set":{"content":"GPT Image 2"}}}}
@@ -13560,6 +13690,8 @@
 , "ez9El0": {"type":"instance","parent":"wZyzi0","order":"a2","name":"Download row","of":"M3qSA0","props":{"w":{"mode":"fill"}}}
 
 , "f0AqV0": {"type":"instance","parent":"WMhiY0","order":"a0","name":"Section header · Radii","of":"kZAm50","overrides":{"etQAL0":{"set":{"content":"Smaller parts get smaller corners. Images in the feed have none."}},"z4h5D0":{"set":{"content":"Radii"}}}}
+
+, "f0Qabud25v": {"type":"frame","parent":null,"order":"b1Y8Qz","name":"Assets · Drop images to upload","x":14800,"y":1100,"w":1440,"h":900,"clip":true,"fill":{"$ref":"surface"},"page":"a2iGW8dtCF"}
 
 , "f0SSP0": {"type":"instance","parent":"o5hXqV","at":"P9YZk0/MV8Gp0","order":"a1","name":"Glyph","of":"mAItT0"}
 
@@ -13883,6 +14015,8 @@
 
 , "fhHyq0": {"type":"text","parent":"NMFkQ0","order":"a1","name":"Token","content":"t-value","style":{"font":"Inter","size":12,"weight":400,"lineHeight":1.3333333333333333},"fill":{"$ref":"text-tertiary"}}
 
+, "fi3xffEmJO": {"type":"instance","parent":"UYLml0","order":"ZzolR","name":"Upload","of":"ohpFX0","overrides":{"D27v8a":{"set":{"icon":"upload"}},"VV3Wp0":{"set":{"content":"Upload"}}}}
+
 , "fiCrV9Zgvg": {"type":"frame","parent":"YYkh7rc2sd","order":"a11y9","name":"Media","x":285,"y":58,"w":510,"h":680,"radius":4,"clip":true,"fill":{"kind":"image","src":"./assets/6063d712d7f084c9.jpg"}}
 
 , "fibfP0": {"type":"instance","parent":"FSOYw0","at":"RXz9X0/B53lEC","order":"a1","name":"Segment 2","of":"Yr4wt0","props":{"w":{"mode":"fill"}},"overrides":{"oipL70":{"set":{"content":"Ask"}}}}
@@ -13939,7 +14073,7 @@
 
 , "fqRfW0": {"type":"frame","parent":"gPN8A0","order":"a0","name":"Feed / Tile / Failed","component":true,"w":346,"h":456,"clip":true,"fill":{"$ref":"danger-soft"},"stroke":{"paint":{"$ref":"danger-line"}},"layout":{"dir":"column","justify":"center","align":"center"}}
 
-, "fqmXG2ykoG": {"type":"text","parent":"ow8OHgW2ix","order":"a1oRv","name":"Caption","w":354,"content":"Canvas / Inspector / Image edit / Sketch & point · Mark opens the same window as Paint, with the Sketch & point toolbar. No references row: Sketch & point doesn't use reference images, and the References port dims","grow":"fixed-width","style":{"font":"Inter","size":11,"weight":400,"lineHeight":1.45},"fill":{"$ref":"text-tertiary"}}
+, "fqmXG2ykoG": {"type":"text","parent":"ow8OHgW2ix","order":"a1oRv","name":"Caption","w":354,"content":"Canvas / Inspector / Image edit / Sketch & point · Mark opens the same window as Paint, with the Sketch & point toolbar. References go with the marks, as when painting: the marks stay on the image being edited","grow":"fixed-width","style":{"font":"Inter","size":11,"weight":400,"lineHeight":1.45},"fill":{"$ref":"text-tertiary"}}
 
 , "fqxwj0": {"type":"path","parent":"jK5Jh0","order":"a0","x":17.964,"y":7.455,"w":16.427,"h":12.494,"d":"M49.32111 21.38919l-31.89333-19.68c-5.54667-3.33333-12.85333-1.65333-16.08001 3.84-2.82666 4.98667-1.09333 11.52 4.13334 14.42666l33.30667 20.21334c5.30667 3.04 11.86667 1.2 14.88001-4.32 2.47999-5.01333 0.58665-11.49333-4.34668-14.48z","fill":{"$ref":"accent"}}
 
@@ -14174,6 +14308,8 @@
 , "gNvMq0": {"type":"icon","parent":"Ha67H0","order":"a0","name":"Icon","w":20,"h":20,"set":"lucide","icon":"folder","color":{"$ref":"text-secondary"}}
 
 , "gO6JR0": {"type":"text","parent":"r9p2i0","order":"a1","name":"Caption","content":"Aspect 1:1","style":{"font":"Inter","size":11,"weight":400},"fill":{"$ref":"text-tertiary"}}
+
+, "gONHtwU3dk": {"type":"frame","parent":"x3NA2iTX3P","order":"a0","name":"Group · Today","w":{"mode":"fill"},"layout":{"dir":"column","gap":8}}
 
 , "gOQkO0": {"type":"frame","parent":"jHjuc0","order":"a0","name":"Card · Style tests","w":{"mode":"fill"},"layout":{"dir":"column","gap":10}}
 
@@ -14707,6 +14843,8 @@
 
 , "hbFUO0": {"type":"instance","parent":"eRnGM0","order":"a3","name":"Panel","of":"N0IN04","x":1080,"y":8,"overrides":{"A7Qb1j":{"replace":true}}}
 
+, "hbnmdITzUT": {"type":"instance","parent":"LjyNucnrkF","order":"a0","name":"Card","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/729298f84f7fc97b.jpg"}}}
+
 , "hcJ1V0": {"type":"instance","parent":"MdkEU0","order":"a1","name":"Card 2","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/bebaf52f8a95ef7d.jpg"}}}
 
 , "hcJgq0": {"type":"frame","parent":"UnAoB0","order":"a0","name":"Image","x":0,"y":0,"w":346,"h":456,"fill":{"kind":"image","src":"./assets/ca95ade57f683563.jpg"},"layout":{"dir":"row"},"meta":{"pen.metadata":{"author":"Lucia Macedo","link":"https://unsplash.com/@sample_in_photography","type":"unsplash","username":"sample_in_photography"}}}
@@ -14973,6 +15111,8 @@
 
 , "iQmMeN0SBR": {"type":"instance","parent":"Fy35dVgZeO","order":"a47Bo","name":"After","of":"sRLak7gZ0U","x":737,"y":68,"overrides":{"A25370":{"set":{"content":"After"}}}}
 
+, "iQnxb8hugD": {"type":"frame","parent":"0G984Fv6SG","order":"a0","name":"Row 1","layout":{"dir":"row","gap":18}}
+
 , "iR6nb0": {"type":"icon","parent":"m6rYGH","order":"a0","name":"Icon","w":16,"h":16,"set":"lucide","icon":"trash-2","color":{"$ref":"danger"}}
 
 , "iRIV40": {"type":"frame","parent":"hHiwx0","order":"a1","name":"Row","w":{"mode":"fill"},"layout":{"dir":"column","gap":24}}
@@ -14992,6 +15132,8 @@
 , "iSsQF0": {"type":"instance","parent":"ANACs0","order":"a5","name":"Panel","of":"dsqJb0","x":1080,"y":8,"overrides":{"FULnU0":{"replace":true},"N11Td0":{"replace":true}}}
 
 , "iSwFh0": {"type":"frame","parent":"CHAOP0","order":"a1","name":"Picker / Picked row","component":true,"w":264,"h":60,"radius":10,"layout":{"dir":"row","gap":10,"pad":[0,8,0,4],"align":"center"}}
+
+, "iTOoRGGwzB": {"type":"instance","parent":"2VoFljRvyt","order":"a5","name":"Card 6","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/dc56e90af095fbc7.jpg"}}}
 
 , "iToVj0": {"type":"instance","parent":"qMlmQ0","order":"a2","name":"Tile 3","of":"si4Pz0","props":{"h":{"mode":"fill"}},"overrides":{"lg5vH0":{"set":{"fill":{"kind":"image","src":"./assets/ba5f5da0b4ed5e0c.jpg"}}}}}
 
@@ -15026,6 +15168,8 @@
 , "iYcCtsC8kR": {"type":"instance","parent":"nGv3rCBJEK","order":"a45Sq","name":"Zoom","of":"KUCDH0","x":16,"y":848}
 
 , "iYeG30": {"type":"instance","parent":"JAFgG0","order":"a0","name":"Dialog / Confirm delete","of":"NRY1z0","component":true,"overrides":{"Y5Jnm0":{"set":{"content":"They move to the trash. You can restore them from there."}},"qLwsk0":{"replace":true},"szFTq0":{"set":{"content":"Delete 2 images?"}}}}
+
+, "iYemLAtOJF": {"type":"instance","parent":"iQnxb8hugD","order":"a2","name":"Card 3","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/6da11ad5981874d9.jpg"}}}
 
 , "iYzsc0": {"type":"text","parent":"CClcF0","order":"a1","name":"Time","content":"+1.0 s","style":{"font":"JetBrains Mono","size":11,"weight":400},"fill":{"$ref":"text-tertiary"}}
 
@@ -15316,6 +15460,8 @@
 , "jKLnrx5nIO": {"type":"text","parent":"F1aVGJ33kb","order":"a1Ghu","name":"Caption","w":352,"content":"Pill / Media label / Model's own result · top left on the image, 10 in, while Keep the rest is off after a run.","grow":"fixed-width","style":{"font":"Inter","size":11,"weight":400,"lineHeight":1.45},"fill":{"$ref":"text-tertiary"}}
 
 , "jKM4D0": {"type":"instance","parent":"V3YCU0","order":"a0","name":"Canvas / Node / Generate / Blocked","of":"Y5jjx0","component":true,"overrides":{"M10570/Sa6IB0":{"set":{"icon":"key-round"}},"M10570/byR6B0":{"set":{"content":"Needs a key"}},"Q1h2r0":{"set":{"props":{"opacity":1}}},"Ysi3J0":{"set":{"props":{"w":{"mode":"fill","fallback":0},"visible":true}}},"Ysi3J0/E4ME00":{"set":{"props":{"visible":true}}},"Ysi3J0/O9A2vm":{"set":{"props":{"visible":false}}},"Ysi3J0/bpCtP0":{"set":{"props":{"visible":false}}},"Ysi3J0/kvN9z0":{"set":{"content":"No Google key yet."}},"ZufQH0":{"set":{"props":{"visible":false}}},"g0PW40":{"set":{"fill":{"$ref":"elevated"}}},"mXpue0":{"set":{"visible":true,"fill":"#00000000"}},"zSopC0":{"set":{"visible":true}}}}
+
+, "jLAeVyebka": {"type":"frame","parent":"8wLewuWDpA","order":"a0","name":"Row 1","layout":{"dir":"row","gap":18}}
 
 , "jLShZ0": {"type":"frame","parent":"NOqVa0","order":"a1","name":"Frame · 0.8 s","layout":{"dir":"column","gap":8,"align":"center"}}
 
@@ -16279,6 +16425,8 @@
 
 , "lwtYU0": {"type":"text","parent":"B2JcwN","order":"a5","name":"Google","content":"Google.","style":{"font":"Inter","size":15,"weight":500},"fill":{"$ref":"text-primary"}}
 
+, "lxYbiNI0nn": {"type":"instance","parent":"jLAeVyebka","order":"a3","name":"Card 4","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/842dedc327f29868.jpg"}}}
+
 , "lxaS90": {"type":"instance","parent":"O3iOEB","order":"a0","name":"Canvas / Node / Video / Hover","of":"mYnmv0","component":true,"x":12,"y":24,"overrides":{"Mh9DV0":{"set":{"visible":true}},"mXpue0":{"set":{"visible":true}}}}
 
 , "lxjVMuaKDk": {"type":"text","parent":"Vi1QbLctqp","order":"a1NT1","name":"Caption","w":300,"content":"Popover / Images / Related set · opens from the Images chip. Off: the count is exact, as with every other model.","grow":"fixed-width","style":{"font":"Inter","size":11,"weight":400,"lineHeight":1.45},"fill":{"$ref":"text-tertiary"}}
@@ -16832,6 +16980,8 @@
 , "n7jmTn": {"type":"instance","parent":"pRxJi0","order":"a0","name":"Header","of":"PEPQO0","props":{"w":{"mode":"fill"}}}
 
 , "n7mwAO": {"type":"instance","parent":"F1Pouj","order":"a0","name":"Spent","of":"A9enlY","props":{"w":{"mode":"fill"}},"overrides":{"I9GLv0":{"set":{"content":"About"}},"KErum0":{"set":{"content":"$15.24"}},"KPDpQ0":{"set":{"content":"Spent"}},"Q4rOgx":{"set":{"content":"a day"}},"XGnu20":{"set":{"content":"$0.51"}}}}
+
+, "n7qysauUtz": {"type":"instance","parent":"CRT3heCND9","order":"a0","name":"Folder · Spring 2026","of":"AjRdL0","overrides":{"EB5bj0":{"set":{"visible":false}},"X1ujA0":{"set":{"visible":false}},"l8zcuF":{"set":{"visible":false}}}}
 
 , "n87pSy": {"type":"instance","parent":"w30RXp","order":"a0","name":"Header","of":"aqHjk0"}
 
@@ -17751,6 +17901,8 @@
 
 , "pVzMrP068x": {"type":"icon","parent":"woGIT6R2dk","order":"a065L","name":"Icon","w":16,"h":16,"set":"lucide","icon":"brush","color":{"$ref":"text-secondary"}}
 
+, "pX8ZXfWK14": {"type":"instance","parent":"UdvKVytHPJ","at":"BOnzb0","order":"a0","name":"All images","of":"e0i6b0","props":{"w":{"mode":"fill"}},"overrides":{"VbR250":{"set":{"icon":"image"}},"YXDug0":{"set":{"content":"248"}},"tKvFC0":{"set":{"content":"All images"}}}}
+
 , "pXLpe0": {"type":"frame","parent":"WxG7l0","order":"a2","name":"Cell · Active","layout":{"dir":"column","gap":10}}
 
 , "pYswi0": {"type":"instance","parent":"c3n4zW","order":"a1","name":"Copy image","of":"wDqaA0","props":{"w":{"mode":"fill"}},"overrides":{"Wo7TA0":{"set":{"content":"Copy image"}},"iw1OZ0":{"set":{"icon":"copy"}}}}
@@ -17843,6 +17995,8 @@
 
 , "ptEeBl326R": {"type":"frame","parent":"eoazGpKS2V","order":"a0VJi","name":"Cell · Mask window touch up","layout":{"dir":"column","gap":14}}
 
+, "ptgYPZxeC6": {"type":"instance","parent":"NZO7W33tKi","order":"a0CYJ","name":"Reference 1","of":"fCkjl0","props":{"fill":{"kind":"image","src":"./assets/3148f1e3278ceb90.jpg"}}}
+
 , "puMYN0": {"type":"instance","parent":"C6ikW0","at":"oDoE20","order":"a0","name":"Label","of":"noHjj0","x":0,"y":-22,"position":"absolute"}
 
 , "puoEw0": {"type":"instance","parent":"c60fqs","at":"OvqC70","order":"a5","name":"Card · Ink and bone","of":"mVmO50","overrides":{"ER2AC0":{"set":{"fill":"#A9A7A2"}},"SdgL30":{"set":{"fill":"#0A0A0A"}},"XU8YJ0":{"set":{"fill":{"kind":"image","src":"./assets/8a99c52066a59e3e.jpg"}}},"b1Wwi0":{"set":{"content":"Ink and bone"}},"c9zA60":{"set":{"fill":"#6A6966"}},"qRYbP0":{"set":{"fill":"#2E2E2E"}},"u0TTnL":{"set":{"fill":"#E8E4DA"}}}}
@@ -17916,6 +18070,8 @@
 , "q4PAG0": {"type":"instance","parent":"JchBq0","at":"RXz9X0/B53lEC","order":"a1","name":"Segment 2","of":"Yr4wt0","props":{"w":{"mode":"fill"}},"overrides":{"oipL70":{"set":{"content":"Ask"}}}}
 
 , "q4Rgq0": {"type":"instance","parent":"z36IAD","order":"a6","name":"Folder · Moodboard","of":"QkJU20","props":{"w":{"mode":"fill"}},"overrides":{"JfRpV0":{"set":{"visible":false}},"W80XGG":{"set":{"content":"Moodboard"}}}}
+
+, "q4ZIJyMkNw": {"type":"frame","parent":"2wFn9jtwW6","order":"a1cVm","name":"Text","layout":{"dir":"column","gap":4,"align":"center"}}
 
 , "q4imLP1ooJ": {"type":"frame","parent":"auvZb2r3ls","order":"a04kc","name":"Image edit / Panel / Layers / Too small","component":true,"w":352,"h":884,"radius":20,"clip":true,"fill":{"$ref":"elevated"},"stroke":{"paint":{"$ref":"border"}},"layout":{"dir":"column","gap":12,"pad":12}}
 
@@ -18172,6 +18328,8 @@
 , "qjw710": {"type":"text","parent":"PblFj0","order":"a0","name":"Value","content":"••••••••••••••••7c21","style":{"font":"JetBrains Mono","size":12,"weight":400},"fill":{"$ref":"text-secondary"}}
 
 , "qkARNVizEc": {"type":"ellipse","parent":"hejVqgzPSR","order":"a0dmn","name":"Swatch","w":8,"h":8,"fill":{"$ref":"canvas"},"stroke":{"paint":{"$ref":"border-strong"}}}
+
+, "qkwuw7pAqd": {"type":"instance","parent":"iQnxb8hugD","order":"a5","name":"Card 6","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/0411bd791ba15f7e.jpg"}}}
 
 , "qlYUt0": {"type":"frame","parent":"EpGYc0","order":"a0","name":"Canvas / Run preview","component":true,"w":380,"radius":16,"clip":true,"fill":{"$ref":"elevated"},"stroke":{"paint":{"$ref":"border"}},"effects":[{"kind":"shadow","x":0,"y":16,"blur":40,"color":"#00000080"}],"layout":{"dir":"column","gap":4,"pad":16}}
 
@@ -18476,6 +18634,8 @@
 , "rQDiPnsysZ": {"type":"instance","parent":"Hte3GPK2tJ","order":"a4Whn","name":"Divider","of":"mA2sK0","props":{"w":{"mode":"fill"}}}
 
 , "rQEK80": {"type":"frame","parent":"zjSoX0","order":"a0","name":"Canvas / State / Up to date","component":true,"w":320,"layout":{"dir":"row","gap":8,"pad":[0,10,10,10],"align":"center"}}
+
+, "rQFrqcfbW7": {"type":"instance","parent":"2VoFljRvyt","order":"a4","name":"Card 5","of":"dVwPY0","props":{"fill":{"kind":"image","src":"./assets/94e73ffe2770602f.jpg"}}}
 
 , "rQv1M0": {"type":"instance","parent":"S80cvq","order":"a0","name":"Header","of":"TYC2O0","props":{"w":{"mode":"fill"}}}
 
@@ -19679,6 +19839,8 @@
 
 , "u8w3DQ": {"type":"frame","parent":"Y4Tkrs","order":"a1","name":"Cell inverted","layout":{"dir":"column","gap":10,"align":"center"}}
 
+, "u97faNVDyj": {"type":"instance","parent":"UdvKVytHPJ","at":"tuwfr0","order":"a1","name":"Folder · Acme","of":"yOmoh0","props":{"w":{"mode":"fill"},"layout":{"dir":"row","gap":8,"pad":[0,10,0,24],"align":"center"}}}
+
 , "u9957o": {"type":"instance","parent":"c3Bhc6","order":"a1","name":"Filter bar","of":"dJkSL0","x":0,"y":44}
 
 , "u9Ex90": {"type":"text","parent":"Y5bkap","order":"a1","name":"Value","w":{"mode":"fill"},"content":"When the system asks for less motion: the gathered circle, still. Waiting shows the circle still at its middle brightness.","grow":"fixed-width","style":{"font":"Inter","size":12,"weight":400,"lineHeight":1.5},"fill":{"$ref":"text-secondary"}}
@@ -19746,6 +19908,8 @@
 , "uMask0": {"type":"instance","parent":"U8nHR0","at":"mIkAo0","order":"a0","name":"Keycap","of":"C3UB80","overrides":{"N1xhr0":{"set":{"content":"⌘S"}}}}
 
 , "uMhH60": {"type":"text","parent":"DcBnO0","order":"a1","name":"Title","content":"Nothing picked yet","style":{"font":"Inter","size":13,"weight":500},"fill":{"$ref":"text-secondary"}}
+
+, "uNNboSHWKG": {"type":"instance","parent":"7c6oAl88aC","order":"a0","name":"Header","of":"PEPQO0","props":{"w":{"mode":"fill"}}}
 
 , "uODfj0": {"type":"frame","parent":"rD6HX0","order":"a1","name":"Reads","w":{"mode":"fill"},"radius":14,"fill":{"$ref":"surface"},"layout":{"dir":"column","gap":10,"pad":12}}
 
@@ -20219,6 +20383,8 @@
 
 , "veWCR0": {"type":"instance","parent":"KrOKS0","order":"a0","name":"Spend","of":"f9fk2S"}
 
+, "vekQyU30TS": {"type":"instance","parent":"7ujzTnbOuj","order":"a1","name":"Card","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/dc56e90af095fbc7.jpg"}}}
+
 , "veu9O0": {"type":"text","parent":"H6M3J4","order":"a1","name":"Placeholder","w":{"mode":"fill"},"content":"Describe the change","grow":"fixed-width","style":{"font":"Inter","size":14,"weight":400},"fill":{"$ref":"text-tertiary"}}
 
 , "vfByh0": {"type":"frame","parent":"sXyHo0","order":"a5","name":"Cell · Reduced motion","w":260,"fill":{"$ref":"surface"},"layout":{"dir":"column","gap":14,"pad":[26,12,0,12]}}
@@ -20539,6 +20705,8 @@
 
 , "wPmLs0": {"type":"icon","parent":"zQaXE0","order":"a0","name":"Empty mark","x":33,"y":36,"w":14,"h":14,"set":"lucide","icon":"image","color":{"$ref":"text-tertiary"}}
 
+, "wPrR6tn4tN": {"type":"instance","parent":"iQnxb8hugD","order":"a0","name":"Card 1","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/0d9ce30a1f5a00d4.jpg"}}}
+
 , "wQeXZ0": {"type":"text","parent":"Syb0S0","order":"a0","name":"Label","content":"Delete","style":{"font":"Inter","size":13,"weight":600},"fill":{"$ref":"text-primary"}}
 
 , "wQlKL0": {"type":"frame","parent":"r8UnLB","order":"a3","name":"State","x":0,"y":0,"w":{"mode":"fill","fallback":0},"h":44,"visible":false,"layout":{"dir":"row"}}
@@ -20766,6 +20934,8 @@
 , "x3BmbM": {"type":"text","parent":"BTOOq0","order":"a1","name":"Caption","content":"Feed / Tile / Video / Hover · plays muted from the start; sound toggle next to select; progress line at the bottom","style":{"font":"Inter","size":11,"weight":400},"fill":{"$ref":"text-tertiary"}}
 
 , "x3MoC0": {"type":"frame","parent":"tghEH0","order":"a0","name":"Canvas / Node / Assets","component":true,"w":280,"h":280,"radius":14,"fill":{"$ref":"elevated"},"stroke":{"paint":{"$ref":"border"}},"layout":{"dir":"column"}}
+
+, "x3NA2iTX3P": {"type":"frame","parent":"Jv9cwl6f7c","order":"a1","name":"Groups","w":{"mode":"fill"},"layout":{"dir":"column","gap":20}}
 
 , "x3b7kC": {"type":"frame","parent":"G54kXg","order":"a0","name":"Composer / Generate / Working","component":true,"w":144,"h":84,"radius":12,"fill":{"$ref":"accent"},"layout":{"dir":"column","gap":3,"justify":"center","align":"center"}}
 
@@ -21005,6 +21175,8 @@
 
 , "xaP6g0": {"type":"frame","parent":"hxhBO0","order":"a1","name":"Thumb 2","w":{"mode":"fill"},"h":132,"radius":10,"clip":true,"fill":{"kind":"image","src":"./assets/d04a185965d9b10f.jpg"},"stroke":{"paint":{"$ref":"border"}}}
 
+, "xanGHYdnX6": {"type":"instance","parent":"2VoFljRvyt","order":"a3","name":"Card 4","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/eb6829fc2df9936c.jpg"}}}
+
 , "xb8ndQi9hr": {"type":"instance","parent":"72JA6oZvh1","order":"a0Rmk","name":"Status","of":"aDnHY0","overrides":{"Sa6IB0":{"set":{"icon":"layers"}},"byR6B0":{"set":{"content":"4 layers and a base"}}}}
 
 , "xbxek0": {"type":"text","parent":"yQp8q0","order":"a1","name":"Section note","content":"Empty shells. Composites are instances of these with their own children, so radius, stroke and shadow change in one place.","style":{"font":"Inter","size":12,"weight":400},"fill":{"$ref":"text-tertiary"}}
@@ -21105,7 +21277,7 @@
 
 , "xsfT10": {"type":"frame","parent":"WnXlM0","order":"a3","name":"Cell · Group header drop target","layout":{"dir":"column","gap":10}}
 
-, "xsxC05pz7I": {"type":"instance","parent":"I7Zis5SIt1","order":"a15dC","name":"Prompt","of":"WYVVphaWWT","props":{"w":{"mode":"fill"}},"overrides":{"GWvyRgTJh0":{"set":{"visible":false}},"bMXZjeZTm2":{"set":{"content":"Turn the vase in mark 1 into red brushed steel, make the berries at mark 2 amber, and add a small white bird where I sketched mark 3."}}}}
+, "xsxC05pz7I": {"type":"instance","parent":"I7Zis5SIt1","order":"a15dC","name":"Prompt","of":"WYVVphaWWT","props":{"w":{"mode":"fill"}},"overrides":{"GWvyRgTJh0":{"set":{"visible":true}},"bMXZjeZTm2":{"set":{"content":"Turn the vase in mark 1 into the brushed steel from image 2, make the berries at mark 2 amber, and add a small white bird where I sketched mark 3."}}}}
 
 , "xt2yr0": {"type":"frame","parent":"kCAkk0","order":"aD","name":"Annotation · Note to Hero shot","x":665,"y":525.5,"w":51,"h":78.5}
 
@@ -21413,6 +21585,8 @@
 
 , "ygYdO0": {"type":"instance","parent":"BwkXq0","order":"a1","name":"Sidebar","of":"R0kf8n","x":0,"y":44,"overrides":{"BOnzb0":{"replace":true},"tuwfr0":{"replace":true},"xrMnO0":{"replace":true}}}
 
+, "ygkOA7M0Qq": {"type":"instance","parent":"7ujzTnbOuj","order":"a5","name":"Card","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/842dedc327f29868.jpg"}}}
+
 , "ygqFMSC8GL": {"type":"instance","parent":"RMuTf8MTjh","order":"a17SO","name":"Quality","of":"p0DbD0","props":{"w":{"mode":"fill"},"layout":{"dir":"column","gap":8,"pad":[4,2]}},"overrides":{"NAbTM0":{"set":{"content":"Quality"}},"Z9CBIs/nlfkM0":{"set":{"content":"Medium"}},"t7xT10":{"set":{"visible":false}}}}
 
 , "yhRTv0": {"type":"instance","parent":"IIIAB0","at":"v5g860","order":"a2","name":"Card · Coastal light","of":"w4LIXq","overrides":{"O2zbv4":{"set":{"content":"14 images"}},"u4G10d":{"set":{"fill":{"kind":"image","src":"./assets/cb32e495d23f1f8c.jpg"}}},"uuDEW0":{"set":{"fill":{"kind":"image","src":"./assets/0dacde2085a42506.jpg"}}},"wUaVW0":{"set":{"fill":{"kind":"image","src":"./assets/ee592284b6d168a9.jpg"}}},"wvQWD0":{"set":{"content":"Coastal light"}}}}
@@ -21540,6 +21714,8 @@
 , "z1y6rH": {"type":"instance","parent":"y21uw0","order":"a8","name":"Toolbar","of":"p1WXGf","x":547,"y":840}
 
 , "z21YIbngO8": {"type":"frame","parent":"JEWRsoRd4J","order":"a0UAM","name":"Mask thumb","w":40,"h":40,"radius":8,"clip":true,"fill":[{"kind":"image","src":"./assets/6063d712d7f084c9.jpg"},{"$ref":"overlay"}],"stroke":{"paint":{"$ref":"border"}}}
+
+, "z2Dki1TxRJ": {"type":"instance","parent":"2VoFljRvyt","order":"a0","name":"Card 1","of":"ULgBc0","overrides":{"XbtRb0":{"set":{"fill":{"kind":"image","src":"./assets/729298f84f7fc97b.jpg"}}}}}
 
 , "z2GN80": {"type":"frame","parent":"D3QQiV","order":"a0","name":"Button / Danger / M / Icon","component":true,"h":40,"radius":10,"fill":{"$ref":"danger"},"layout":{"dir":"row","gap":8,"pad":[0,16],"justify":"center","align":"center"}}
 
@@ -21702,6 +21878,8 @@
 , "zNA750": {"type":"instance","parent":"raB000","order":"a0","name":"Default model","of":"g0U6M0"}
 
 , "zNEY80": {"type":"instance","parent":"B3dcbJ","order":"a8","name":"Divider","of":"vnL4X0","props":{"w":{"mode":"fill"}}}
+
+, "zNKKqV3unP": {"type":"instance","parent":"2VoFljRvyt","order":"a1","name":"Card 2","of":"rnsTH0","props":{"fill":{"kind":"image","src":"./assets/9f760310687e9b54.jpg"}}}
 
 , "zNMJm0": {"type":"frame","parent":"PdYWt0","order":"a0","name":"Disclosure","w":16,"h":16,"layout":{"dir":"row","justify":"center","align":"center"}}
 

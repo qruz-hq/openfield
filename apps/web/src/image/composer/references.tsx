@@ -1,11 +1,4 @@
-import {
-  assetThumbUrl,
-  type ModelListItem,
-  newId,
-  t,
-  UPLOAD_EXTENSIONS,
-  UPLOAD_MIME_TYPES,
-} from "@openfield/core";
+import { assetThumbUrl, type ModelListItem, newId, t } from "@openfield/core";
 import { cn, IconButton, Menu, MenuContent, MenuItem, MenuTrigger, Spinner, Tooltip } from "@openfield/ui";
 import { FolderOpen, Plus, Upload, X } from "lucide-react";
 import {
@@ -18,7 +11,7 @@ import {
   useState,
 } from "react";
 import { useAuthedImage } from "../../api/hooks/images";
-import { UPLOAD_ACCEPT, uploadImages } from "../../api/hooks/uploads";
+import { isImageFile, UPLOAD_ACCEPT, uploadImages } from "../../api/hooks/uploads";
 import { errorMessage } from "../../api/raw";
 import { LibraryPicker } from "../../canvas/nodes/assets/library-picker";
 import { notifyError } from "../../lib/notify";
@@ -68,10 +61,6 @@ export function makeRoomOffset(index: number, from: number, to: number): number 
   if (to < from && index >= to && index < from) return SLOT;
   return 0;
 }
-
-const isImageFile = (file: File) =>
-  (UPLOAD_MIME_TYPES as readonly string[]).includes(file.type) ||
-  UPLOAD_EXTENSIONS.some((ext) => file.name.toLowerCase().endsWith(ext));
 
 /** The part of a store the row reads and changes. */
 export type ReferenceStore = Pick<

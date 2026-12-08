@@ -334,6 +334,9 @@ export function MarkPopover({ index, mark }: { index: number; mark: Mark }) {
       onOpenAutoFocus={(event) => event.preventDefault()}
       // It has no trigger to hand focus back to: the view takes it.
       onCloseAutoFocus={focusView}
+      // It's portalled, but React still bubbles its presses up to the image, which would capture
+      // the pointer to pan and swallow the click (Remove did nothing).
+      onPointerDown={(event) => event.stopPropagation()}
       aria-label={t("edit.sketch.markTitle", { n, kind: kindName(mark) })}
       className={popoverClass}
     >

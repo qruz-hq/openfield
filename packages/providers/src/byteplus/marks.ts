@@ -40,8 +40,15 @@ function bbox(points: readonly MarkPoint[]): string {
 
 const SHAPE_NAMES = { circle: "circle", stroke: "line", arrow: "arrow" } as const;
 
-/** The person's prompt, then one line per mark, then a line asking for drawn marks to go. */
-export function promptWithMarks(prompt: string, marks: readonly Mark[] | undefined): MarkedPrompt {
+/**
+ * The person's prompt, then one line per mark, then a line asking for drawn marks to go. An edit
+ * sent with references says which image changes, so the model doesn't redraw a reference instead.
+ */
+export function promptWithMarks(
+  prompt: string,
+  marks: readonly Mark[] | undefined,
+  opts: { editWithReferences?: boolean } = {},
+): MarkedPrompt {
   const drawings = new Map<number, MarkDrawing[]>();
   if (!marks?.length) return { prompt, drawings };
   let inks = 0;
@@ -72,6 +79,7 @@ export function promptWithMarks(prompt: string, marks: readonly Mark[] | undefin
   const text = [
     prompt.trim(),
     `Marked places:\n${lines.join("\n")}`,
+    ...(opts.editWithReferences ? ["Change Image 1. The other images are references."] : []),
     ...(drawn ? ["Remove every drawn mark from the result."] : []),
   ]
     .filter(Boolean)

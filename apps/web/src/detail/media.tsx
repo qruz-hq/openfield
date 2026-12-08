@@ -208,6 +208,8 @@ export function Media({
   const onPointerMove = (event: PointerEvent) => {
     const start = drag.current;
     if (!start || start.id !== event.pointerId) return;
+    // A release we never heard (outside the window, over another app): stop rather than keep panning.
+    if ((event.buttons & 1) === 0) return endDrag();
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
     drag.current = { ...start, x: event.clientX, y: event.clientY };
@@ -216,10 +218,12 @@ export function Media({
       ...clampOffset(current.x + dx, current.y + dy, current.zoom ?? fitZoom),
     }));
   };
-  const onPointerUp = (event: PointerEvent) => {
-    if (drag.current?.id !== event.pointerId) return;
+  const endDrag = () => {
     drag.current = null;
     setDragging(false);
+  };
+  const onPointerUp = (event: PointerEvent) => {
+    if (drag.current?.id === event.pointerId) endDrag();
   };
 
   const fitW = naturalW * fitZoom;
@@ -249,6 +253,7 @@ export function Media({
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
+      onLostPointerCapture={endDrag}
       className={cn(
         "absolute inset-0 touch-none select-none",
         (zoomed || panAnywhere) && (dragging ? "cursor-grabbing" : "cursor-grab"),

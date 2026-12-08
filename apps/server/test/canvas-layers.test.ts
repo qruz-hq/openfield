@@ -202,10 +202,10 @@ describe("an Edit node in Sketch & point", () => {
     return { canvasId: canvas.id, photo, edit: aliases.e! };
   }
 
-  test("sends its marks, corner first, with no mask while Keep the rest is off and no references", async () => {
+  test("sends its marks, corner first, with no mask while Keep the rest is off, and its references", async () => {
     server = await ready();
     const { canvasId, edit } = await sketchCanvas({});
-    // A reference wired in stays linked for painting again, but Sketch & point doesn't send it.
+    // A reference wired in goes with the marks, after the image they're on.
     const reference = await upload(await texture(320, 240));
     server.services.canvases.edit(
       canvasId,
@@ -223,13 +223,13 @@ describe("an Edit node in Sketch & point", () => {
       { kind: "box", from: { x: 0.1, y: 0.1 }, to: { x: 0.5, y: 0.5 }, material: "brushed steel" },
     ]);
     expect(request.mask).toBeUndefined();
-    expect(request.references).toBeUndefined();
+    expect(request.references).toEqual([{ assetId: reference, role: "subject" }]);
     expect(savedDoc(canvasId).edges.some((e) => e.target === edit && e.targetHandle === "input_images")).toBe(
       true,
     );
   });
 
-  test("refuses marks on a reference image, since none are sent", async () => {
+  test("refuses marks on a reference image: they go on the image being edited", async () => {
     server = await ready();
     const point = { kind: "point" as const, at: { x: 0.5, y: 0.5 } };
     await expect(sketchCanvas({ marks: [point, { ...point, image: 2 }] })).rejects.toThrow(

@@ -68,7 +68,8 @@ describe("uploads", () => {
     const again = await upload(bytes, "copy.png");
     expect(again.status).toBe(200);
     const second = uploadResponseSchema.parse(await again.json());
-    expect(second).toMatchObject({ duplicate: true, asset: { id: first.asset.id } });
+    expect(first.added).toBe(true);
+    expect(second).toMatchObject({ duplicate: true, added: false, asset: { id: first.asset.id } });
   });
 
   test("bytes matching an image made here come back as an upload of their own, sharing the file", async () => {
@@ -81,6 +82,8 @@ describe("uploads", () => {
     expect(again.status).toBe(200);
     const second = uploadResponseSchema.parse(await again.json());
     expect(second.duplicate).toBe(true);
+    // A new image in the library all the same.
+    expect(second.added).toBe(true);
     expect(second.asset.id).not.toBe(first.asset.id);
     expect(second.asset.kind).toBe("uploaded");
     expect(getAsset(db, second.asset.id)!.path).toBe(getAsset(db, first.asset.id)!.path);
