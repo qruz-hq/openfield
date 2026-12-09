@@ -76,7 +76,7 @@ describe("run body", () => {
     expect(bad({ fingerprint: "abc" })).toBe(false);
     expect(bad({ calls: [] })).toBe(false);
     expect(bad({ nodeId: "has spaces" })).toBe(false);
-    expect(bad({ calls: [{ ...planItem.calls[0], op: "upscale" }] })).toBe(false);
+    expect(bad({ calls: [{ ...planItem.calls[0], op: "outpaint" }] })).toBe(false);
     expect(bad({ calls: [{ ...planItem.calls[0], batch: 5 }] })).toBe(false);
     expect(canvasRunBodySchema.safeParse({ scope: "all", nodeIds: [], plan: [] }).success).toBe(false);
   });

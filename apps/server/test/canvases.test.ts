@@ -266,7 +266,7 @@ describe("canvas documents", () => {
     expect(after.graph).toMatchObject({ id: canvas.id, name: "Mine" });
   });
 
-  test("a new canvas gives its Edit nodes a model that can edit, one that takes a mask first", async () => {
+  test("a new canvas leaves its Edit nodes to the default for the image they get, one that takes a mask first", async () => {
     server = await startTestServer();
     await saveKey(server);
     await server.json("/api/settings", { method: "PATCH", body: { defaultModel: MODEL } });
@@ -290,25 +290,37 @@ describe("canvas documents", () => {
     const modelOf = (canvas: CanvasDetail, id: string) =>
       canvas.graph.nodes.find((n) => n.id === id)!.params.model;
 
-    // Only Google's key: Nano Banana 3 is its one model that takes a mask, so the node starts on it,
-    // as the editor would.
+    // Only Google's key: Nano Banana 3 is its one model that takes a mask, so an Edit node with none
+    // chosen runs on it. The node isn't stamped: which model fits depends on the image it gets.
     const google = await newCanvas(server, { graph: withEdit() });
     expect(modelOf(google, "n_gen")).toBe(MODEL);
-    expect(modelOf(google, "n_edit")).toBe("google:gemini-nano-banana-3");
-    expect(serverEngineContext(server.services).defaultEditModel).toBe("google:gemini-nano-banana-3");
+    expect(modelOf(google, "n_edit")).toBeUndefined();
+    const ctx = serverEngineContext(server.services);
+    expect(ctx.defaultEditModel).toBe("google:gemini-nano-banana-3");
+    expect(ctx.defaultEditModelFor?.({ width: 1024, height: 1024 })).toBe("google:gemini-nano-banana-3");
+    // Past its limits there's no other mask model ready: it stays, and the node says why.
+    expect(ctx.defaultEditModelFor?.({ width: 4096, height: 4096 })).toBe("google:gemini-nano-banana-3");
 
     // Another that takes a mask ready: the default model wins when it's one of them.
     await server.json("/api/settings/keys/openai", {
       method: "PUT",
       body: { apiKey: "sk-test-0123456789abcdefghijklmnop" },
     });
+    // With OpenAI's key too, Nano Banana 3 stays first for an image it takes, and a photo past its
+    // limits goes to the other model that takes a mask.
+    const fallback = serverEngineContext(server.services);
+    expect(fallback.defaultEditModelFor?.({ width: 1024, height: 1024 })).toBe("google:gemini-nano-banana-3");
+    expect(fallback.defaultEditModelFor?.({ width: 4096, height: 4096 })).toBe(
+      "openai:gpt-image-2.5-sunburst",
+    );
+    expect(fallback.defaultEditModelFor?.({ width: 400, height: 300 })).toBe("openai:gpt-image-2.5-sunburst");
     await server.json("/api/settings", {
       method: "PATCH",
       body: { defaultModel: "openai:gpt-image-2.5-sunburst" },
     });
     const both = await newCanvas(server, { graph: withEdit() });
     expect(modelOf(both, "n_gen")).toBe("openai:gpt-image-2.5-sunburst");
-    expect(modelOf(both, "n_edit")).toBe("openai:gpt-image-2.5-sunburst");
+    expect(modelOf(both, "n_edit")).toBeUndefined();
     expect(serverEngineContext(server.services).defaultEditModel).toBe("openai:gpt-image-2.5-sunburst");
     // A model already chosen stays.
     const chosen = withEdit();

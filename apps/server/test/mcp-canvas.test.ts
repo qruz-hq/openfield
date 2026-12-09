@@ -395,7 +395,8 @@ describe("canvases", () => {
     expect(edit).toMatchObject({ name: "Edit", makesImages: true });
     expect(edit.inputs.map((p: Json) => p.port)).toEqual(["image", "mask", "prompt", "input_images"]);
     expect(edit.inputs[0]).toMatchObject({ takes: "image", required: true });
-    expect(edit.defaults).toMatchObject({ keepOriginal: true, featherPx: 8, expandPx: 4 });
+    expect(edit.defaults).toMatchObject({ featherPx: 8, expandPx: 4 });
+    expect(edit.defaults.keepOriginal).toBeUndefined();
     expect(Object.keys(edit.settings)).toEqual(
       expect.arrayContaining(["model", "prompt", "maskAssetId", "keepOriginal", "expandPx", "featherPx"]),
     );
@@ -531,7 +532,8 @@ describe("Edit nodes", () => {
   /** A photo brought in from a file, wired into an Edit node. */
   async function photoToEdit(s: TestServer, c: Client, params: Record<string, unknown> = {}) {
     const file = join(s.home, "tmp", "photo.png");
-    writeFileSync(file, await texture(640, 480));
+    // Large enough for Nano Banana 3's Paint area (512 on the short side), the default edit model.
+    writeFileSync(file, await texture(768, 576));
     const photo = j(await call(c, "import_image", { source: file })).assetId as string;
     const made = j(await call(c, "create_canvas", { name: "Door" }));
     const built = await call(c, "edit_canvas", {
@@ -554,7 +556,7 @@ describe("Edit nodes", () => {
     expect(node).toMatchObject({
       type: "image.edit",
       title: "Edit",
-      params: { prompt: "a red door", keepOriginal: true, featherPx: 2, expandPx: 4 },
+      params: { prompt: "a red door", featherPx: 2, expandPx: 4 },
       state: "idle",
       needs: "Paint a mask or connect one to run this",
     });
@@ -568,7 +570,7 @@ describe("Edit nodes", () => {
       model: "google:gemini-3-pro-image",
     });
     const file = join(s.home, "tmp", "mask.png");
-    writeFileSync(file, await quarterMask(640, 480));
+    writeFileSync(file, await quarterMask(768, 576));
     const set = await call(c, "set_node_mask", { canvas: canvasId, id: e, mask: file });
     expect(set.isError).toBe(false);
     const node = j(set).changed[0];
@@ -607,13 +609,13 @@ describe("Edit nodes", () => {
     const maskOf = (r: { json: unknown }) => j(r).changed[0].params.maskAssetId as string;
 
     // A library image, white where it changes, is saved as a mask of the photo.
-    const white = await imported("white.png", whiteQuarter(640, 480));
+    const white = await imported("white.png", whiteQuarter(768, 576));
     const mask = maskOf(await call(c, "set_node_mask", { canvas: canvasId, id: e, mask: white }));
     expect(mask).not.toBe(white);
     expect(getAsset(s.services.db, mask)).toMatchObject({ kind: "mask", parentAssetId: photo });
 
     // That mask given to an Edit node of another photo the same size is saved again for that one.
-    const other = await imported("other.jpg", texture(640, 480, { format: "jpeg" }));
+    const other = await imported("other.jpg", texture(768, 576, { format: "jpeg" }));
     const second = j(
       await call(c, "edit_canvas", {
         canvas: canvasId,
@@ -643,7 +645,7 @@ describe("Edit nodes", () => {
     };
     const small = await write("small.png", quarterMask(320, 240));
     expect(await refused(e, small)).toBe(
-      "This mask is 320 × 240 and the image is 640 × 480. Draw the mask over the image itself, then try again. " +
+      "This mask is 320 × 240 and the image is 768 × 576. Draw the mask over the image itself, then try again. " +
         "A mask is the image's exact size and transparent where the image should change. In a mask with no transparency, white changes and black stays.",
     );
     expect(await refused(u, white)).toBe("Upload isn't an Edit node. Only Edit nodes take a mask.");
@@ -676,7 +678,7 @@ describe("Edit nodes", () => {
         }
       ).n;
     const before = masks();
-    expect(await refused(e, await write("fresh.png", quarterMask(640, 480)))).toStartWith("Edit is locked");
+    expect(await refused(e, await write("fresh.png", quarterMask(768, 576)))).toStartWith("Edit is locked");
     expect(masks()).toBe(before);
   });
 
@@ -720,7 +722,7 @@ describe("Edit nodes", () => {
     const { server: s, client: c } = await ready();
     const { canvasId, e } = await photoToEdit(s, c);
     const file = join(s.home, "tmp", "mask.png");
-    writeFileSync(file, await quarterMask(640, 480));
+    writeFileSync(file, await quarterMask(768, 576));
     await s.json("/api/settings", {
       method: "PATCH",
       body: { agentPermissions: { change_canvases: "ask" } },

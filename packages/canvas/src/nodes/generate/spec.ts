@@ -1,5 +1,13 @@
-import type { ModelKey, ModelListItem, SizeSpec } from "@openfield/core";
-import { estimateRun } from "@openfield/providers/manifest";
+import {
+  BACKGROUND_VALUES,
+  type Background,
+  type ModelKey,
+  type ModelListItem,
+  OUTPUT_FORMATS,
+  type OutputFormat,
+  type SizeSpec,
+} from "@openfield/core";
+import { advancedRequest, estimateRun } from "@openfield/providers/manifest";
 import { speedOf } from "../../engine/context-base";
 import {
   imageCount,
@@ -49,6 +57,33 @@ export interface GenerateParams extends SizeParams {
   seed: SeedParam;
   enhancePrompt: boolean;
   providerOptions: Record<string, unknown>;
+  /** Advanced's Transparent background, on models that draw one (Nano Banana 3). Unset: the model's. */
+  background?: Background;
+  /** Advanced's file type when it's a format (JPEG or PNG). Unset: the model's. */
+  output?: OutputFormat;
+}
+
+/**
+ * What a run sends for the node's Advanced settings, as the composer sends them (advancedRequest):
+ * the model's own fields (a layered SVG drops search and thinking), the background and the format.
+ * Options the model doesn't list go as they are.
+ */
+export function generateExtras(
+  model: ModelListItem,
+  p: Pick<GenerateParams, "providerOptions" | "background" | "output">,
+): Pick<RunCall, "providerOptions" | "background" | "output"> {
+  const listed = model.capabilities.extraSchema?.properties ?? {};
+  const shared = advancedRequest(model.capabilities, p.providerOptions, {
+    ...(p.background && { background: p.background }),
+    ...(p.output && { output: p.output }),
+  });
+  const own = Object.fromEntries(Object.entries(p.providerOptions).filter(([id]) => !(id in listed)));
+  const providerOptions = { ...own, ...shared.providerOptions };
+  return {
+    ...(Object.keys(providerOptions).length && { providerOptions }),
+    ...(shared.background && { background: shared.background }),
+    ...(shared.output && { output: shared.output }),
+  };
 }
 
 export const GENERATE_PORTS: readonly PortSpec[] = [
@@ -113,6 +148,9 @@ function fingerprintParams(node: EngineNode<GenerateParams>, ctx: EngineContext)
     prompt: p.prompt.trim(),
     enhancePrompt: p.enhancePrompt,
     providerOptions: p.providerOptions,
+    // Only a node that set them says so, so every other node hashes as it always has.
+    ...(p.background && { background: p.background }),
+    ...(p.output && { output: p.output }),
   };
   if (!model) {
     return {
@@ -189,7 +227,7 @@ export const generateEngine: NodeEngine<GenerateParams> = {
       batch: resolved.batch,
       seed: pinnedSeed(model, p.seed),
       ...(p.enhancePrompt && { enhancePrompt: true }),
-      ...(Object.keys(p.providerOptions).length && { providerOptions: p.providerOptions }),
+      ...generateExtras(model, p),
     };
     return {
       ok: true,
@@ -265,7 +303,20 @@ export const generateSpec: NodeSpec<GenerateParams> = {
     seed: readSeed(raw.seed),
     enhancePrompt: readBoolean(raw, "enhancePrompt"),
     providerOptions: readRecord(raw.providerOptions),
+    ...(readBackground(raw.background) && { background: readBackground(raw.background) }),
+    ...(readOutput(raw.output) && { output: readOutput(raw.output) }),
   }),
+  optionalSettings: ["background", "output"],
   runnable: true,
   engine: generateEngine,
 };
+
+const readBackground = (value: unknown): Background | undefined =>
+  typeof value === "string" && (BACKGROUND_VALUES as readonly string[]).includes(value)
+    ? (value as Background)
+    : undefined;
+
+const readOutput = (value: unknown): OutputFormat | undefined =>
+  typeof value === "string" && (OUTPUT_FORMATS as readonly string[]).includes(value)
+    ? (value as OutputFormat)
+    : undefined;
