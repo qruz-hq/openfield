@@ -12,6 +12,7 @@ import {
   type ResolutionTier,
   type SizeSpec,
   t,
+  upscaleReached,
 } from "@openfield/core";
 import { type AssetRow, type Db, getAsset, getAssets } from "@openfield/db";
 import { editSizeFor, shapeOf } from "@openfield/providers/manifest";
@@ -160,9 +161,14 @@ async function isOpaque(file: string): Promise<boolean> {
 
 /**
  * An upscale's image, checked against the model's upscale rules (capabilities.upscale) now: each
- * side within range, not too many pixels, not too long and thin.
+ * side within range, not too many pixels, not too long and thin, and not already as large as the
+ * tier makes (it would be paid for and come back no larger).
  */
-export function requireUpscaleInput(manifest: ModelManifest, base: AssetRow): void {
+export function requireUpscaleInput(
+  manifest: ModelManifest,
+  base: AssetRow,
+  tier: ResolutionTier | undefined,
+): void {
   const rules = manifest.capabilities.upscale;
   if (!rules) {
     throw new ApiFailure(400, "bad_request", `${manifest.displayName} doesn't upscale`, {
@@ -188,6 +194,14 @@ export function requireUpscaleInput(manifest: ModelManifest, base: AssetRow): vo
         ratio: rules.maxRatio,
         ...px(width, height),
       }),
+    });
+  }
+  // As normalize resolves it; a tier the model doesn't have is normalize's to refuse.
+  const to = tier ?? rules.default;
+  if (rules.tiers.includes(to) && upscaleReached(to, base)) {
+    throw new ApiFailure(400, "bad_request", `${width}x${height} is already ${to} or larger`, {
+      field: "resolution",
+      userMessage: t("errors.upscaleLarge", { tier: to, ...px(width, height) }),
     });
   }
 }

@@ -5,10 +5,11 @@ import {
   type PixelSize,
   type ResolutionTier,
   t,
+  upscaleReached,
 } from "@openfield/core";
 import { estimate } from "@openfield/providers/manifest";
 import { speedOf } from "../../engine/context-base";
-import { scaleEstimate } from "../../engine/cost";
+import { scaleEstimate, sumEstimates } from "../../engine/cost";
 import { imageCount, imagesNow, imagesOf, modelBlocker, planValue } from "../../engine/inputs";
 import type {
   EngineContext,
@@ -84,13 +85,6 @@ export function upscaleTierOf(
   return to && rules.tiers.includes(to) ? to : rules.default;
 }
 
-/** The long side each tier makes: an image already that long gains nothing from it. */
-export const UPSCALE_TIER_SIDE: Partial<Record<ResolutionTier, number>> = {
-  "2K": 2048,
-  "4K": 4096,
-  "8K": 8192,
-};
-
 /**
  * Why this model can't take the image to this tier, in words, or null when it can: the model's own
  * limits on what it takes (as the server checks them), or an image already that large.
@@ -123,16 +117,58 @@ export function upscaleProblem(
       }),
     };
   }
-  if (long >= (UPSCALE_TIER_SIDE[tier] ?? Number.POSITIVE_INFINITY)) {
-    return { problem: "large", message: t("canvas.nodes.upscale.alreadyLarge", { tier, ...px }) };
+  if (upscaleReached(tier, image)) {
+    return { problem: "large", message: t("errors.upscaleLarge", { tier, ...px }) };
   }
   return null;
 }
 
-/** The size of the one image coming in, where it's known. */
-function baseSize(inputs: ResolvedInputs, ctx: EngineContext): PixelSize | undefined {
-  const now = imagesNow(imagesOf(inputs, "image"));
-  return now.length === 1 ? ctx.imageSize?.(now[0]!) : undefined;
+/**
+ * Why the images coming in can't all go to this tier, or null when they can. Several images name
+ * which by their place in the list: the model's limits first (no tier helps), then those already
+ * that large. Only known sizes count; images still to come are checked as they're sent.
+ */
+export function upscaleProblems(
+  model: Pick<ModelListItem, "capabilities" | "displayName">,
+  tier: ResolutionTier,
+  images: readonly (PixelSize | undefined)[],
+): { problem: "size" | "large"; message: string } | null {
+  const found = images.flatMap((image, i) => {
+    const problem = image ? upscaleProblem(model, tier, image) : null;
+    return problem ? [{ ...problem, index: i + 1, image: image! }] : [];
+  });
+  if (!found.length) return null;
+  if (images.length === 1) return { problem: found[0]!.problem, message: found[0]!.message };
+  const count = images.length;
+  const size = found.find((f) => f.problem === "size");
+  if (size) {
+    return {
+      problem: "size",
+      message: t("canvas.nodes.upscale.imageOf", { index: size.index, count, message: size.message }),
+    };
+  }
+  if (found.length === 1) {
+    const [{ index, image }] = found as [(typeof found)[number]];
+    return {
+      problem: "large",
+      message: t("canvas.nodes.upscale.largeOne", {
+        index,
+        count,
+        tier,
+        width: String(image.width),
+        height: String(image.height),
+      }),
+    };
+  }
+  const indexes = new Intl.ListFormat("en", { type: "conjunction" }).format(
+    found.map((f) => String(f.index)),
+  );
+  return { problem: "large", message: t("canvas.nodes.upscale.largeSome", { indexes, count, tier }) };
+}
+
+/** The size of each image coming in now, where it's known, in the order they come. */
+export function baseSizes(inputs: ResolvedInputs, ctx: EngineContext): (PixelSize | undefined)[] {
+  return imagesNow(imagesOf(inputs, "image")).map((id) => ctx.imageSize?.(id));
 }
 
 /** A list into the image input runs the node once per image, as any single input does. */
@@ -169,9 +205,8 @@ export const upscaleEngine: NodeEngine<UpscaleParams> = {
     const model = ctx.model(key)!;
     if (!upscaleCapable(model)) return { kind: "model_unavailable", model: model.key };
     if (imageCount(imagesOf(inputs, "image")) === 0) return { kind: "missing_input", port: "image" };
-    const size = baseSize(inputs, ctx);
     const tier = upscaleTierOf(model, node.params.to);
-    const problem = size && tier ? upscaleProblem(model, tier, size) : null;
+    const problem = tier ? upscaleProblems(model, tier, baseSizes(inputs, ctx)) : null;
     return problem ? { kind: "upscale_input", model: model.key, ...problem } : null;
   },
 
@@ -191,15 +226,25 @@ export const upscaleEngine: NodeEngine<UpscaleParams> = {
       seed: null,
     };
     const fanOut = fanOutOf(inputs);
-    const size = baseSize(inputs, ctx);
-    // A small image goes through a smaller tier first: priced in both steps where its size is known.
-    const once = estimate(model, {
-      op: "upscale",
-      batch: 1,
-      ...(tier && { resolution: tier }),
-      ...(size && { inputImageSizes: [size] }),
-      speed: speedOf(ctx, model, "upscale"),
-    });
+    // A small image goes through a smaller tier first: each priced in both steps where its size is
+    // known. Images still to come (or of unknown size) at the tier's own price.
+    const priceOf = (size: PixelSize | undefined) =>
+      estimate(model, {
+        op: "upscale",
+        batch: 1,
+        ...(tier && { resolution: tier }),
+        ...(size && { inputImageSizes: [size] }),
+        speed: speedOf(ctx, model, "upscale"),
+      });
+    const sizes = baseSizes(inputs, ctx).slice(0, fanOut);
+    const rest = fanOut - sizes.length;
+    const total =
+      fanOut === 1
+        ? priceOf(sizes[0])
+        : sumEstimates([
+            ...sizes.map(priceOf),
+            ...(rest > 0 ? [scaleEstimate(priceOf(undefined), rest)] : []),
+          ]);
     return {
       ok: true,
       node: {
@@ -217,7 +262,7 @@ export const upscaleEngine: NodeEngine<UpscaleParams> = {
           cached: null,
         },
         expectedJobs: fanOut,
-        estimate: scaleEstimate(once, fanOut),
+        estimate: total,
         fanOut,
       },
     };

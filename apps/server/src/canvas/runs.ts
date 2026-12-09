@@ -81,6 +81,7 @@ import type { Ingest } from "../files/ingest";
 import { saveMarksMask, saveMask } from "../files/mask";
 import { ApiFailure } from "../http/errors";
 import type { Logger } from "../log/logger";
+import { requireUpscaleInput } from "../runner/edit-inputs";
 import type { Runner } from "../runner/runner";
 import { sleep } from "../runner/timing";
 import type { CredentialService } from "../services/credentials";
@@ -264,6 +265,7 @@ export class CanvasRunService {
     const deps = this.#checkOrder(body.plan);
     this.#checkNotRunning(canvasId, body.plan);
     this.#checkNotLocked(row.graph, body.plan);
+    this.#checkUpscales(body.plan);
     const analysis = this.#analyse(body.plan, deps, await this.#askPrices(body.plan));
 
     const rows: CanvasRunNodeResult[] = body.plan.map((item) => {
@@ -475,6 +477,22 @@ export class CanvasRunService {
     });
   }
 
+  /**
+   * An upscale of an image the model can't take, or one already as large as the tier makes, is
+   * refused before anything is made, as POST /api/upscale refuses it. The editor blocks such a node;
+   * this catches a tab or an agent that sent it anyway. Images made earlier in the run are checked
+   * as each launch is sent (Runner.createJobSet).
+   */
+  #checkUpscales(plan: CanvasRunPlanItem[]): void {
+    for (const item of plan) {
+      const call = item.calls.find((c) => c.op === "upscale");
+      const manifest = call && this.deps.models.get(call.model);
+      if (!call || !manifest?.capabilities.upscale || this.#cacheHit(item)) continue;
+      const ids = this.#inputIds(item, "base", () => []);
+      for (const base of getAssets(this.deps.db, ids)) requireUpscaleInput(manifest, base, call.resolution);
+    }
+  }
+
   /** A node already waiting or working in another run isn't sent again: it would be paid for twice. */
   #checkNotRunning(canvasId: string, plan: CanvasRunPlanItem[]): void {
     const busy = this.busyNodes(canvasId);
@@ -592,10 +610,16 @@ export class CanvasRunService {
         }
       }
       const perRun = item.calls.reduce((sum, call) => sum + call.batch, 0);
-      const cost = scaleCostEstimate(
-        sumCostEstimates(item.calls.map((c) => asked.get(c) ?? this.#estimate(c, inputImages, known, base))),
-        fanOut,
-      );
+      const cost =
+        this.#upscaleEach(item, fanOut, sizes, asked, (nodeId) =>
+          separates.has(nodeId) ? 1 : out.get(nodeId)!.expectedOut,
+        ) ??
+        scaleCostEstimate(
+          sumCostEstimates(
+            item.calls.map((c) => asked.get(c) ?? this.#estimate(c, inputImages, known, base)),
+          ),
+          fanOut,
+        );
       out.set(item.nodeId, {
         skipped: false,
         blocked: null,
@@ -605,6 +629,33 @@ export class CanvasRunService {
       });
     }
     return out;
+  }
+
+  /**
+   * Several images into one upscale, each priced at its own size: a small one goes through a
+   * smaller tier first, so they can cost different amounts (as the editor prices them). Null for
+   * anything else.
+   */
+  #upscaleEach(
+    item: CanvasRunPlanItem,
+    fanOut: number,
+    sizes: ReadonlyMap<string, { width: number; height: number }>,
+    asked: ReadonlyMap<CanvasRunCall, CostEstimate | null>,
+    made: (nodeId: string) => number,
+  ): CostEstimate | null {
+    const [call, ...others] = item.calls;
+    const input = item.inputs.find((i) => i.to === "base");
+    if (fanOut < 2 || !call || others.length || call.op !== "upscale" || !input) return null;
+    // A company that prices the call itself is asked once, as for any other node.
+    if (asked.get(call)) return null;
+    return sumCostEstimates(
+      input.values.flatMap((v) => {
+        if (v.kind === "asset")
+          return [this.#estimate(call, 1, [], { assetId: v.assetId, ...sizes.get(v.assetId) })];
+        const n = made(v.nodeId);
+        return n ? [scaleCostEstimate(this.#estimate(call, 1, []), n)] : [];
+      }),
+    );
   }
 
   /** Unchanged since its last run, and every image from that run is still in the library (§0.11). */

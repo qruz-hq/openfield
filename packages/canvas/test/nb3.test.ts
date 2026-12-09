@@ -116,6 +116,64 @@ describe("the Upscale node", () => {
     expect((x.blocker as { message: string }).message).not.toContain(String.fromCharCode(0x2014));
   });
 
+  describe("with several images", () => {
+    const BIG = "01K6BQ80000000000000B9G001";
+    const TALL = "01K6BQ80000000000000TA0001";
+    const sizes: Record<string, { width: number; height: number }> = {
+      [BASE]: { width: 1024, height: 1024 },
+      [BIG]: { width: 4096, height: 5464 },
+      [TALL]: { width: 3000, height: 4000 },
+    };
+    const ctx: EngineContext = { ...contextWith([nb3], sizes[BASE]!), imageSize: (id) => sizes[id] };
+    const of = (assetIds: string[], to: string) =>
+      docOf(
+        [
+          node("u", "image.upload", { params: { assetIds } }),
+          node("x", "image.upscale", { params: { model: nb3.key, to } }),
+        ],
+        [edge("e1", "u", "images", "x", "image")],
+      );
+    const messageOf = async (assetIds: string[], to: string) => {
+      const x = (await evaluate(of(assetIds, to), ctx)).get("x")!;
+      return (x.blocker as { message?: string } | null)?.message ?? null;
+    };
+
+    test("one already that large is named by its place in the list", async () => {
+      expect(await messageOf([BASE, BIG], "2K")).toBe(
+        "Image 2 of 2 is already 4096 × 5464. Pick a size above 2K.",
+      );
+    });
+
+    test("several already that large are all named", async () => {
+      expect(await messageOf([BIG, TALL, BASE], "2K")).toBe(
+        "Images 1 and 2 of 3 are already 2K or larger. Pick a larger size.",
+      );
+      // 8K is above every one of them.
+      expect(await messageOf([BIG, TALL, BASE], "8K")).toBeNull();
+    });
+
+    test("one the model can't take at all comes first, whatever the tier", async () => {
+      const tiny = "01K6BQ80000000000000T9NY01";
+      sizes[tiny] = { width: 1600, height: 100 };
+      expect(await messageOf([BIG, tiny], "2K")).toMatch(/^Image 2 of 2: Nano Banana 3 upscales images from/);
+    });
+
+    test("each is priced at its own size", async () => {
+      const x = (await evaluate(of([BASE, TALL], "8K"), ctx)).get("x")!;
+      const one = (size: { width: number; height: number }) =>
+        estimate(nb3, {
+          op: "upscale",
+          batch: 1,
+          resolution: "8K",
+          inputImageSizes: [size],
+          speed: "standard",
+        });
+      // The 1K image goes through 2K first; the larger one doesn't.
+      expect(x.compiled?.estimate.max).toBeCloseTo(one(sizes[BASE]!).max + one(sizes[TALL]!).max, 6);
+      expect(one(sizes[BASE]!).max).toBeGreaterThan(one(sizes[TALL]!).max);
+    });
+  });
+
   test("a model that can't upscale is refused by name", async () => {
     const ctx = contextWith([nb3, banana], { width: 1024, height: 1024 });
     const x = (await evaluate(upscaled({ model: banana.key }), ctx)).get("x")!;

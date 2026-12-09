@@ -21,6 +21,18 @@ export function upscaleStep(
   return small ? step.via : undefined;
 }
 
+/** The long side each tier makes. */
+export const UPSCALE_TIER_SIDE: Partial<Record<ResolutionTier, number>> = {
+  "2K": 2048,
+  "4K": 4096,
+  "8K": 8192,
+};
+
+/** Already as long as the tier makes: upscaling it to that tier would make nothing larger. */
+export function upscaleReached(tier: ResolutionTier, image: PixelSize): boolean {
+  return Math.max(image.width, image.height) >= (UPSCALE_TIER_SIDE[tier] ?? Number.POSITIVE_INFINITY);
+}
+
 /** Pixels in a 1K-tier image at most: 2,048 patches of 32 px (Gemini's tier rule). */
 const ONE_K_TIER_PIXELS = 2048 * 32 * 32;
 

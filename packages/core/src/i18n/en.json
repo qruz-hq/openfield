@@ -1143,6 +1143,7 @@
     "maskEditShape": "Too long and thin for {model}. It changes painted areas on images up to {ratio}:1.",
     "maskEditTransparent": "{model} can't change painted areas on an image with see-through parts. Choose another model, or point at the change with Sketch & point.",
     "svgMissing": "{model} didn't send the SVG. Try again, or choose PNG.",
+    "upscaleLarge": "This image is already {width} × {height}. Pick a size above {tier}.",
     "upscaleSize": "{model} upscales images from {min} to {max} pixels on a side, up to {ratio}:1. This one is {width} × {height}.",
     "upscaleTier": "{model} upscales to {tiers}.",
     "upscaleWords": "An upscale takes no prompt or reference images."
@@ -1950,20 +1951,28 @@
         "image": "Image",
         "from": "From {name}, {width} × {height}",
         "fromNode": "From {name}",
+        "fromMany": "From {name}, {count} images",
         "noImage": "Connect an image to upscale",
         "to": "Upscale to",
         "noteOnly": "Only {model} can upscale. No prompt needed: the picture stays the same.",
         "note": "No prompt needed: the picture stays the same.",
         "pill": "{tier} · {width} × {height}",
         "upscaling": "Upscaling",
-        "alreadyLarge": "This image is already {width} × {height}. Pick a size above {tier}.",
+        "imageOf": "Image {index} of {count}: {message}",
+        "largeOne": "Image {index} of {count} is already {width} × {height}. Pick a size above {tier}.",
+        "largeSome": "Images {indexes} of {count} are already {tier} or larger. Pick a larger size.",
         "price": {
           "first": "To {tier} first",
           "then": "Then to {tier}",
           "one": "To {tier}",
+          "many": "To {tier}, {count} images",
           "total": "Total",
           "note": "{fromWidth} × {fromHeight} to {width} × {height}.",
-          "noteSteps": "{fromWidth} × {fromHeight} to {width} × {height}. {to} needs a {via} image, so this runs in two steps."
+          "noteSteps": "{fromWidth} × {fromHeight} to {width} × {height}. {to} needs a {via} image, so this runs in two steps.",
+          "size": "{fromWidth} × {fromHeight} to {width} × {height}",
+          "noteMany": "{sizes}.",
+          "noteManySteps": "{sizes}. {to} needs a {via} image, so the smaller ones run in two steps.",
+          "stepsMany": "{to} needs a {via} image, so the smaller ones run in two steps."
         }
       }
     },

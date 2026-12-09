@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { uploadResponseSchema } from "@openfield/core";
+import { newId, uploadResponseSchema } from "@openfield/core";
 import { canvasDocumentSchema } from "@openfield/core/canvas";
-import { assetsForJobSets, getAsset, getCanvas, getJobSet, jobSetsOfRun } from "@openfield/db";
-import { finished, image, newCanvas } from "./canvas-helpers";
+import { assetsForJobSets, getAsset, getCanvas, getJobSet, jobSetsOfRun, listJobSets } from "@openfield/db";
+import { call, finished, image, item, newCanvas } from "./canvas-helpers";
 import { saveKey, startTestServer, type TestServer } from "./helpers";
 
 // Nano Banana 3 on a canvas run, end to end on the fake Google: a Generate node's Advanced settings
@@ -23,6 +23,16 @@ async function ready() {
   await saveKey(server);
   return server;
 }
+
+/** An image of this size in the library. */
+async function photoOf(s: TestServer, width: number, height: number): Promise<string> {
+  const form = new FormData();
+  form.append("file", new File([await image("png", { width, height })], "photo.png"));
+  const res = await s.request("/api/uploads", { method: "POST", body: form });
+  return uploadResponseSchema.parse(await res.json()).asset.id;
+}
+
+const jobSetCount = (s: TestServer) => listJobSets(s.services.db, { status: "all" }).items.length;
 
 /** A canvas with these nodes, by alias, and their ids. */
 async function canvasWith(s: TestServer, edits: Parameters<TestServer["services"]["canvases"]["edit"]>[1]) {
@@ -104,5 +114,92 @@ describe("an Upscale node on a canvas run", () => {
     expect(
       (await s.services.canvasRuns.runScope(canvasId, { scope: "all", dryRun: true })).upToDate,
     ).toContain(aliases.x!);
+  });
+});
+
+describe("an upscale of an image already that large", () => {
+  const LARGE = "This image is already 2400 × 1800. Pick a size above 2K.";
+
+  test("POST /api/upscale refuses it, and makes nothing", async () => {
+    const s = await ready();
+    const big = await photoOf(s, 2400, 1800);
+    const before = jobSetCount(s);
+    const res = await s.json("/api/upscale", {
+      method: "POST",
+      body: { idempotencyKey: newId(), model: NB3, image: big, to: "2K" },
+    });
+    expect(res.status).toBe(400);
+    expect((res.body as { error: { userMessage: string } }).error.userMessage).toBe(LARGE);
+    expect(jobSetCount(s)).toBe(before);
+    // A size above it goes.
+    const larger = await s.json("/api/upscale", {
+      method: "POST",
+      body: { idempotencyKey: newId(), model: NB3, image: big, to: "4K" },
+    });
+    expect(larger.status).toBe(202);
+  });
+
+  test("a canvas run that sends it anyway is refused before anything is made", async () => {
+    const s = await ready();
+    const big = await photoOf(s, 2400, 1800);
+    const canvas = await newCanvas(s);
+    // As a tab that didn't know the image's size would send it.
+    const upscale = item("n_up", {
+      type: "image.upscale",
+      model: NB3,
+      inputs: [{ port: "image", to: "base", arity: "single", values: [{ kind: "asset", assetId: big }] }],
+      calls: [call({ model: NB3, op: "upscale", prompt: "", size: { kind: "auto" }, resolution: "2K" })],
+    });
+    const before = jobSetCount(s);
+    const res = await s.json(`/api/canvases/${canvas.id}/run`, {
+      method: "POST",
+      body: { scope: "node", nodeIds: ["n_up"], plan: [upscale] },
+    });
+    expect(res.status).toBe(400);
+    expect((res.body as { error: { userMessage: string } }).error.userMessage).toBe(LARGE);
+    expect(jobSetCount(s)).toBe(before);
+  });
+
+  test("an agent's run leaves the node out and says which image", async () => {
+    const s = await ready();
+    const small = await photoOf(s, 1024, 1024);
+    const big = await photoOf(s, 2400, 1800);
+    const { canvasId, aliases } = await canvasWith(s, [
+      { op: "add_node", as: "u", type: "image.upload", params: { assetIds: [small, big] } },
+      { op: "add_node", as: "x", type: "image.upscale", params: { model: NB3, to: "2K" } },
+      { op: "connect", source: "u", target: "x" },
+    ]);
+    const out = await s.services.canvasRuns.runScope(canvasId, { scope: "all", dryRun: true });
+    expect(out.planned).not.toContain(aliases.x!);
+    expect(out.blocked).toEqual([
+      {
+        nodeId: aliases.x!,
+        reason: "upscale_input",
+        message: "Image 2 of 2 is already 2400 × 1800. Pick a size above 2K.",
+      },
+    ]);
+  });
+});
+
+describe("an Upscale node with several images", () => {
+  test("prices each at its own size: a small one in two steps, a larger one in one", async () => {
+    const s = await ready();
+    const small = await photoOf(s, 1024, 1024);
+    const larger = await photoOf(s, 2400, 1800);
+    const priceOf = async (assetIds: string[]) => {
+      const { canvasId } = await canvasWith(s, [
+        { op: "add_node", as: "u", type: "image.upload", params: { assetIds } },
+        { op: "add_node", as: "x", type: "image.upscale", params: { model: NB3, to: "8K" } },
+        { op: "connect", source: "u", target: "x" },
+      ]);
+      return (await s.services.canvasRuns.runScope(canvasId, { scope: "all", dryRun: true })).estimate.max;
+    };
+    const [one, other, both] = [
+      await priceOf([small]),
+      await priceOf([larger]),
+      await priceOf([small, larger]),
+    ];
+    expect(one).toBeGreaterThan(other);
+    expect(both).toBeCloseTo(one + other, 6);
   });
 });
