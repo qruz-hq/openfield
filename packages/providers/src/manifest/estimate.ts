@@ -437,12 +437,17 @@ function withThinking(
     // The PNG preview is billed as a second image, and the SVG itself as text.
     const each = cost.breakdown?.find((r) => r.part === "images");
     const extra = each ? (each.max / (each.count ?? 1)) * (price.svg.images - 1) * calls : 0;
-    out = withPart(out, { part: "images", min: extra, max: extra, count: calls });
-    out = withPart(out, {
-      part: "text",
+    const text = {
       min: (price.svg.textTokens.min * price.svg.perMTok * calls) / 1e6,
       max: (price.svg.textTokens.max * price.svg.perMTok * calls) / 1e6,
+    };
+    const basis = t("cost.withSvg", {
+      basis: out.basis,
+      preview: moneyRange(extra, extra, price.currency),
+      text: moneyRange(text.min, text.max, price.currency),
     });
+    out = withPart(out, { part: "images", min: extra, max: extra, count: calls });
+    out = withPart(out, { part: "text", ...text }, basis);
   }
   if (!range) return out;
   const min = (range.min * thinking.perMTok * calls) / 1e6;
@@ -493,12 +498,13 @@ function maskEditCost(
   // The mask, sent as one more image at the base's size.
   const tokens = inputImageTokens(rate.tokens, base);
   const calls = inOneCall(manifest, req) ? 1 : count;
-  return withPart(withBase, {
-    part: "inputs",
-    min: (tokens.min * rate.perMTok * calls) / 1e6,
-    max: (tokens.max * rate.perMTok * calls) / 1e6,
-    count: 1,
-  });
+  const min = (tokens.min * rate.perMTok * calls) / 1e6;
+  const max = (tokens.max * rate.perMTok * calls) / 1e6;
+  return withPart(
+    withBase,
+    { part: "inputs", min, max, count: 1 },
+    t("cost.withMask", { basis: withBase.basis, cost: moneyRange(min, max, price.currency) }),
+  );
 }
 
 /**

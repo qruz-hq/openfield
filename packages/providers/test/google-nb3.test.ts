@@ -372,6 +372,7 @@ describe("prices", () => {
       inputImageSizes: [{ width: 2048, height: 1536 }],
     });
     expect(large.breakdown?.[0]).toMatchObject({ min: 0.0504, tier: "2K" });
+    expect(large.basis).toContain("+ the image you're editing ($0.002) + its mask ($0.002) + thinking");
   });
 
   test("layers: the count chosen includes the background, one more or fewer", () => {
@@ -413,6 +414,9 @@ describe("prices", () => {
     const e = est({ op: "generate", resolution: "1K", providerOptions: { fileType: "svg" } });
     expect(e.breakdown?.map((r) => r.part)).toEqual(["images", "images", "text", "thinking"]);
     expect(e.min).toBeCloseTo(0.0336 * 2 + 0.015 + 0.045, 6);
+    expect(e.basis).toBe(
+      "1 × $0.034 (1K) + the PNG preview ($0.034) + the SVG's text ($0.015–$0.03) + thinking ($0.045–$0.09)",
+    );
   });
 
   test("the Upscale menu's sizes", () => {

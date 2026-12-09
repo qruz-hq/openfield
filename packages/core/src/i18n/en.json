@@ -424,6 +424,8 @@
     "upscaleStep": "To {tier}",
     "maskTier": "{each} at {tier}, the size of the image you're editing",
     "withThinking": "{basis} + thinking ({cost})",
+    "withSvg": "{basis} + the PNG preview ({preview}) + the SVG's text ({text})",
+    "withMask": "{basis} + its mask ({cost})",
     "layersCounted": "{min} to {max} layers, background included, {each} each"
   },
   "settings": {

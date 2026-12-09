@@ -77,7 +77,7 @@ If Google adds background support for an image model, that speed can move onto I
 
 `gemini-nano-banana-3` and `gemini-nano-banana-2.1` are listed after the three older models, so a first key still picks Nano Banana Pro as the default model. Both bill by token: input $1.50, text and thinking $7.50, image out $30 per 1M (1K 1,120 tokens, 2K 1,680, 4K 3,780, 8K 11,340; Nano Banana 2.1 draws 4K in 2,520, so $0.0756); Batch is half. A finished run is priced from `usageMetadata` (`costOf` in `map-response.ts`), so thinking and an SVG's text are paid as billed. Estimates add a thinking range by level from the runs below.
 
-Both: up to 14 references, thinking `MINIMAL`, `MEDIUM` (default) or `HIGH`, Search the web, Search images (`googleSearch.searchTypes`; web alone stays the bare `googleSearch: {}`), Sketch & point. Nano Banana 3 only: Paint area with its own mask, transparent background, PNG or JPEG out, layers, upscale, "SVG with editable text" (`providerOptions.fileType: "svg"`) and 8K. Nano Banana 2 also gets Search images.
+Both: up to 14 references, thinking `MINIMAL`, `MEDIUM` (default) or `HIGH`, Search the web, Search images (`googleSearch.searchTypes: {webSearch: {}, imageSearch: {}}`, the generateContent form of the docs' Interactions `search_types`; web alone stays the bare `googleSearch: {}`. Live, 2.1 took both types, and NB3 and NB2 parsed image search alone: an unknown type is refused by name), Sketch & point. Nano Banana 3 only: Paint area with its own mask, transparent background, PNG or JPEG out, layers, upscale, "SVG with editable text" (`providerOptions.fileType: "svg"`) and 8K. Nano Banana 2 also gets Search images.
 
 How each job is sent (all on `generateContent`, field names confirmed live):
 
