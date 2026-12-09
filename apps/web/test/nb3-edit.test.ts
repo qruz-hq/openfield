@@ -1,11 +1,12 @@
 // biome-ignore lint/style/noRestrictedImports: tests run under Bun, never in the browser.
 import { beforeAll, describe, expect, test } from "bun:test";
 import { type ModelListItem, maskEditProblem, setFormatLocale } from "@openfield/core";
-import { editedSize, estimateRun, resolveValues } from "@openfield/providers/manifest";
+import { editedSize, estimate, estimateRun, resolveValues } from "@openfield/providers/manifest";
 // biome-ignore lint/style/noRestrictedImports: the real manifests, so these tests follow the adapter.
 import { GOOGLE_MODELS } from "../../../packages/providers/src/google/models";
 import { maskEditBlock, pickEditModel } from "../src/detail/edit/plan";
 import { paintKeepsRest } from "../src/detail/edit/session";
+import { frozenSettings } from "../src/detail/format";
 import { tightCost } from "../src/lib/cost";
 import { banana, flareEdit } from "./fixtures";
 
@@ -96,6 +97,24 @@ describe("prices", () => {
       width: 1024,
       height: 1024,
     });
+  });
+
+  test("Recreate prices an SVG or a transparent run as it sends it again", () => {
+    const frozen = frozenSettings({
+      providerOptions: { fileType: "svg" },
+      background: "transparent",
+      resolution: "1K",
+    });
+    expect(frozen.providerOptions).toEqual({ fileType: "svg" });
+    expect(frozen.background).toBe("transparent");
+    const svg = estimate(nb3, {
+      batch: 1,
+      op: "generate",
+      resolution: "1K",
+      providerOptions: { fileType: "svg" },
+    });
+    expect(tightCost(svg)).toBe("~$0.13–0.19");
+    expect(frozenSettings({ providerOptions: {} }).providerOptions).toBeUndefined();
   });
 });
 

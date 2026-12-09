@@ -442,6 +442,8 @@ function DetailContent({
     if (frozen.size) request.size = frozen.size;
     if (frozen.prompt !== undefined) request.prompt = frozen.prompt;
     if (frozen.video) request.video = frozen.video;
+    if (frozen.providerOptions) request.providerOptions = frozen.providerOptions;
+    if (frozen.background) request.background = frozen.background;
     // A model its company prices per request replays at the price its run was sent at, as the
     // server prices the replay.
     recreatePrice = asksForPrice(model)
