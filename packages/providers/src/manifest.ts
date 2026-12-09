@@ -30,6 +30,7 @@ export type {
   VideoRequest,
   VideoResolution,
 } from "@openfield/core";
+export * from "./manifest/advanced";
 export {
   type AskPrice,
   asksForPrice,
