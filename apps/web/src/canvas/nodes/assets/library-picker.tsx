@@ -17,6 +17,7 @@ import { api, call } from "../../../api/client";
 import type { AssetPages } from "../../../api/hooks/assets";
 import { libraryItems, libraryKeys, useLibrary, useLibrarySummary } from "../../../api/hooks/library";
 import { useLibraryTree } from "../../../assets/tree";
+import { rememberImageSize } from "../generate/card-media";
 import { AssetImage } from "../shell/thumb";
 import { FAVOURITES_PLACE, movePick, type Place, placeQuery, togglePick } from "./picker-order";
 import { OrderBadge, PickerPicked } from "./picker-picked";
@@ -95,7 +96,11 @@ export function LibraryPicker({ open, initial, max, onOpenChange, onPick }: Libr
   const pickedAssets = useAssetsByIds(open ? picked : []);
 
   const folderName = place.kind === "folder" ? tree.data?.byId.get(place.folderId)?.folder.name : undefined;
-  const toggle = (asset: AssetListItem) => setPicked((ids) => togglePick(ids, asset.id, max));
+  const toggle = (asset: AssetListItem) => {
+    // The row has the image's own size: a canvas checks and prices it exactly from the start.
+    rememberImageSize(asset.id, asset.width, asset.height);
+    setPicked((ids) => togglePick(ids, asset.id, max));
+  };
 
   return (
     <Modal open={open} onOpenChange={onOpenChange}>

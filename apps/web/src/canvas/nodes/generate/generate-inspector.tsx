@@ -2,11 +2,12 @@ import { speedOf } from "@openfield/canvas/engine/context-base";
 import { modelKeyOf, modelsFitting } from "@openfield/canvas/engine/inputs";
 import { type GenerateParams, generateSpec } from "@openfield/canvas/nodes/generate/spec";
 import { type ModelListItem, t } from "@openfield/core";
-import { clampBatch } from "@openfield/providers/manifest";
+import { advancedChanged, advancedFields, clampBatch } from "@openfield/providers/manifest";
 import { Badge, Button, cn, Divider, Stepper } from "@openfield/ui";
 import { ChevronDown, SlidersHorizontal, Timer } from "lucide-react";
 import { type ReactNode, useId, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
+import { AdvancedFields } from "../../../image/composer/advanced-chip";
 import { useCanvasEngineContext, useNodeAnalysis } from "../../engine/engine-store";
 import { useLocked, useNodeFrame, useReadOnly } from "../../store/context";
 import { InspectorRun, LOCKED_DIM, ModelField, SizeField } from "../shell/inspector-parts";
@@ -38,6 +39,14 @@ export function GenerateInspector({ nodeId }: { nodeId: string }) {
   const speed = model ? speedOf(ctx, model) : "standard";
   const controls = useMemo(() => sizeControls(model, params, 1, speed), [model, params, speed]);
   const busy = display.state === "queued" || display.state === "running";
+  // The model's own settings, as the composer's Advanced shows them: thinking, search, the file type
+  // (SVG with editable text) and a transparent background, on models that have them.
+  const request = {
+    ...(params.background && { background: params.background }),
+    ...(params.output && { output: params.output }),
+  };
+  const extras = model ? advancedFields(model.capabilities, params.providerOptions, request) : [];
+  const extrasChanged = model ? advancedChanged(model.capabilities, params.providerOptions, request) : 0;
 
   if (!frame) return null;
   return (
@@ -90,7 +99,19 @@ export function GenerateInspector({ nodeId }: { nodeId: string }) {
         />
       </div>
       <Divider />
-      <Advanced changed={params.seed.mode === "fixed" ? 1 : 0} className={dim}>
+      <Advanced changed={(params.seed.mode === "fixed" ? 1 : 0) + extrasChanged} className={dim}>
+        {extras.length ? (
+          <AdvancedFields
+            fields={extras}
+            request={request}
+            disabled={readOnly || locked}
+            onOption={(field, value) =>
+              setParams({ providerOptions: { ...params.providerOptions, [field]: value } }, "providerOptions")
+            }
+            // Unset clears a choice, so the model's own default applies again.
+            onRequest={(next) => setParams({ background: next.background, output: next.output })}
+          />
+        ) : null}
         <SeedField
           model={model}
           seed={params.seed}

@@ -15,7 +15,7 @@ const OPS: [keyof ModelListItem["capabilities"]["ops"], string][] = [
   ["imageEdit", "edit an image"],
   ["inpaint", "edit part of an image with a mask"],
   ["outpaint", "extend an image"],
-  ["upscale", "upscale"],
+  ["upscale", "upscale an image (upscale)"],
   ["removeBackground", "remove the background"],
   ["decomposeLayers", "separate an image into layers (separate_layers)"],
 ];
@@ -27,7 +27,9 @@ export function modelTools(server: McpServer, ctx: ToolContext): void {
       title: "List models",
       description:
         "The image models Openfield has, with what each can do, its sizes and qualities, and its price per image at the speed the person chose. Only models marked ready can run; the others need a key in Openfield's settings. " +
-        "masks says whether a model takes a mask itself. One that can edit but doesn't still accepts a mask: it edits the whole image, then Openfield puts back everything outside the mask.",
+        "masks says whether a model takes a mask itself. One that can edit but doesn't still accepts a mask: it edits the whole image, then Openfield puts back everything outside the mask. " +
+        "maskLimits, when present, are the images that model changes painted areas on: at most maxMegapixels, the short side at least minSide, no longer than maxRatio to 1, and opaque when it says so (Nano Banana 3: about 4 MP, 512, 8:1, opaque). Past them, pick another model that takes a mask, or edit the whole image. " +
+        "options are a model's own settings for generate_image's options; transparent says it can make a transparent background; upscale gives the sizes the upscale tool goes to.",
       inputSchema: {
         readyOnly: z.boolean().optional().describe("Only models that can run now. Default false."),
       },
@@ -82,6 +84,16 @@ function describeModel(ctx: ToolContext, m: ModelListItem, isDefault: boolean) {
     ...(isDefault && { default: true }),
     can: OPS.filter(([op]) => caps.ops[op]).map(([, words]) => words),
     masks: caps.ops.inpaint,
+    ...(caps.maskEdit && {
+      maskLimits: {
+        maxMegapixels: Math.round(caps.maskEdit.maxPixels / 100_000) / 10,
+        minSide: caps.maskEdit.minSide,
+        maxRatio: caps.maskEdit.maxRatio,
+        opaque: caps.maskEdit.opaque,
+        // Whether Keep the rest is on when an edit doesn't say (composite).
+        keepRestByDefault: caps.maskEdit.keepRest,
+      },
+    }),
     ...(caps.marks && { marks: caps.marks.kinds }),
     ...(caps.layers && {
       layers: {
@@ -96,8 +108,21 @@ function describeModel(ctx: ToolContext, m: ModelListItem, isDefault: boolean) {
           },
         }),
         ...(caps.layers.text && { text: true }),
+        // The count includes the background, named Background, the rest Layer 1, Layer 2 and up.
+        ...(caps.layers.countsBase && { countsBase: true }),
       },
     }),
+    ...(caps.upscale && {
+      upscale: {
+        tiers: caps.upscale.tiers,
+        default: caps.upscale.default,
+        ...(caps.upscale.steps?.length && {
+          steps: caps.upscale.steps.map((s) => `${s.tier} from a small image goes through ${s.via} first`),
+        }),
+      },
+    }),
+    ...(caps.transparency && { transparent: true }),
+    ...(caps.extraSchema && { options: optionsOf(caps.extraSchema) }),
     ...(caps.batch.groupOption && { relatedSet: true }),
     size:
       caps.size.mode === "aspect"
@@ -121,4 +146,20 @@ function describeModel(ctx: ToolContext, m: ModelListItem, isDefault: boolean) {
     pricePerImage: perImage.confidence === "unknown" ? null : perImage.max,
     price: formatCost(perImage),
   };
+}
+
+/** A model's own settings (extraSchema), as generate_image's options take them. */
+function optionsOf(schema: NonNullable<ModelListItem["capabilities"]["extraSchema"]>) {
+  return Object.fromEntries(
+    Object.entries(schema.properties).map(([id, field]) => [
+      id,
+      {
+        name: field.title,
+        type: field.type,
+        ...(field.type === "string" && field.enum && { values: field.enum }),
+        ...(field.default !== undefined && { default: field.default }),
+        ...(field.description && { about: field.description }),
+      },
+    ]),
+  );
 }

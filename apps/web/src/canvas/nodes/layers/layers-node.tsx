@@ -73,6 +73,8 @@ export const LayersNode = memo(function LayersNode(props: NodeComponentProps) {
   const name = frame.title?.trim() || t(layersSpec.label);
   const made = layerOutputs(result);
   const thumbs = [...made.values()].map((o) => o.assetId);
+  // A model that counts the background as a layer calls the base one (Nano Banana 3, dO9QETCGPk).
+  const background = !!ctx.model(layersModelKeyOf(params.model, ctx))?.capabilities.layers?.countsBase;
 
   return (
     <NodeShell
@@ -88,7 +90,9 @@ export const LayersNode = memo(function LayersNode(props: NodeComponentProps) {
       collapsedMeta={
         <span className="truncate text-caption text-text-secondary">
           {made.size
-            ? t("canvas.nodes.layers.count", { count: made.size - 1 })
+            ? t(background ? "canvas.nodes.layers.countBackground" : "canvas.nodes.layers.count", {
+                count: made.size - 1,
+              })
             : t("canvas.nodes.layers.hint")}
         </span>
       }
@@ -166,7 +170,12 @@ function LayersCard({ id, name, selected, display, params, rail }: LayersCardPro
           ) : (
             <>
               <div className="of-layers-top" data-paint="dark">
-                <LayersPill id={id} display={display} layers={Math.max(0, made.size - 1)} />
+                <LayersPill
+                  id={id}
+                  display={display}
+                  layers={Math.max(0, made.size - 1)}
+                  background={!!model?.capabilities.layers?.countsBase}
+                />
                 <span className="h-1 flex-1" />
                 {readOnly ? null : (
                   <IconButton
@@ -220,8 +229,21 @@ function LayersCard({ id, name, selected, display, params, rail }: LayersCardPro
   );
 }
 
-/** The pill over the image: "4 layers and a base" when done, else the state. */
-function LayersPill({ id, display, layers }: { id: string; display: NodeDisplay; layers: number }) {
+/**
+ * The pill over the image: "4 layers and a base" when done, else the state. A model that counts the
+ * background as a layer says "3 layers and a background" (Nano Banana 3, design dO9QETCGPk).
+ */
+function LayersPill({
+  id,
+  display,
+  layers,
+  background,
+}: {
+  id: string;
+  display: NodeDisplay;
+  layers: number;
+  background: boolean;
+}) {
   const runtime = useNodeRuntime(id);
   const running = display.state === "running";
   const elapsed = useElapsed(runtime?.startedAt ?? null, running);
@@ -253,7 +275,12 @@ function LayersPill({ id, display, layers }: { id: string; display: NodeDisplay;
       default:
         if (display.locked) return { icon: Lock, label: t("canvas.nodes.state.locked") };
         return layers > 0
-          ? { icon: Layers, label: t("canvas.nodes.layers.count", { count: layers }) }
+          ? {
+              icon: Layers,
+              label: t(background ? "canvas.nodes.layers.countBackground" : "canvas.nodes.layers.count", {
+                count: layers,
+              }),
+            }
           : { icon: Check, label: t("canvas.nodes.state.upToDate") };
     }
   })();

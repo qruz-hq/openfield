@@ -59,6 +59,8 @@ const DEFAULT_SIZES: Record<string, { w: number; h: number }> = {
   "image.variations": { w: 320, h: 360 },
   // Its image, then the one hint row before a run (layers/spec.ts).
   "image.layers": { w: 320, h: 288 },
+  // Just the image (upscale/spec.ts).
+  "image.upscale": { w: 320, h: 240 },
   note: { w: 240, h: 240 },
   frame: { w: 640, h: 420 },
   shape: { w: 210, h: 126 },
@@ -76,6 +78,7 @@ const PORTS: Record<string, { in: readonly (string | null)[]; out: readonly (str
   "image.generate": { in: ["prompt", "input_images", null], out: ["images"] },
   "image.edit": { in: ["image", "mask", "prompt", "input_images"], out: ["images"] },
   "image.variations": { in: ["image", "prompt"], out: ["images"] },
+  "image.upscale": { in: ["image"], out: ["images"] },
   note: { in: [], out: [] },
   frame: { in: [], out: [] },
   text: { in: [], out: [] },
@@ -205,6 +208,11 @@ function parts(p: Placed): SketchShape[] {
       }
       return shapes;
     }
+    case "image.upscale":
+      return [
+        { kind: "rect", x: 0, y: 0, w, h, r, fill: "surface" },
+        { kind: "mark", cx: w / 2, cy: h / 2, size: 56 },
+      ];
     case "image.variations": {
       const cell = (w - 4) / 2;
       return [

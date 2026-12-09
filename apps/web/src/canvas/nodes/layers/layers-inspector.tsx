@@ -12,8 +12,10 @@ import { cn, Input, Segmented, SegmentedItem } from "@openfield/ui";
 import { useId } from "react";
 import { useNavigate } from "react-router";
 import { useStore } from "zustand";
+import { useProviders } from "../../../api/hooks/keys";
 import { LayersModelPicker, LayersPriceBox, MostLayersRow } from "../../../detail/layers/layers-panel";
 import { layerModels, pricingOf } from "../../../detail/layers/stack";
+import { companyName } from "../../../lib/provider";
 import { useCanvasEngineContext, useNodeAnalysis } from "../../engine/engine-store";
 import { useCanvas, useLocked, useNodeFrame, useReadOnly } from "../../store/context";
 import { cardMedia } from "../generate/card-media";
@@ -44,7 +46,11 @@ export function LayersInspector({ nodeId }: { nodeId: string }) {
   const locked = useLocked(nodeId);
   const resting = readOnly || locked;
   const image = analysis?.baseImages?.[0] ?? null;
-  const dims = useStore(cardMedia, (s) => (image ? s.dims[image] : undefined));
+  // Exact sizes only: a thumbnail's stand-in would show and price the wrong image.
+  const dims = useStore(cardMedia, (s) => {
+    const size = image ? s.dims[image] : undefined;
+    return size && !size.approx ? size : undefined;
+  });
   const from = useCanvas((s) => {
     const source = incomingEdges(s.doc, nodeId, "image")[0]?.source;
     const node = source ? s.doc.nodes[source] : undefined;
@@ -59,12 +65,13 @@ export function LayersInspector({ nodeId }: { nodeId: string }) {
   const pricing =
     model && image ? pricingOf(model, { id: image, width: dims?.w, height: dims?.h }, size, most) : null;
   const busy = display.state === "queued" || display.state === "running";
+  const providers = useProviders().data;
 
   if (!frame) return null;
   const subtitle = !from
     ? t("canvas.nodes.layers.noImage")
     : dims
-      ? t("canvas.nodes.layers.from", { name: from, width: dims.w, height: dims.h })
+      ? t("canvas.nodes.layers.from", { name: from, width: String(dims.w), height: String(dims.h) })
       : t("canvas.nodes.layers.fromNode", { name: from });
   return (
     <>
@@ -144,7 +151,13 @@ export function LayersInspector({ nodeId }: { nodeId: string }) {
         className={cn(locked && LOCKED_DIM)}
       />
       {/* Price */}
-      {pricing ? <LayersPriceBox pricing={pricing} className={cn(locked && LOCKED_DIM)} /> : null}
+      {pricing ? (
+        <LayersPriceBox
+          pricing={pricing}
+          company={model ? companyName(providers, model.providerId) : undefined}
+          className={cn(locked && LOCKED_DIM)}
+        />
+      ) : null}
       <InspectorRun
         estimate={analysis?.estimate ?? null}
         models={[model]}

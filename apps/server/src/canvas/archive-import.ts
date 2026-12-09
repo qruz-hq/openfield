@@ -111,7 +111,7 @@ interface Staged {
   file: StagedFile;
   /** Videos: the poster staged beside it. */
   poster: string | null;
-  /** An edit's model result and fix layer, staged beside it. */
+  /** An edit's model result and fix layer, and a layered SVG, staged beside it. */
   kept: KeptFiles;
 }
 
@@ -119,9 +119,13 @@ interface KeptFiles {
   /** Null when the model's result is the image's own file. */
   result: StagedFile | null;
   fixes: StagedFile | null;
+  /** The layered SVG the image is the preview of. */
+  svg: { path: string; bytes: number } | null;
 }
 
-const NO_KEPT: KeptFiles = { result: null, fixes: null };
+const NO_KEPT: KeptFiles = { result: null, fixes: null, svg: null };
+/** A layered SVG bigger than this isn't one a model made: it's left out. */
+const SVG_MAX_BYTES = 50 * 1024 * 1024;
 
 export async function importArchive(
   deps: ImportDeps,
@@ -196,7 +200,12 @@ export async function importArchive(
     wanted.length,
     wanted.reduce(
       (sum, { entry }) =>
-        sum + sizeOf(entry.file) + sizeOf(entry.poster) + sizeOf(entry.modelResult) + sizeOf(entry.fixes),
+        sum +
+        sizeOf(entry.file) +
+        sizeOf(entry.poster) +
+        sizeOf(entry.modelResult) +
+        sizeOf(entry.fixes) +
+        sizeOf(entry.svg),
       0,
     ),
   );
@@ -210,6 +219,7 @@ export async function importArchive(
       if (s.poster && !s.file.duplicate) ingest.discardPath(s.poster);
       if (s.kept.result) ingest.discard(s.kept.result);
       if (s.kept.fixes) ingest.discard(s.kept.fixes);
+      if (s.kept.svg) ingest.discardPath(s.kept.svg.path);
     }
   };
   let committed: {
@@ -439,7 +449,39 @@ async function stageKept(
   };
   const result = await one(entry.modelResult, "assets");
   const fixes = result || entry.modelResult === entry.file ? await one(entry.fixes, "uploads") : null;
-  return { result, fixes };
+  return { result, fixes, svg: await stageSvg(deps, source, entry, progress, signal) };
+}
+
+/**
+ * The layered SVG beside an image, written under a new name of this library's own. Only something
+ * that reads as an SVG is kept; it's only ever served as a sandboxed download (routes/files.ts).
+ */
+async function stageSvg(
+  deps: ImportDeps,
+  source: ArchiveSource,
+  entry: CanvasArchiveAsset,
+  progress: ImportProgress,
+  signal: AbortSignal,
+): Promise<{ path: string; bytes: number } | null> {
+  const size = entry.svg ? source.size(entry.svg) : null;
+  if (!entry.svg || size === null || size > SVG_MAX_BYTES) return null;
+  try {
+    const bytes = await new Response(counted(await source.open(entry.svg), progress, signal)).bytes();
+    const head = new TextDecoder().decode(bytes.subarray(0, 1024)).trimStart().toLowerCase();
+    if (
+      bytes.byteLength > SVG_MAX_BYTES ||
+      !(head.startsWith("<svg") || (head.startsWith("<?xml") && head.includes("<svg")))
+    ) {
+      deps.logger.warn("A layered SVG in a canvas archive isn't an SVG", { file: entry.svg });
+      return null;
+    }
+    return await deps.ingest.stageFile(bytes, "svg");
+  } catch (error) {
+    if (signal.aborted) throw signal.reason;
+    if (isProviderError(error) && error.code === "disk_full") throw error;
+    deps.logger.warn("A layered SVG in a canvas archive couldn't be read", { file: entry.svg, error });
+    return null;
+  }
 }
 
 /** The stored-result columns for a new image, from what was staged beside it. */
@@ -451,6 +493,8 @@ function keptColumns(s: Staged) {
     resultBytes: result?.bytes ?? null,
     fixesPath: result ? (s.kept.fixes?.path ?? null) : null,
     fixesBytes: result ? (s.kept.fixes?.bytes ?? null) : null,
+    svgPath: s.kept.svg?.path ?? null,
+    svgBytes: s.kept.svg?.bytes ?? null,
   };
 }
 

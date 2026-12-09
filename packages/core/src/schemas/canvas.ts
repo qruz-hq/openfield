@@ -167,9 +167,11 @@ export const canvasRunCallSchema = generateRequestSchema
     batch: true,
     seed: true,
     providerOptions: true,
+    background: true,
+    output: true,
   })
   .extend({
-    op: z.enum(["generate", "variation", "edit", "inpaint", "decompose"]),
+    op: z.enum(["generate", "variation", "edit", "inpaint", "decompose", "upscale"]),
     /** A layer split's size (op "decompose"). */
     layers: layerRequestSchema.optional(),
     /** Sketch & point: where on the image, for models that read marks. */

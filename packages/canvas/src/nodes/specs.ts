@@ -6,6 +6,7 @@ import { layersSpec } from "./layers/spec";
 import { promptSpec } from "./prompt/spec";
 import { createNodeRegistry, type NodeRegistry, type NodeSpec } from "./registry";
 import { uploadSpec } from "./upload/spec";
+import { upscaleSpec } from "./upscale/spec";
 import { variationsSpec } from "./variations/spec";
 import { videoSpec } from "./video/spec";
 
@@ -20,6 +21,7 @@ export const DATA_SPECS: readonly NodeSpec<object>[] = [
   editSpec,
   variationsSpec,
   layersSpec,
+  upscaleSpec,
   videoSpec,
 ] as unknown as readonly NodeSpec<object>[];
 

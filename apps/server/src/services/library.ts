@@ -201,17 +201,22 @@ export class LibraryService {
     }
     if (rows.length === 0) return null;
     const names = new Set<string>();
+    // A layered SVG goes right after the image it's the preview of, under the same name.
+    const entries: { name: string; file: string; modifiedAt: Date }[] = [];
+    for (const { row, file } of rows) {
+      const name = unique(zipEntryName(row), names);
+      const modifiedAt = new Date(row.createdAt);
+      entries.push({ name, file, modifiedAt });
+      const svg = row.svgPath ? this.#inside(absolutePath(paths, row.svgPath)) : null;
+      if (svg && isFile(svg)) entries.push({ name: unique(svgNameOf(name), names), file: svg, modifiedAt });
+    }
     const plan = planZip(
-      rows.map(({ row, file }) => ({
-        name: unique(zipEntryName(row), names),
-        size: statSync(file).size,
-        modifiedAt: new Date(row.createdAt),
-      })),
+      entries.map(({ name, file, modifiedAt }) => ({ name, size: statSync(file).size, modifiedAt })),
       opts,
     );
     const stream = zipStream(
       plan,
-      async (index) => new Uint8Array(await Bun.file(rows[index]!.file).arrayBuffer()),
+      async (index) => new Uint8Array(await Bun.file(entries[index]!.file).arrayBuffer()),
       (error) => logger.warn("A download stopped part way", { error }),
     );
     return { name: zipName(rows.length), count: rows.length, length: plan.length, stream };
@@ -309,6 +314,12 @@ export class LibraryService {
       }
     }
   }
+}
+
+/** "door.png" to "door.svg". */
+function svgNameOf(name: string): string {
+  const dot = name.lastIndexOf(".");
+  return `${dot > 0 ? name.slice(0, dot) : name}.svg`;
 }
 
 function isFile(file: string): boolean {

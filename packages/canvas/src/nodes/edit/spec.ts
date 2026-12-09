@@ -8,6 +8,9 @@ import {
   type ModelKey,
   type ModelListItem,
   marksSchema,
+  maskEditProblem,
+  maskEditProblemText,
+  type PixelSize,
   type ResolutionTier,
   type SizeSpec,
 } from "@openfield/core";
@@ -71,8 +74,11 @@ export interface EditParams {
   maskAssetId?: string;
   /** The image the painted mask was painted on. It fits only that one. */
   maskFor?: string;
-  /** Put the original back outside the mask ("Keep the rest of the image"). */
-  keepOriginal: boolean;
+  /**
+   * Put the original back outside the mask ("Keep the rest of the image"). Unset: the model's own
+   * default (keepsRest), off on Nano Banana 3, which leaves the rest nearly as it was.
+   */
+  keepOriginal?: boolean;
   /** Soften the mask's edge over this many pixels. */
   featherPx: number;
   /** Grow the mask by this many pixels first. */
@@ -187,9 +193,33 @@ export const editPortsOf = (params: { readonly mode?: unknown }): readonly PortS
 export const sketching = (p: Pick<EditParams, "mode">, model: ModelListItem | undefined): boolean =>
   p.mode === "sketch" && !!model?.capabilities.marks;
 
-/** The model an Edit node asks for, or the one edits start on when it names none. */
-export const editModelKeyOf = (key: ModelKey | undefined, ctx: EngineContext): ModelKey | null =>
-  key ?? ctx.defaultEditModel ?? null;
+/**
+ * The model an Edit node asks for, or the one edits start on when it names none. With the image's
+ * size known, one whose own rules turn that image away gives way to a mask model that takes it.
+ */
+export const editModelKeyOf = (
+  key: ModelKey | undefined,
+  ctx: EngineContext,
+  image?: PixelSize | null,
+): ModelKey | null =>
+  key ?? (image ? ctx.defaultEditModelFor?.(image) : undefined) ?? ctx.defaultEditModel ?? null;
+
+/** The size of the one image coming in, where it's known: what picks the model for a node with none. */
+export function editBaseSize(inputs: ResolvedInputs, ctx: EngineContext): PixelSize | null {
+  const [only, ...rest] = editBaseNow(inputs);
+  return only && rest.length === 0 ? (ctx.imageSize?.(only) ?? null) : null;
+}
+
+/** The model a run of this node uses, with what's coming in now. */
+export const editModelFor = (node: EngineNode<EditParams>, inputs: ResolvedInputs, ctx: EngineContext) =>
+  editModelKeyOf(node.params.model, ctx, editBaseSize(inputs, ctx));
+
+/**
+ * Whether Paint area puts the original back outside the mask: as set, else the model's own default
+ * (maskEdit.keepRest), else on (§0.9).
+ */
+export const keepsRest = (p: Pick<EditParams, "keepOriginal">, model: ModelListItem | undefined): boolean =>
+  p.keepOriginal ?? model?.capabilities.maskEdit?.keepRest ?? MASK_COMPOSITE_DEFAULTS.composite;
 
 /** Upstream words, then the node's own. */
 export const editPrompt = (node: EngineNode<EditParams>, inputs: ResolvedInputs): string =>
@@ -235,8 +265,8 @@ const fanOutOf = (node: EngineNode<EditParams>, inputs: ResolvedInputs): number 
   Math.max(1, imageCount(imagesOf(inputs, "image"))) * Math.max(1, imageCount(sentMask(node, inputs)));
 
 /** The keep-the-rest settings a run sends with its mask. */
-const compositeOf = (p: EditParams): CompositeSettings => ({
-  composite: p.keepOriginal,
+const compositeOf = (p: EditParams, model: ModelListItem | undefined): CompositeSettings => ({
+  composite: keepsRest(p, model),
   expandPx: p.expandPx,
   featherPx: p.featherPx,
   sensitivity: p.sensitivity ?? MASK_COMPOSITE_DEFAULTS.sensitivity,
@@ -277,7 +307,7 @@ function fingerprintParams(node: EngineNode<EditParams>, ctx: EngineContext): Fi
   // node's own input (inlineInputs), only while nothing is connected in its place. Growing and
   // softening only matter while the original is put back.
   const sketch = p.mode === "sketch";
-  const keep = sketch ? !!p.sketchKeepOriginal : p.keepOriginal;
+  const keep = sketch ? !!p.sketchKeepOriginal : keepsRest(p, model);
   const common = {
     prompt: p.prompt.trim(),
     composite: keep ? { expandPx: p.expandPx, featherPx: p.featherPx, ...hashedSensitivity(p) } : false,
@@ -332,7 +362,7 @@ export const editEngine: NodeEngine<EditParams> = {
   outputs(node, inputs, ctx, willRun) {
     const prompt = editPrompt(node, inputs);
     if (willRun) {
-      const model = ctx.model(editModelKeyOf(node.params.model, ctx));
+      const model = ctx.model(editModelFor(node, inputs, ctx));
       const batch = model ? resolveFor(model, node.params, node.params.batch).batch : node.params.batch;
       const expected = batch * fanOutOf(node, inputs);
       return { images: [{ kind: "pending", nodeId: node.id, port: "images", expected, prompt }] };
@@ -343,7 +373,7 @@ export const editEngine: NodeEngine<EditParams> = {
   },
 
   blocker(node, inputs, ctx) {
-    const key = editModelKeyOf(node.params.model, ctx);
+    const key = editModelFor(node, inputs, ctx);
     const stop = modelBlocker(key, ctx);
     if (stop) return stop;
     const model = ctx.model(key)!;
@@ -364,6 +394,19 @@ export const editEngine: NodeEngine<EditParams> = {
       return editPrompt(node, inputs) ? null : { kind: "no_description" };
     }
     if (imageCount(imagesOf(inputs, "image")) === 0) return { kind: "missing_input", port: "image" };
+    // A model that takes the mask itself has its own say on the image (Nano Banana 3: about 4 MP at
+    // most), said before anything is painted, as the Edit tab does.
+    const rules = model.capabilities.ops.inpaint ? model.capabilities.maskEdit : undefined;
+    const size = rules ? editBaseSize(inputs, ctx) : null;
+    const problem = rules && size ? maskEditProblem(rules, size) : null;
+    if (rules && size && problem) {
+      return {
+        kind: "mask_edit",
+        model: model.key,
+        problem,
+        message: maskEditProblemText(problem, rules, model.displayName, size),
+      };
+    }
     if (imageCount(imagesOf(inputs, "mask")) === 0) return { kind: "no_mask" };
     if (!paintedMaskFits(node, inputs)) {
       // Over several images it can't be painted again here: each would need its own.
@@ -381,7 +424,7 @@ export const editEngine: NodeEngine<EditParams> = {
   },
 
   compile(node, inputs, ctx, fingerprint) {
-    const key = editModelKeyOf(node.params.model, ctx)!;
+    const key = editModelFor(node, inputs, ctx)!;
     const model = ctx.model(key)!;
     const p = node.params;
     const prompt = editPrompt(node, inputs);
@@ -399,10 +442,10 @@ export const editEngine: NodeEngine<EditParams> = {
     const marks = sketch && p.marks?.length ? p.marks.map(cornerFirst) : null;
     const settled = sketch
       ? marks && p.sketchKeepOriginal
-        ? { ...compositeOf(p), composite: true }
+        ? { ...compositeOf(p, model), composite: true }
         : null
       : mask.length > 0
-        ? compositeOf(p)
+        ? compositeOf(p, model)
         : null;
     const call: RunCall = {
       model: key,
@@ -515,11 +558,19 @@ export const editSpec: NodeSpec<EditParams> = {
   annotation: false,
   ports: EDIT_PORTS,
   portsOf: (node) => editPortsOf(node.params),
-  optionalSettings: ["mode", "marks", "sketchKeepOriginal", "sensitivity", "keepRestMode", "touchUp"],
+  optionalSettings: [
+    "keepOriginal",
+    "mode",
+    "marks",
+    "sketchKeepOriginal",
+    "sensitivity",
+    "keepRestMode",
+    "touchUp",
+  ],
+  // No model and no Keep the rest: a new node runs on the default for the image it gets (one that
+  // takes it, Nano Banana 3 where it can) and keeps the rest as that model does, until picked.
   defaults: (ctx) => ({
-    ...(ctx.defaultEditModel && { model: ctx.defaultEditModel }),
     prompt: "",
-    keepOriginal: MASK_COMPOSITE_DEFAULTS.composite,
     featherPx: MASK_COMPOSITE_DEFAULTS.featherPx,
     expandPx: MASK_COMPOSITE_DEFAULTS.expandPx,
     batch: ctx.defaultBatch ?? 1,
@@ -531,7 +582,7 @@ export const editSpec: NodeSpec<EditParams> = {
     prompt: readString(raw, "prompt"),
     maskAssetId: readAssetId(raw.maskAssetId),
     maskFor: readAssetId(raw.maskFor),
-    keepOriginal: readBoolean(raw, "keepOriginal", MASK_COMPOSITE_DEFAULTS.composite),
+    ...(typeof raw.keepOriginal === "boolean" && { keepOriginal: raw.keepOriginal }),
     featherPx: readInt(raw, "featherPx", 0, MASK_COMPOSITE_MAX_PX, MASK_COMPOSITE_DEFAULTS.featherPx),
     expandPx: readInt(raw, "expandPx", 0, MASK_COMPOSITE_MAX_PX, MASK_COMPOSITE_DEFAULTS.expandPx),
     ...(raw.sensitivity !== undefined && {

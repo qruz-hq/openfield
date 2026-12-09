@@ -21,6 +21,7 @@ import { CanvasStoreProvider, createCanvasStore } from "../store";
 import { type Autosave, createAutosave } from "./autosave";
 import { minimapPref } from "./chrome/prefs";
 import { EditorView } from "./editor-view";
+import { followImageSizes } from "./image-sizes";
 import { startLiveSync } from "./live-sync";
 import { createPreviewCapture } from "./preview-capture";
 import { createEditorUi, type EditorSession, EditorSessionProvider } from "./session";
@@ -90,6 +91,7 @@ function createSession(detail: CanvasDetail): { session: EditorSession; attach: 
   const attach = () => {
     // Edits made on the server (an agent's) land in this copy as they happen (§7.11).
     const sync = startLiveSync(session);
+    const stopSizes = followImageSizes(main);
     const current = createAutosave(main, {
       save: (body, opts) => patchCanvas(canvasId, body, opts),
       beforeSave: () => session.settleView.current?.(),
@@ -110,6 +112,7 @@ function createSession(detail: CanvasDetail): { session: EditorSession; attach: 
     return () => {
       clearTimeout(settle);
       sync.stop();
+      stopSizes();
       unsubscribeSelection();
       setCanvasPresence(null);
       if (live === current) live = null;

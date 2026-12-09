@@ -49,6 +49,7 @@ const suites: { name: string; testMatch: string; env?: Record<string, string> }[
   { name: "seedream-layers", testMatch: "seedream-layers.e2e.ts" },
   { name: "seedream-canvas", testMatch: "seedream-canvas.e2e.ts" },
   { name: "nb3", testMatch: "nb3.e2e.ts" },
+  { name: "nb3-canvas", testMatch: "nb3-canvas.e2e.ts" },
 ];
 const servers = suites.map((suite) => ({ ...suite, origin: `http://127.0.0.1:${portFor(suite.name)}` }));
 

@@ -56,73 +56,6 @@ export function AdvancedChip({
   const changed = advancedChanged(caps, options, request, skip);
   const label = t("composer.chips.advanced.label");
 
-  const pickFile = (value: FileType, field: string) => {
-    const next = pickFileType(value, request ?? {});
-    onOption(field, next.svg ? "svg" : "png");
-    onRequest(next.request);
-  };
-
-  const control = (field: AdvancedField) => {
-    switch (field.kind) {
-      case "segmented":
-        return (
-          // Locked, the picked level still reads as picked, the whole control at 45% (9S2HYW3pUE).
-          <Segmented
-            value={field.value}
-            readOnly={field.locked}
-            onValueChange={(value) => onOption(field.id, value)}
-            className={cn(field.locked && "opacity-45")}
-          >
-            {field.options.map((option) => (
-              <SegmentedItem key={option.value} value={option.value}>
-                {option.label}
-              </SegmentedItem>
-            ))}
-          </Segmented>
-        );
-      case "select":
-        return (
-          <Select value={field.value} onValueChange={(value) => onOption(field.id, value)}>
-            {field.options.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </Select>
-        );
-      case "fileType":
-        return (
-          <Select value={field.value} onValueChange={(value) => pickFile(value as FileType, field.id)}>
-            {field.options.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </Select>
-        );
-      case "switch":
-        return (
-          <Switch
-            checked={field.value}
-            disabled={field.locked}
-            onCheckedChange={(on) => onOption(field.id, on)}
-          />
-        );
-      case "transparent":
-        return (
-          <Switch
-            checked={field.value}
-            disabled={field.locked}
-            onCheckedChange={(on) => {
-              // A transparent background comes back as a PNG.
-              const { background: _was, ...rest } = request ?? {};
-              onRequest(on ? { ...rest, background: "transparent", output: "png" } : rest);
-            }}
-          />
-        );
-    }
-  };
-
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -147,19 +80,7 @@ export function AdvancedChip({
       </PopoverTrigger>
       <PopoverContent side="top" className="w-380 overflow-y-auto">
         <GroupLabel className="px-10">{label}</GroupLabel>
-        {fields.map((field, at) => {
-          const inline = field.kind === "switch" || field.kind === "transparent";
-          // Rules after a row of choices and before Transparent background, as drawn.
-          const before = at > 0 && (fields[at - 1]?.kind === "segmented" || field.kind === "transparent");
-          return (
-            <Fragment key={field.id}>
-              {before ? <Divider inset /> : null}
-              <Field label={field.label} description={field.description} layout={inline ? "inline" : "stack"}>
-                {control(field)}
-              </Field>
-            </Fragment>
-          );
-        })}
+        <AdvancedFields fields={fields} request={request} onOption={onOption} onRequest={onRequest} />
         <Divider inset />
         {/* Footer: how many differ, and Reset all. */}
         <div className="flex w-full items-center justify-between pt-4 pr-4 pl-10">
@@ -173,5 +94,117 @@ export function AdvancedChip({
         </div>
       </PopoverContent>
     </Popover>
+  );
+}
+
+/**
+ * The Advanced fields themselves, a row each with its label and description: the composer's
+ * popover and a canvas Generate node's settings draw the same list. `disabled` rests every control
+ * (a locked or read-only node).
+ */
+export function AdvancedFields({
+  fields,
+  request,
+  disabled = false,
+  onOption,
+  onRequest,
+}: {
+  fields: readonly AdvancedField[];
+  request: RequestChoices | undefined;
+  disabled?: boolean;
+  onOption: (field: string, value: unknown) => void;
+  onRequest: (request: RequestChoices) => void;
+}) {
+  const pickFile = (value: FileType, field: string) => {
+    const next = pickFileType(value, request ?? {});
+    onOption(field, next.svg ? "svg" : "png");
+    onRequest(next.request);
+  };
+
+  const control = (field: AdvancedField) => {
+    switch (field.kind) {
+      case "segmented":
+        return (
+          // Locked, the picked level still reads as picked, the whole control at 45% (9S2HYW3pUE).
+          <Segmented
+            value={field.value}
+            readOnly={field.locked || disabled}
+            onValueChange={(value) => onOption(field.id, value)}
+            className={cn(field.locked && "opacity-45")}
+          >
+            {field.options.map((option) => (
+              <SegmentedItem key={option.value} value={option.value}>
+                {option.label}
+              </SegmentedItem>
+            ))}
+          </Segmented>
+        );
+      case "select":
+        return (
+          <Select
+            value={field.value}
+            disabled={disabled}
+            onValueChange={(value) => onOption(field.id, value)}
+          >
+            {field.options.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </Select>
+        );
+      case "fileType":
+        return (
+          <Select
+            value={field.value}
+            disabled={disabled}
+            onValueChange={(value) => pickFile(value as FileType, field.id)}
+          >
+            {field.options.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </Select>
+        );
+      case "switch":
+        return (
+          <Switch
+            checked={field.value}
+            disabled={field.locked || disabled}
+            onCheckedChange={(on) => onOption(field.id, on)}
+          />
+        );
+      case "transparent":
+        return (
+          <Switch
+            checked={field.value}
+            disabled={field.locked || disabled}
+            onCheckedChange={(on) => {
+              // A transparent background comes back as a PNG.
+              const { background: _was, ...rest } = request ?? {};
+              onRequest(on ? { ...rest, background: "transparent", output: "png" } : rest);
+            }}
+          />
+        );
+    }
+  };
+
+  return (
+    <>
+      {fields.map((field, at) => {
+        const inline = field.kind === "switch" || field.kind === "transparent";
+        // Rules after a row of choices and before Transparent background, as drawn.
+        const before = at > 0 && (fields[at - 1]?.kind === "segmented" || field.kind === "transparent");
+        return (
+          <Fragment key={field.id}>
+            {before ? <Divider inset /> : null}
+            <Field label={field.label} description={field.description} layout={inline ? "inline" : "stack"}>
+              {control(field)}
+            </Field>
+          </Fragment>
+        );
+      })}
+    </>
   );
 }

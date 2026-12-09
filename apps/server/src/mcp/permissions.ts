@@ -69,6 +69,7 @@ const TOOLS: Record<string, AgentAction> = {
   show: "show",
   generate_image: "make_images",
   separate_layers: "make_images",
+  upscale: "make_images",
   recreate: "make_images",
   adjust_edit: "adjust_edits",
   save_model_result: "adjust_edits",
@@ -101,6 +102,8 @@ export function actionsFor(tool: string, args: Record<string, unknown>): AgentAc
     return args.job === undefined ? ["make_canvases", "import_images"] : ["read_canvases"];
   }
   if (tool === "export_canvas" && args.job !== undefined) return ["read_canvases"];
+  // An upscale put on a canvas changes it too.
+  if (tool === "upscale" && typeof args.canvas === "string") return ["make_images", "change_canvases"];
   const main = TOOLS[tool];
   if (!main) return [];
   const removes =

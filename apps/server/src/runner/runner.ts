@@ -325,7 +325,8 @@ export class Runner {
     const base = await checkEditInputs(this.deps, asked);
     if (base) requireBaseShape(manifest, asked, base);
     if (base && asked.op === "decompose") requireLayerInput(manifest, base);
-    if (base && asked.op === "upscale" && manifest.capabilities.upscale) requireUpscaleInput(manifest, base);
+    if (base && asked.op === "upscale" && manifest.capabilities.upscale)
+      requireUpscaleInput(manifest, base, asked.resolution);
     if (base) await requireMaskEditInput(this.deps, manifest, asked, base);
     refuseMaskInputs(this.deps.db, asked);
     checkInputBytes(this.deps.db, manifest, asked);

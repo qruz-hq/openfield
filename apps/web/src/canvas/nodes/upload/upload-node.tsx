@@ -8,6 +8,7 @@ import { UPLOAD_ACCEPT, uploadImages } from "../../../api/hooks/uploads";
 import { errorMessage } from "../../../api/raw";
 import { notifyError } from "../../../lib/notify";
 import { useCanvasStoreApi, useLocked, useReadOnly } from "../../store/context";
+import { rememberImageSize } from "../generate/card-media";
 import { takeOpenPicker } from "../picker-intent";
 import type { NodeComponentProps } from "../registry";
 import { NodeShell } from "../shell/node-shell";
@@ -51,8 +52,9 @@ export const UploadNode = memo(function UploadNode(props: NodeComponentProps) {
   const add = async (files: File[]) => {
     if (!files.length || readOnly) return;
     setUploading((n) => n + files.length);
-    const { assetIds, failed } = await uploadImages(files);
+    const { assetIds, sizes, failed } = await uploadImages(files);
     setUploading((n) => n - files.length);
+    for (const [assetId, size] of Object.entries(sizes)) rememberImageSize(assetId, size.width, size.height);
     if (assetIds.length) write([...current(), ...assetIds.filter((a) => !current().includes(a))]);
     for (const { error } of failed) notifyError(errorMessage(error));
   };

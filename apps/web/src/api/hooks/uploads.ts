@@ -43,20 +43,26 @@ export function uploadImage(file: File): Promise<UploadResponse> {
  * images that made it, which of them were earlier uploads coming back (nothing new in the
  * library), and the files that didn't, with why.
  */
-export async function uploadImages(
-  files: readonly File[],
-): Promise<{ assetIds: string[]; duplicates: string[]; failed: { file: File; error: unknown }[] }> {
+export async function uploadImages(files: readonly File[]): Promise<{
+  assetIds: string[];
+  duplicates: string[];
+  /** Each image's own size, by id. */
+  sizes: Record<string, { width: number; height: number }>;
+  failed: { file: File; error: unknown }[];
+}> {
   const assetIds: string[] = [];
+  const sizes: Record<string, { width: number; height: number }> = {};
   const duplicates: string[] = [];
   const failed: { file: File; error: unknown }[] = [];
   for (const file of files) {
     try {
       const { asset, added } = await uploadImage(file);
       assetIds.push(asset.id);
+      sizes[asset.id] = { width: asset.width, height: asset.height };
       if (!added) duplicates.push(asset.id);
     } catch (error) {
       failed.push({ file, error });
     }
   }
-  return { assetIds, duplicates, failed };
+  return { assetIds, duplicates, sizes, failed };
 }

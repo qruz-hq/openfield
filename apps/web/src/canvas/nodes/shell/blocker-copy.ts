@@ -66,6 +66,11 @@ export function blockerCopy(
       return plain(t("canvas.nodes.blocked.noMask"));
     case "marks_unsupported":
       return fix("pick_model", t("canvas.nodes.blocked.pickModel"), t("canvas.nodes.blocked.noMarks"));
+    case "mask_edit":
+      // Another model that takes a mask may take this image; one with the same rules won't.
+      return fix("pick_model", t("canvas.nodes.blocked.pickModel"), blocker.message);
+    case "upscale_input":
+      return plain(blocker.message);
     case "layer_input":
       return blocker.problem === "several"
         ? plain(t("canvas.nodes.blocked.layersSeveral"))
