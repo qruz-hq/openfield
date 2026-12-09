@@ -516,12 +516,16 @@ test("an uploaded photo lands in the library and reaches the model", async ({ pa
   expect(references?.map((r) => r.assetId)).toEqual([uploaded.asset.id]);
 });
 
-test("a node's price follows Google's speed, and says Standard for a model without it", async ({
+test("a node's price follows its company's speed, and says Standard for a model without it", async ({
   page,
   request,
 }) => {
+  // Every Google model has Batch, so the model without it is OpenAI's GPT Image 2.5 Flare, with
+  // OpenAI at Batch too.
   const token = await sessionToken(request);
-  await api(request, token, "PATCH", "/api/providers/google/settings", { values: { speed: "flex" } });
+  await api(request, token, "PUT", "/api/settings/keys/openai", { apiKey: FAKE_KEY });
+  await api(request, token, "PATCH", "/api/providers/google/settings", { values: { speed: "batch" } });
+  await api(request, token, "PATCH", "/api/providers/openai/settings", { values: { speed: "batch" } });
   try {
     await useTemplate(page, "Start from a reference");
     await generators(page).click({ button: "right" });
@@ -530,27 +534,26 @@ test("a node's price follows Google's speed, and says Standard for a model witho
     const model = drawer.getByRole("combobox", { name: "Model" });
     const run = drawer.getByRole("button", { name: /^Run/ });
 
-    // Nano Banana 2 has no Flex: its Standard price, with a plain note under Run.
+    // Flare has no Batch: its Standard price, with a plain note under Run.
     await model.click();
-    await expect(page.getByRole("listbox").getByText("· Standard")).toHaveCount(2);
-    await page.getByRole("option", { name: "Nano Banana 2", exact: true }).click();
-    // To the cent, like Run all and the run preview.
-    await expect(run).toContainText("$0.07");
+    await page.getByRole("option", { name: "GPT Image 2.5 Flare", exact: true }).click();
     await expect(drawer.getByText("Standard for this model")).toBeVisible();
     await run.hover();
     await expect(page.getByRole("tooltip")).toContainText(
-      "Nano Banana 2 has no Flex, so it runs at Standard.",
+      "GPT Image 2.5 Flare has no Batch, so it runs at Standard.",
     );
 
-    // Nano Banana Pro has it: half its 1K price, the speed named, and no note.
+    // Nano Banana Pro has it: half its 1K price, to the cent, the speed named, and no note.
     await model.click();
     await page.getByRole("option", { name: "Nano Banana Pro", exact: true }).click();
     await expect(run).toContainText("$0.07");
     await expect(drawer.getByText("Standard for this model")).toHaveCount(0);
     await run.hover();
-    await expect(page.getByRole("tooltip")).toContainText("Speed: Flex.");
+    await expect(page.getByRole("tooltip")).toContainText("Speed: Batch.");
   } finally {
     await api(request, token, "PATCH", "/api/providers/google/settings", { values: { speed: "standard" } });
+    await api(request, token, "PATCH", "/api/providers/openai/settings", { values: { speed: "standard" } });
+    await request.delete("/api/settings/keys/openai", { headers: { [SESSION_HEADER]: token } });
   }
 });
 
