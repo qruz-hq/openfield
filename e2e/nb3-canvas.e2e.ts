@@ -263,6 +263,109 @@ test("an Upscale node: its image and Run, the steps it's priced in, then the siz
   await shot(menu, "add-node-menu");
 });
 
+/** An image's own size, from the library. */
+async function sizeOf(request: APIRequestContext, token: string, assetId: string) {
+  const { asset } = await api<{ asset: { width: number; height: number } }>(
+    request,
+    token,
+    "GET",
+    `/api/assets/${assetId}`,
+  );
+  return asset;
+}
+
+test("library images picked into an open canvas are checked and priced at their own size", async ({
+  page,
+  request,
+}) => {
+  const token = await sessionToken(request);
+  await api(request, token, "PUT", "/api/settings/keys/google", { apiKey: FAKE_KEY });
+  // A photo already past 2K, alone in a folder of its own so the picker finds it.
+  const big = await uploadJpeg(page, token, 2400, 1800);
+  const { width, height } = await sizeOf(request, token, big);
+  const folder = unique("Harbour");
+  const { id: folderId } = await api<{ id: string }>(request, token, "POST", "/api/folders", {
+    name: folder,
+  });
+  await api(request, token, "PUT", `/api/assets/${big}/folders/${folderId}`);
+  const { id, aliases } = await canvasOf(request, "Picked", [
+    { op: "add_node", as: "a", type: "image.asset", position: { x: 0, y: 0 }, params: { assetIds: [] } },
+    { op: "add_node", as: "x", type: "image.upscale", position: { x: 400, y: 0 }, params: { to: "2K" } },
+    { op: "connect", source: "a", sourceHandle: "images", target: "x", targetHandle: "image" },
+  ]);
+  await page.goto(`/canvas/${id}`);
+  await expect(nodeOf(page, aliases.x!)).toBeVisible();
+  await actualSize(page);
+
+  // Picked with the canvas open: nothing reloads it, so the size comes with the pick.
+  await nodeOf(page, aliases.a!).getByRole("button", { name: "Choose images" }).click();
+  const dialog = page.getByRole("dialog", { name: "Choose images" });
+  await dialog.getByRole("button", { name: folder }).click();
+  await dialog.getByRole("button", { name: "Select image" }).click();
+  await dialog.getByRole("button", { name: "Add 1 image" }).click();
+  await expect(dialog).toHaveCount(0);
+
+  const node = nodeOf(page, aliases.x!);
+  await node.dblclick({ position: { x: 160, y: 40 } });
+  const sheet = page.getByRole("complementary", { name: "Upscale" });
+  await expect(sheet).toBeVisible();
+  // Its own size, written as the card writes it, never a thumbnail's.
+  await expect(sheet).toContainText(`From Assets, ${width} × ${height}`);
+  const large = `This image is already ${width} × ${height}. Pick a size above 2K.`;
+  await expect(sheet.getByRole("note")).toHaveText(large);
+  await expect(node).toContainText(large);
+  await expect(sheet.getByRole("button", { name: /^Run/ })).toBeDisabled();
+  await shot(sheet, "upscale-picked-blocked");
+
+  await sheet.getByRole("radio", { name: "8K" }).click();
+  await expect(sheet.getByRole("note")).toHaveCount(0);
+  await expect(sheet).toContainText(`${width} × ${height} to `);
+  await expect(sheet.getByRole("button", { name: /^Run/ })).toBeEnabled();
+});
+
+test("an Upscale node with several images waits while any can't go, and says which", async ({
+  page,
+  request,
+}) => {
+  const token = await sessionToken(request);
+  await api(request, token, "PUT", "/api/settings/keys/google", { apiKey: FAKE_KEY });
+  const small = await nb3Image(request, token, unique("orchard"));
+  const big = await uploadJpeg(page, token, 2400, 1800);
+  const [one, two] = [await sizeOf(request, token, small), await sizeOf(request, token, big)];
+  const { id, aliases } = await canvasOf(request, "Two to upscale", [
+    { ...upload(small), params: { assetIds: [small, big] } },
+    { op: "add_node", as: "x", type: "image.upscale", position: { x: 400, y: 0 }, params: { to: "2K" } },
+    { op: "connect", source: "u", sourceHandle: "images", target: "x", targetHandle: "image" },
+  ]);
+  await page.goto(`/canvas/${id}`);
+  const node = nodeOf(page, aliases.x!);
+  await expect(node).toBeVisible();
+  await actualSize(page);
+  await node.dblclick({ position: { x: 160, y: 40 } });
+  const sheet = page.getByRole("complementary", { name: "Upscale" });
+  await expect(sheet).toContainText("From Upload, 2 images");
+  const which = `Image 2 of 2 is already ${two.width} × ${two.height}. Pick a size above 2K.`;
+  await expect(sheet.getByRole("note")).toHaveText(which);
+  await expect(node).toContainText(which);
+  await expect(sheet.getByRole("button", { name: /^Run/ })).toBeDisabled();
+  await shot(sheet, "upscale-two-blocked");
+
+  // Above both: priced together, each one's sizes under it.
+  await sheet.getByRole("radio", { name: "8K" }).click();
+  await expect(sheet.getByRole("note")).toHaveCount(0);
+  const price = sheet.locator("div.rounded-14").nth(1);
+  await expect(price.locator("span.text-small")).toHaveText(["To 8K, 2 images"]);
+  await expect(price).toContainText(`${one.width} × ${one.height} to `);
+  await expect(price).toContainText(`${two.width} × ${two.height} to `);
+  await shot(sheet, "upscale-two-priced");
+  const running = page.waitForRequest(
+    (r) => isPost(/\/api\/canvases\/[^/]+\/run$/)(r) && !r.postDataJSON()?.dryRun,
+  );
+  await sheet.getByRole("button", { name: /^Run/ }).click();
+  const body = (await running).postDataJSON();
+  expect(body.plan[0].inputs[0].values.map((v: { assetId: string }) => v.assetId)).toEqual([small, big]);
+});
+
 test("a Layers node on Nano Banana 3 counts the background and names it", async ({ page, request }) => {
   const token = await sessionToken(request);
   await api(request, token, "PUT", "/api/settings/keys/google", { apiKey: FAKE_KEY });
