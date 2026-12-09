@@ -1,4 +1,5 @@
 import {
+  type Capabilities,
   KEEP_REST_SENSITIVITY,
   MARKS_MAX,
   MASK_COMPOSITE_DEFAULTS,
@@ -108,6 +109,11 @@ export interface EditSessionState extends ReferenceSlice {
   batch: number;
   /** Keep the rest of the image: put the original back outside the mask. */
   composite: boolean;
+  /**
+   * Keep the rest was switched by hand in this edit. Until then a model that takes the mask
+   * itself has its own say (maskEdit.keepRest): paintKeepsRest.
+   */
+  compositeAsked: boolean;
   featherPx: number;
   expandPx: number;
   /** How readily the model's small changes count as real when the rest is kept, 0 to 100. */
@@ -194,6 +200,15 @@ export interface EditSessionState extends ReferenceSlice {
   clear: () => void;
 }
 
+/**
+ * Whether Paint area keeps the rest of the image: as switched in this edit, else as the model says
+ * (Nano Banana 3 already leaves the rest nearly untouched, so it starts off), else on.
+ */
+export const paintKeepsRest = (
+  state: Pick<EditSessionState, "composite" | "compositeAsked">,
+  caps: Pick<Capabilities, "maskEdit"> | undefined,
+): boolean => (state.compositeAsked ? state.composite : (caps?.maskEdit?.keepRest ?? state.composite));
+
 type MaskListener = (rect: Rect | null) => void;
 const maskListeners = new Set<MaskListener>();
 
@@ -229,6 +244,7 @@ const FRESH = {
   brushSize: 92,
   prompt: "",
   composite: MASK_COMPOSITE_DEFAULTS.composite,
+  compositeAsked: false,
   featherPx: MASK_COMPOSITE_DEFAULTS.featherPx,
   expandPx: MASK_COMPOSITE_DEFAULTS.expandPx,
   sensitivity: KEEP_REST_SENSITIVITY.default,
@@ -296,7 +312,7 @@ export const useEditSession = create<EditSessionState>()((set, get) => {
     mode: "paint",
     markColor: DEFAULT_MARK_COLOR,
     // Hardness, the overlay's strength, the model and its sizes are the person's taste, so they
-    // outlast an edit. Keep the rest starts on again with each one.
+    // outlast an edit. Keep the rest starts again with each one, on unless the model says otherwise.
     hardness: 80,
     maskOpacity: 50,
     model: null,
@@ -374,7 +390,7 @@ export const useEditSession = create<EditSessionState>()((set, get) => {
     setModel: (model) => set({ model }),
     setValues: (values) => set((state) => ({ values: { ...state.values, ...values } })),
     setBatch: (batch) => set({ batch: Math.max(1, Math.round(batch)) }),
-    setComposite: (composite) => set({ composite }),
+    setComposite: (composite) => set({ composite, compositeAsked: true }),
     setFeatherPx: (px) => set({ featherPx: clampPx(px) }),
     setExpandPx: (px) => set({ expandPx: clampPx(px) }),
     setSensitivity: (sensitivity) =>

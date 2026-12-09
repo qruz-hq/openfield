@@ -2469,7 +2469,8 @@
       "wholeNotKept": "{model} redraws the whole image, so anything can change.",
       "needsKey": "Needs {vowel, select, yes {an} other {a}} {company} key",
       "sketch": "Sketch and point",
-      "wholeKeptSketch": "{model} redraws the whole image, then the original is put back wherever it didn't really change. For a precise change, try Sketch & point."
+      "wholeKeptSketch": "{model} redraws the whole image, then the original is put back wherever it didn't really change. For a precise change, try Sketch & point.",
+      "drawn": "Your marks are drawn on the copy it sees. A little ink can stay in the result."
     },
     "size": {
       "resolution": "Resolution",
@@ -2541,6 +2542,26 @@
       "fromOriginal": "From the original",
       "yourMask": "Your mask",
       "yourMarks": "Your marks"
+    },
+    "maskEdit": {
+      "size": "This image is {width} × {height}.",
+      "useSketch": "Use Sketch & point",
+      "tooBig": {
+        "title": "Too big for {model}",
+        "body": "It changes painted areas on images up to about {megapixels} megapixels, like {side} × {side}. This one is {width} × {height}. Choose another model{sketch, select, yes {, or point at the change with Sketch & point} other {}}."
+      },
+      "tooSmall": {
+        "title": "Too small for {model}",
+        "body": "It changes painted areas on images at least {min} pixels on the short side. This one is {width} × {height}. Choose another model{sketch, select, yes {, or point at the change with Sketch & point} other {}}."
+      },
+      "shape": {
+        "title": "Too long and thin for {model}",
+        "body": "It changes painted areas on images up to {ratio}:1. This one is {width} × {height}. Choose another model{sketch, select, yes {, or point at the change with Sketch & point} other {}}."
+      },
+      "transparent": {
+        "title": "See-through parts",
+        "body": "{model} can't change painted areas on an image with see-through parts. Choose another model{sketch, select, yes {, or point at the change with Sketch & point} other {}}."
+      }
     },
     "turned": {
       "title": "This photo can't be edited yet",

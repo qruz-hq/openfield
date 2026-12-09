@@ -22,6 +22,7 @@ import { usePaintSurface, useSpaceHeld } from "./paint-surface";
 import { tooLargeToMask } from "./plan";
 import { GeneratingLabel, ResultsStrip } from "./results";
 import type { EditRunner } from "./runner";
+import { useMaskEditBlock } from "./see-through";
 import { useEditSession } from "./session";
 import { ModeSwitch, SketchHint, SketchToolbar } from "./sketch-chrome";
 import { useSketchSurface } from "./sketch-surface";
@@ -73,6 +74,8 @@ export function ImageMedia({ item, expanded, label, editing, runner, onZoomedCha
   const spaceHeld = useSpaceHeld(editing);
   const turned = useTurnedPhoto(item, editing);
   const tooLarge = tooLargeToMask(item);
+  // The picked model can't change painted areas on this image: its brush options rest (LoTKArL864).
+  const blocked = useMaskEditBlock(item, editing ? model : undefined, sketch) !== null;
   // The browser draws a photo stored on its side upright, so its box is the other way round from
   // the stored size. An upload is the only kind that can be.
   const sideways = useShownSideways(item, editing || item.kind === "uploaded");
@@ -295,7 +298,7 @@ export function ImageMedia({ item, expanded, label, editing, runner, onZoomedCha
           ) : (
             <>
               {resting ? null : tool === "brush" || tool === "eraser" ? (
-                <BrushOptions />
+                <BrushOptions hardness={!model?.capabilities.maskEdit} resting={blocked} />
               ) : tool === "lasso" || tool === "rect" ? (
                 <ShapeOptions tool={tool} />
               ) : null}

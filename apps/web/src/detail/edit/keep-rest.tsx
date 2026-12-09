@@ -22,6 +22,11 @@ export interface KeepRestProps {
    * the switch. On, Sensitivity shows; Feather and Expand don't apply to marks.
    */
   sketch?: boolean;
+  /**
+   * A model that takes the mask itself and leaves the rest nearly untouched (Nano Banana 3, design
+   * aMaFbeNbi1): off, the block is just the switch, saying so in these words.
+   */
+  nativeOff?: string;
   onComposite: (composite: boolean) => void;
   onFeatherPx: (px: number) => void;
   onExpandPx: (px: number) => void;
@@ -62,6 +67,7 @@ export function KeepRest({
   resting,
   afterRun,
   sketch = false,
+  nativeOff,
   onComposite,
   onFeatherPx,
   onExpandPx,
@@ -95,6 +101,8 @@ export function KeepRest({
       className="data-disabled:opacity-100"
     />
   );
+  // Off on such a model, the sliders have nothing to do: only the switch shows.
+  const bare = !!nativeOff && !composite && !sketch && !live && !locked;
   const description = composite
     ? sketch
       ? "edit.keep.sketchOn"
@@ -111,11 +119,16 @@ export function KeepRest({
   return (
     // Image edit / Keep the rest / Smart: a column, 4 apart.
     <div inert={resting} className={cn("flex w-full shrink-0 flex-col gap-4", resting && "opacity-45")}>
-      <Field layout="inline" label={t("edit.keep.label")} description={t(description)} className="px-2 py-4">
+      <Field
+        layout="inline"
+        label={t("edit.keep.label")}
+        description={bare ? nativeOff : t(description)}
+        className="px-2 py-4"
+      >
         <Switch checked={composite} disabled={locked} onCheckedChange={onComposite} />
       </Field>
       {note ? <IconLine icon={Info}>{note}</IconLine> : null}
-      {sensitivity !== undefined && (!sketch || composite) ? (
+      {sensitivity !== undefined && !bare && (!sketch || composite) ? (
         <Field
           label={t("edit.keep.sensitivity")}
           description={t("edit.keep.sensitivityHint")}
@@ -131,7 +144,7 @@ export function KeepRest({
           )}
         </Field>
       ) : null}
-      {sketch ? null : (
+      {sketch || bare ? null : (
         <>
           <Field
             label={t("edit.keep.feather")}

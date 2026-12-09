@@ -34,6 +34,8 @@ export interface SizeFieldsProps {
   resting: boolean;
   /** The size the new image comes out at, under the fields. */
   note?: boolean;
+  /** Other words in that note's place: the image's own size while it can't be edited. */
+  noteText?: string;
   /** The aspect ratio locked to the image. Sketch & point's panel leaves it out (design 42o8VYRkhr). */
   aspect?: boolean;
   /** For the fields' labels, where the surface sets its own (a canvas node's settings). */
@@ -51,6 +53,7 @@ export function SizeFields({
   speed,
   resting,
   note = true,
+  noteText,
   aspect = true,
   labelClassName,
   onValues,
@@ -167,13 +170,15 @@ export function SizeFields({
           </span>
         </span>
       </div>
-      {note && size ? (
+      {note && (noteText || size) ? (
         <p className="w-full text-caption leading-[1.45] text-text-tertiary">
           {/* Pixels read as they're written, 1152 × 1536, never grouped like a count. */}
-          {t(kept ? "edit.size.keepsSize" : "edit.size.comesOut", {
-            width: String(size.width),
-            height: String(size.height),
-          })}
+          {noteText ??
+            (size &&
+              t(kept ? "edit.size.keepsSize" : "edit.size.comesOut", {
+                width: String(size.width),
+                height: String(size.height),
+              }))}
         </p>
       ) : null}
     </div>

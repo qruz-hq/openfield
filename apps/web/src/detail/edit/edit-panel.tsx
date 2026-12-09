@@ -22,6 +22,7 @@ import {
   ArrowUpRight,
   CircleAlert,
   CircleCheck,
+  Expand,
   ImageOff,
   type LucideIcon,
   Smartphone,
@@ -49,7 +50,8 @@ import { ModelField } from "./model-field";
 import { anyEditReady, type SavedNote, savedNote, tooLargeToMask } from "./plan";
 import { PromptCard } from "./prompt-card";
 import type { EditRunner } from "./runner";
-import { leaveEdit, useEditSession } from "./session";
+import { useMaskEditBlock } from "./see-through";
+import { leaveEdit, paintKeepsRest, useEditSession } from "./session";
 import { SizeFields } from "./size-fields";
 import { marksForApi, maskOfMarks } from "./sketch";
 import { useTurnedPhoto } from "./turned";
@@ -78,7 +80,8 @@ export function EditPanel({ item, runner, onOpen }: EditPanelProps) {
   const masked = useEditSession((s) => s.mask.changes);
   const prompt = useEditSession((s) => s.prompt);
   const references = useEditSession((s) => s.references);
-  const paintComposite = useEditSession((s) => s.composite);
+  const compositeSet = useEditSession((s) => s.composite);
+  const compositeAsked = useEditSession((s) => s.compositeAsked);
   const sketchComposite = useEditSession((s) => s.sketchComposite);
   const marked = useEditSession((s) => s.marks.length > 0);
   const mode = useEditSession((s) => s.mode);
@@ -94,6 +97,10 @@ export function EditPanel({ item, runner, onOpen }: EditPanelProps) {
   const [preparing, setPreparing] = useState(false);
 
   const { model, sketch } = useEditModel();
+  const paintComposite = paintKeepsRest({ composite: compositeSet, compositeAsked }, model?.capabilities);
+  // The picked model can't change painted areas on this image (LoTKArL864): the form stays, below
+  // a note that says why, and Generate rests.
+  const block = useMaskEditBlock(item, model, sketch);
   // Sketch & point keeps the rest only when asked, by the area its marks cover.
   const composite = sketch ? sketchComposite : paintComposite;
   const sends = sketch ? sketchComposite && marked : masked;
@@ -152,7 +159,7 @@ export function EditPanel({ item, runner, onOpen }: EditPanelProps) {
   };
 
   const submit = () => {
-    if (state.kind !== "ready" || !model || !resolved || busy || noted) return;
+    if (state.kind !== "ready" || !model || !resolved || busy || noted || block) return;
     const session = useEditSession.getState();
     const editor = session.editor;
     if (!editor) return;
@@ -160,7 +167,7 @@ export function EditPanel({ item, runner, onOpen }: EditPanelProps) {
     const settled = sketch
       ? { ...MASK_COMPOSITE_DEFAULTS, composite: true, sensitivity: session.sensitivity }
       : {
-          composite: session.composite,
+          composite: paintKeepsRest(session, model.capabilities),
           expandPx: session.expandPx,
           featherPx: session.featherPx,
           sensitivity: session.sensitivity,
@@ -227,7 +234,7 @@ export function EditPanel({ item, runner, onOpen }: EditPanelProps) {
 
   const note = savedNote(runner.outcome, runner.notKept);
   const hint =
-    busy || noted
+    busy || noted || block
       ? null
       : state.kind === "blocked"
         ? state.reason
@@ -235,13 +242,14 @@ export function EditPanel({ item, runner, onOpen }: EditPanelProps) {
           ? t("composer.generate.addKeyFirst")
           : null;
   const opened = runner.shown ?? runner.slots.find((s) => s.state === "done")?.assetId ?? null;
-  const ready = state.kind === "ready" && !noted;
-  const estimate = state.kind === "ready" ? state.estimate : undefined;
+  const ready = state.kind === "ready" && !noted && !block;
+  // Held back by the image, Generate still says what it would cost (LoTKArL864).
+  const estimate = state.kind === "ready" || (block && state.kind === "blocked") ? state.estimate : undefined;
   const tip = ready ? tooltipFor(estimate, generateSpeed) : undefined;
   const generate = (
     <Button
       icon={Sparkles}
-      price={ready && estimate ? tightCost(estimate) : undefined}
+      price={(ready || block) && estimate ? tightCost(estimate) : undefined}
       disabled={!ready || preparing}
       onClick={submit}
       className="w-full"
@@ -273,6 +281,17 @@ export function EditPanel({ item, runner, onOpen }: EditPanelProps) {
       ) : (
         // Form: scrolls between the tabs and the footer (Image edit / Panel / Smart).
         <div className="flex min-h-0 w-full flex-1 flex-col gap-12 overflow-y-auto *:shrink-0">
+          {block ? (
+            <CantMaskNote
+              assetId={item.id}
+              icon={Expand}
+              title={block.title}
+              body={block.body}
+              {...(model?.capabilities.marks && {
+                action: { label: t("edit.maskEdit.useSketch"), onClick: () => session.setMode("sketch") },
+              })}
+            />
+          ) : null}
           <PromptCard model={model} resting={busy} sketch={sketch} />
           <ModelField
             models={models}
@@ -290,6 +309,7 @@ export function EditPanel({ item, runner, onOpen }: EditPanelProps) {
             base={base}
             masked={sends}
             note={!sketch}
+            {...(block && { noteText: block.size })}
             aspect={!sketch}
             composite={composite}
             speed={speed}
@@ -297,8 +317,8 @@ export function EditPanel({ item, runner, onOpen }: EditPanelProps) {
             onValues={session.setValues}
             onBatch={session.setBatch}
           />
-          <Divider className="w-full" />
-          {kept && shown ? (
+          {block ? null : <Divider className="w-full" />}
+          {block ? null : kept && shown ? (
             <KeepRest
               composite={shown.keep}
               featherPx={shown.featherPx}
@@ -339,6 +359,9 @@ export function EditPanel({ item, runner, onOpen }: EditPanelProps) {
               resting={busy}
               afterRun={saved}
               sketch={sketch}
+              {...(model?.capabilities.maskEdit && {
+                nativeOff: t("edit.keep.nativeOff", { model: model.displayName }),
+              })}
               onComposite={sketch ? session.setSketchComposite : session.setComposite}
               onSensitivity={session.setSensitivity}
               onFeatherPx={session.setFeatherPx}
@@ -416,11 +439,14 @@ function CantMaskNote({
   icon: Icon,
   title,
   body,
+  action,
 }: {
   assetId: string;
   icon: LucideIcon;
   title: string;
   body: string;
+  /** In place of Use as reference: another way to make the change (Use Sketch & point). */
+  action?: { label: string; onClick: () => void };
 }) {
   const addReference = useAddReference();
   return (
@@ -434,8 +460,8 @@ function CantMaskNote({
           <p className="w-full text-center text-body-strong text-text-primary">{title}</p>
           <p className="w-full text-center text-small leading-[1.45] text-text-secondary">{body}</p>
         </div>
-        <Button variant="ghost" size="s" onClick={() => addReference(assetId)}>
-          {t("edit.turned.useAsReference")}
+        <Button variant="ghost" size="s" onClick={action?.onClick ?? (() => addReference(assetId))}>
+          {action?.label ?? t("edit.turned.useAsReference")}
         </Button>
       </div>
     </div>

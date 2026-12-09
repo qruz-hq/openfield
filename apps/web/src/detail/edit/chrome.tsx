@@ -206,13 +206,27 @@ function MaskOpacity() {
   );
 }
 
-/** Image edit / Brush options: Size | Hardness | Mask, for the brush and the eraser. */
-export function BrushOptions() {
+/**
+ * Image edit / Brush options: Size | Hardness | Mask, for the brush and the eraser. A model that
+ * takes the mask itself blends its own edge, so Hardness isn't offered there (design aMaFbeNbi1);
+ * while the image can't take its mask, the bar rests at 40% (LoTKArL864).
+ */
+export function BrushOptions({
+  hardness: soft = true,
+  resting = false,
+}: {
+  hardness?: boolean;
+  resting?: boolean;
+}) {
   const size = useEditSession((s) => s.brushSize);
   const hardness = useEditSession((s) => s.hardness);
   const { setBrushSize, setHardness } = useEditSession.getState();
   return (
-    <fieldset aria-label={t("edit.options.brush")} className={optionsBar}>
+    <fieldset
+      aria-label={t("edit.options.brush")}
+      inert={resting}
+      className={cn(optionsBar, resting && "opacity-40")}
+    >
       <OptionSlider
         label={t("edit.options.size")}
         value={sliderOfSize(size)}
@@ -220,14 +234,18 @@ export function BrushOptions() {
         shown={t("edit.options.px", { value: size })}
         onChange={(value) => setBrushSize(brushSizeAt(value, size))}
       />
-      <Divider orientation="vertical" size={20} />
-      <OptionSlider
-        label={t("edit.options.hardness")}
-        value={hardness}
-        max={100}
-        shown={t("edit.options.percent", { value: hardness })}
-        onChange={setHardness}
-      />
+      {soft ? (
+        <>
+          <Divider orientation="vertical" size={20} />
+          <OptionSlider
+            label={t("edit.options.hardness")}
+            value={hardness}
+            max={100}
+            shown={t("edit.options.percent", { value: hardness })}
+            onChange={setHardness}
+          />
+        </>
+      ) : null}
       <Divider orientation="vertical" size={20} />
       <MaskOpacity />
     </fieldset>
