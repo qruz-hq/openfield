@@ -1761,7 +1761,8 @@
         "noImage": "Connect an image to split",
         "what": "What to separate",
         "optional": "Optional",
-        "whatPlaceholder": "Every main part"
+        "whatPlaceholder": "Every main part",
+        "countBackground": "{count, plural, one {# layer and a background} other {# layers and a background}}"
       },
       "ports": {
         "prompt": "Prompt",
@@ -1850,7 +1851,7 @@
         "maskStale": "The image changed. Paint the mask again.",
         "maskSeveral": "A painted mask fits one image. Connect one image, or connect a mask.",
         "noDescription": "Describe the change to run this",
-        "noMarks": "This model can't read marks. Pick Seedream 5.0 Pro or Flash, or paint a mask.",
+        "noMarks": "This model can't read marks. Pick one that does, or paint a mask.",
         "layersSeveral": "Layers split one image at a time. Connect one image."
       },
       "collapsed": {
@@ -1942,6 +1943,28 @@
         "description": "Make a video from a prompt or frames",
         "promptPlaceholder": "Describe the video",
         "promptField": "Prompt for this node"
+      },
+      "upscale": {
+        "label": "Upscale",
+        "description": "Make an image bigger and sharper",
+        "image": "Image",
+        "from": "From {name}, {width} × {height}",
+        "fromNode": "From {name}",
+        "noImage": "Connect an image to upscale",
+        "to": "Upscale to",
+        "noteOnly": "Only {model} can upscale. No prompt needed: the picture stays the same.",
+        "note": "No prompt needed: the picture stays the same.",
+        "pill": "{tier} · {width} × {height}",
+        "upscaling": "Upscaling",
+        "alreadyLarge": "This image is already {width} × {height}. Pick a size above {tier}.",
+        "price": {
+          "first": "To {tier} first",
+          "then": "Then to {tier}",
+          "one": "To {tier}",
+          "total": "Total",
+          "note": "{fromWidth} × {fromHeight} to about {width} × {height}.",
+          "noteSteps": "{fromWidth} × {fromHeight} to about {width} × {height}. {to} needs a {via} image, so this runs in two steps."
+        }
       }
     },
     "run": {

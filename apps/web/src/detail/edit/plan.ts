@@ -37,11 +37,7 @@ export function pickEditModel(
   const chosen = picked ? [...masked, ...whole].find((m) => m.key === picked) : undefined;
   if (chosen) return chosen;
   const usable = (m: ModelListItem) => m.ready && !isEarly(providers, m.providerId);
-  const fitting = image ? models.filter((m) => maskEditBlock(m, image) === null) : undefined;
-  return (
-    (fitting && defaultEditModel(fitting, preferred, usable, false)) ??
-    defaultEditModel(models, preferred, usable)
-  );
+  return defaultEditModel(models, preferred, usable, true, image);
 }
 
 /**

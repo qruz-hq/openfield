@@ -1,7 +1,7 @@
 import { EMPTY_ENGINE_CONTEXT } from "@openfield/canvas/engine/context-base";
 import { joinPrompt } from "@openfield/canvas/engine/inputs";
 import type { NodeDisplay, PortSpec } from "@openfield/canvas/engine/types";
-import { type EditParams, editModelKeyOf, editPortsOf, editSpec } from "@openfield/canvas/nodes/edit/spec";
+import { type EditParams, editPortsOf, editSpec } from "@openfield/canvas/nodes/edit/spec";
 import type { CardLayout } from "@openfield/canvas/nodes/generate/card-size";
 import { t } from "@openfield/core";
 import { Button } from "@openfield/ui";
@@ -19,7 +19,7 @@ import { LinkedPrompt } from "../shell/linked-text";
 import { NodeShell } from "../shell/node-shell";
 import { useSyncPorts } from "../shell/sync-ports";
 import { useNodeBasics, useNodeDisplay, useParsedParams } from "../shell/use-node";
-import { usePaintBase } from "./base";
+import { useEditModelKey, usePaintBase } from "./base";
 import { editLayout } from "./card-media";
 import { editCardView } from "./card-state";
 
@@ -47,11 +47,12 @@ export const EditNode = memo(function EditNode(props: NodeComponentProps) {
   // engine keeps that in cardMedia.bases for every Edit node (syncBases).
   const layout = useEditLayout(id, frame ?? { id }, own);
   useSyncPorts(id, props.width, props.height);
+  const modelKey = useEditModelKey(id, params.model);
 
   if (!frame) return null;
   const name = frame.title?.trim() || t(editSpec.label);
   const prompt = joinPrompt([analysis?.upstreamText, params.prompt]);
-  const model = ctx.model(editModelKeyOf(params.model, ctx));
+  const model = ctx.model(modelKey);
   const noRefs =
     model && !model.capabilities.references.supported ? t("canvas.nodes.ports.noReferences") : null;
   const ports = editPortsOf(params);
@@ -138,7 +139,7 @@ function EditCard({ id, name, selected, display, layout, own, prompt, params, po
   const runtime = useNodeRuntime(id);
   const actions = useCanvasActions();
   const readOnly = useReadOnly();
-  const key = editModelKeyOf(params.model, ctx);
+  const key = useEditModelKey(id, params.model);
   const model = ctx.model(key);
   const blocker = analysis?.blocker?.kind ?? null;
   const busy = display.state === "queued" || display.state === "running";

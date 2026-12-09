@@ -1,6 +1,12 @@
 import { canReblend } from "@openfield/canvas/nodes/edit/keep-rest";
-import type { EditParams } from "@openfield/canvas/nodes/edit/spec";
-import { KEEP_REST_SENSITIVITY, type KeepRestState, MASK_COMPOSITE_MAX_PX, t } from "@openfield/core";
+import { type EditParams, keepsRest } from "@openfield/canvas/nodes/edit/spec";
+import {
+  KEEP_REST_SENSITIVITY,
+  type KeepRestState,
+  MASK_COMPOSITE_MAX_PX,
+  type ModelListItem,
+  t,
+} from "@openfield/core";
 import { Button, cn, Field, SliderRow, Switch } from "@openfield/ui";
 import { Info, type LucideIcon, Paintbrush, Zap } from "lucide-react";
 import { useState } from "react";
@@ -22,11 +28,14 @@ const NOTE = "text-caption text-text-secondary";
 export function KeepRestBlock({
   nodeId,
   params,
+  model,
   resting,
   onTouchUp,
 }: {
   nodeId: string;
   params: EditParams;
+  /** The model the node runs on: unset, Keep the rest follows its default (off on Nano Banana 3). */
+  model: ModelListItem | undefined;
   resting: boolean;
   /** Opens the Touch up window; without it there's no Fix spots by hand row. */
   onTouchUp?: () => void;
@@ -35,7 +44,7 @@ export function KeepRestBlock({
   const { commit, busy } = useKeepRestCommit(nodeId);
   const analysis = useNodeAnalysis(nodeId);
   const sketch = params.mode === "sketch";
-  const keep = sketch ? !!params.sketchKeepOriginal : params.keepOriginal;
+  const keep = sketch ? !!params.sketchKeepOriginal : keepsRest(params, model);
   // Free right now: up to date with its settings and what it reads.
   const free = useCanvas((s) =>
     canReblend(s.doc, nodeId, s.fingerprints[nodeId], analysis?.inputsChanged ?? false),
@@ -50,6 +59,9 @@ export function KeepRestBlock({
   const old = ran && !state.available && !own;
   const fellBack = ran && state.available && state.keep && state.fellBack !== null;
   const settled = resting || busy || old;
+  // A model that takes the mask itself leaves the rest nearly untouched (Nano Banana 3, design
+  // aMaFbeNbi1): off, before a run, the block is just the switch, saying so.
+  const bare = !sketch && !keep && !ran && !!model?.capabilities.maskEdit && model.capabilities.ops.inpaint;
 
   const [draft, setDraft] = useState<{ key: SliderKey; value: number } | null>(null);
   const shownValue = (key: SliderKey) => (draft?.key === key ? draft.value : sliderValue(params, key));
@@ -107,17 +119,21 @@ export function KeepRestBlock({
       <Field
         layout="inline"
         label={t("canvas.nodes.edit.keepRest.label")}
-        description={t(
-          sketch
-            ? keep
-              ? "canvas.nodes.edit.keepRest.sketchOn"
-              : "canvas.nodes.edit.keepRest.sketchOff"
-            : keep
-              ? "canvas.nodes.edit.keepRest.on"
-              : own
-                ? "canvas.nodes.edit.keepRest.offAfterRun"
-                : "canvas.nodes.edit.keepRest.off",
-        )}
+        description={
+          bare
+            ? t("edit.keep.nativeOff", { model: model.displayName })
+            : t(
+                sketch
+                  ? keep
+                    ? "canvas.nodes.edit.keepRest.sketchOn"
+                    : "canvas.nodes.edit.keepRest.sketchOff"
+                  : keep
+                    ? "canvas.nodes.edit.keepRest.on"
+                    : own
+                      ? "canvas.nodes.edit.keepRest.offAfterRun"
+                      : "canvas.nodes.edit.keepRest.off",
+              )
+        }
         className={cn("px-2 py-4", old && "opacity-40")}
       >
         <Switch checked={keep} disabled={settled} onCheckedChange={toggle} />
@@ -133,7 +149,7 @@ export function KeepRestBlock({
         />
       ) : null}
       {fellBack ? <Line icon={Info} text={maskOnlyNote(state)} /> : null}
-      {sketch && !keep
+      {(sketch && !keep) || bare
         ? null
         : slider(
             "sensitivity",
@@ -144,7 +160,7 @@ export function KeepRestBlock({
               dim: !keep || fellBack || old || params.keepRestMode === "mask",
             },
           )}
-      {sketch ? null : (
+      {sketch || bare ? null : (
         <>
           {slider(
             "featherPx",

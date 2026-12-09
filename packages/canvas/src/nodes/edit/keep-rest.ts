@@ -5,7 +5,7 @@ import type { EngineContext } from "../../engine/types";
 import { isLocked } from "../../store/graph";
 import { applyOps, type CanvasOp, type DocSlice } from "../../store/ops";
 import type { NodeRegistry } from "../registry";
-import { editSpec } from "./spec";
+import { editModelKeyOf, editSpec, keepsRest } from "./spec";
 
 // Keep the rest after an Edit node ran (§0.9): its model's own result is kept with each image, so
 // changing only how the rest is kept blends the images again on the server, for free and in place.
@@ -46,7 +46,7 @@ export function editKeepRestOf(raw: Readonly<Record<string, unknown>>, ctx: Engi
   const sketch = p.mode === "sketch";
   return {
     sketch,
-    keep: sketch ? !!p.sketchKeepOriginal : p.keepOriginal,
+    keep: sketch ? !!p.sketchKeepOriginal : keepsRest(p, ctx.model(editModelKeyOf(p.model, ctx))),
     mode: p.keepRestMode ?? "smart",
     sensitivity: p.sensitivity ?? KEEP_REST_SENSITIVITY.default,
     expandPx: p.expandPx,

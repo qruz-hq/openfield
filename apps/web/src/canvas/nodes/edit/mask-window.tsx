@@ -49,7 +49,7 @@ import {
 } from "../../store/context";
 import { nodeWrapper } from "../shell/focus";
 import { useParsedParams } from "../shell/use-node";
-import { usePaintBase } from "./base";
+import { useEditModelKey, usePaintBase } from "./base";
 
 // Canvas / Mask window (design Q9q9tToKj4): a Modal / Shell, 1152 wide, where an Edit node's mask is
 // painted on the image coming in. The stage is the Edit tab's painting (its MaskEditor session, paint
@@ -116,7 +116,8 @@ export function MaskWindow({ nodeId }: { nodeId: string }) {
 function useNodeSketches(nodeId: string): boolean {
   const ctx = useCanvasEngineContext();
   const params = useParsedParams<EditParams>(nodeId, editSpec, ctx);
-  return params.mode === "sketch" && !!ctx.model(editModelKeyOf(params.model, ctx))?.capabilities.marks;
+  const key = useEditModelKey(nodeId, params.model);
+  return params.mode === "sketch" && !!ctx.model(key)?.capabilities.marks;
 }
 
 /**
@@ -225,7 +226,7 @@ function MaskWindowBody({
   const sketchTool = useEditSession((s) => s.sketchTool);
   const mask = useEditSession((s) => s.mask);
   const picking = useEditSession((s) => s.selectedMark !== null);
-  const model = ctx.model(editModelKeyOf(params.model, ctx));
+  const model = ctx.model(editModelKeyOf(params.model, ctx, { width: item.width, height: item.height }));
   const canMark = !!model?.capabilities.marks;
   // The mask painted on this very image comes back to edit; one painted on another doesn't fit it.
   const existing = params.maskAssetId && params.maskFor === item.id ? params.maskAssetId : null;

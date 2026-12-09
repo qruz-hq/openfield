@@ -29,6 +29,9 @@ export function blockerMessage(blocker: NodeBlocker, providers: readonly Provide
       return t("canvas.nodes.blocked.noMask");
     case "marks_unsupported":
       return t("canvas.nodes.blocked.noMarks");
+    case "mask_edit":
+    case "upscale_input":
+      return blocker.message;
     case "layer_input":
       return blocker.problem === "several"
         ? t("canvas.nodes.blocked.layersSeveral")

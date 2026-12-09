@@ -10,6 +10,7 @@ import { ZERO_COST } from "../src/engine/cost";
 import { evaluateGraph, isRunnable } from "../src/engine/evaluate";
 import { planFingerprints, resolveFingerprints } from "../src/engine/fingerprint";
 import { imagesOf, planValue, STANDING_BLOCKERS } from "../src/engine/inputs";
+import { editModelKeyOf, editSpec, keepsRest } from "../src/nodes/edit/spec";
 import { resolveFor } from "../src/nodes/generate/settings";
 import { limitProblem } from "../src/nodes/limits";
 import { createNodeRegistry, type NodeSpec } from "../src/nodes/registry";
@@ -145,16 +146,19 @@ describe("the Edit node", () => {
     const image = specRegistry.menu(ctx).find((g) => g.group === "image");
     expect(image?.items.map((i) => i.type)).toEqual(["image.generate", "image.edit", "image.variations"]);
     const made = specRegistry.instantiate("image.edit", { position: { x: 0, y: 0 }, ctx });
+    // No model and no Keep the rest saved: it runs on the default for the image it gets, and keeps
+    // the rest as that model does.
     expect(made.params).toEqual({
-      model: painter.key,
       prompt: "",
-      keepOriginal: true,
       featherPx: 8,
       expandPx: 4,
       batch: 1,
       seed: { mode: "random" },
       providerOptions: {},
     });
+    const parsed = editSpec.parseParams(made.params, ctx);
+    expect(editModelKeyOf(parsed.model, ctx)).toBe(painter.key);
+    expect(keepsRest(parsed, ctx.model(painter.key))).toBe(true);
     // Nothing that can edit, nothing to list.
     const none = buildEngineContext([textOnly], undefined, undefined);
     expect(specRegistry.menu(none).flatMap((g) => g.items.map((i) => i.type))).not.toContain("image.edit");
@@ -502,7 +506,7 @@ describe("what a node reads", () => {
   // it out of date, the way the server records what a run read.
   const holdsBack: NodeSpec = {
     ...(specRegistry.get("image.generate") as NodeSpec),
-    type: "image.upscale",
+    type: "text.llm",
     menu: null,
     ports: [
       { id: "image", direction: "in", type: "image", arity: "single", items: "one", required: false },
@@ -547,7 +551,7 @@ describe("what a node reads", () => {
 
   test("an image a node doesn't send can't put it out of date", async () => {
     let doc = docOf(
-      [upload("a", [BASE]), upload("b", [OTHER]), node("x", "image.upscale")],
+      [upload("a", [BASE]), upload("b", [OTHER]), node("x", "text.llm")],
       [edge("e1", "a", "images", "x", "image"), edge("e2", "b", "images", "x", "extra")],
     );
     const fingerprints = await resolveFingerprints(planFingerprints(doc, registry, ctx), new Map());

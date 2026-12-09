@@ -1,6 +1,7 @@
 import type {
   AdapterOp,
   AspectRatio,
+  Background,
   CANVAS_PORT_TYPES,
   CanvasBlockReason,
   CanvasNodeState,
@@ -13,9 +14,12 @@ import type {
   ErrorCode,
   LayerRequest,
   Mark,
+  MaskEditProblem,
   MessageKey,
   ModelKey,
   ModelListItem,
+  OutputFormat,
+  PixelSize,
   ReferenceRole,
   ResolutionTier,
   SizeSpec,
@@ -132,6 +136,12 @@ export interface EngineContext {
   /** The model the Edit node starts on: one that takes a mask where it can (defaultEditModel). */
   defaultEditModel?: ModelKey | null;
   /**
+   * The model an Edit node with none chosen runs on this image: defaultEditModel, unless its own
+   * rules turn the image away (Nano Banana 3 on a photo over about 4 MP) and another mask model
+   * takes it. Absent: defaultEditModel whatever the image.
+   */
+  defaultEditModelFor?(image: PixelSize): ModelKey | null;
+  /**
    * settings.regionalFallback: a mask can go to a model that only redraws the whole image, with the
    * rest put back afterwards. On when absent.
    */
@@ -217,6 +227,13 @@ export type NodeBlocker =
   | { kind: "no_mask" }
   /** Sketch & point on a model that doesn't read marks. */
   | { kind: "marks_unsupported"; model: ModelKey }
+  /**
+   * The model takes the mask itself, and its own rules turn this image away (Nano Banana 3's Paint
+   * area: too large, too small, too long and thin, or see-through). `message` says why, in its words.
+   */
+  | { kind: "mask_edit"; model: ModelKey; problem: MaskEditProblem; message: string }
+  /** The image coming into an Upscale node is one the model can't take, or already that large. */
+  | { kind: "upscale_input"; model: ModelKey; problem: "size" | "large"; message: string }
   /** The image coming into a Layers node can't be split: too small, or several at once. */
   | { kind: "layer_input"; problem: "small" | "several"; width?: number; height?: number }
   /**
@@ -268,7 +285,7 @@ export interface FingerprintParams {
 /** One request template: a GenerateRequest minus what the server fills in per job set. */
 export interface RunCall {
   model: ModelKey;
-  op: "generate" | "variation" | "edit" | "inpaint" | "decompose";
+  op: "generate" | "variation" | "edit" | "inpaint" | "decompose" | "upscale";
   prompt: string;
   negativePrompt?: string;
   enhancePrompt?: boolean;
@@ -281,6 +298,10 @@ export interface RunCall {
   /** null: the server picks seeds, only on models that take them (§0.11). */
   seed: number | null;
   providerOptions?: Record<string, unknown>;
+  /** A transparent or opaque background, on models that offer the choice (Nano Banana 3). */
+  background?: Background;
+  /** The file format asked for: PNG keeps a transparent background. */
+  output?: { format: OutputFormat };
   /**
    * With a mask among the inputs: whether the original is put back outside it, and how far the mask
    * grows and softens first (core MaskInput). The mask itself is an input.

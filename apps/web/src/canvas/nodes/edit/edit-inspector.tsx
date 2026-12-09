@@ -1,6 +1,12 @@
 import { speedOf } from "@openfield/canvas/engine/context-base";
 import { nodeTitle } from "@openfield/canvas/engine/describe";
-import { type EditParams, editModelKeyOf, editSpec, maskFitsBase } from "@openfield/canvas/nodes/edit/spec";
+import {
+  type EditParams,
+  editModelKeyOf,
+  editSpec,
+  keepsRest,
+  maskFitsBase,
+} from "@openfield/canvas/nodes/edit/spec";
 import { resolveFor } from "@openfield/canvas/nodes/generate/settings";
 import { incomingEdges } from "@openfield/canvas/store/graph";
 import { assetThumbUrl, t } from "@openfield/core";
@@ -55,7 +61,7 @@ const PAINT_AGAIN = { mode: undefined, marks: undefined, sketchKeepOriginal: und
 const LABEL = "text-caption font-medium text-text-tertiary";
 
 /** What keeps Run off here: the inspector shows why above it. */
-const WAITING = new Set(["no_mask", "mask_stale", "no_description"]);
+const WAITING = new Set(["no_mask", "mask_stale", "no_description", "mask_edit"]);
 
 export function EditInspector({ nodeId }: { nodeId: string }) {
   const ctx = useCanvasEngineContext();
@@ -78,12 +84,15 @@ export function EditInspector({ nodeId }: { nodeId: string }) {
     const node = source ? s.doc.nodes[source] : undefined;
     return node ? nodeTitle(node, nodeRegistry) : null;
   });
-  const key = editModelKeyOf(params.model, ctx);
+  // With none picked, the model follows the image: one that takes it, Nano Banana 3 where it can.
+  const key = editModelKeyOf(params.model, ctx, dims ? { width: dims.w, height: dims.h } : null);
   const model = ctx.model(key);
   const sketch = params.mode === "sketch";
   const marks = params.marks ?? [];
   // Sketching, the rest is kept by the area the marks cover, and only when asked.
-  const composite = sketch ? !!params.sketchKeepOriginal : params.keepOriginal;
+  const composite = sketch ? !!params.sketchKeepOriginal : keepsRest(params, model);
+  // The model's own rules turn this image away (Nano Banana 3 over about 4 MP): said under the model.
+  const refused = !sketch && analysis?.blocker?.kind === "mask_edit" ? analysis.blocker.message : null;
   const masked = sketch
     ? composite && marks.length > 0
     : (analysis?.maskImages.length ?? 0) > 0 || !!params.maskAssetId;
@@ -130,6 +139,11 @@ export function EditInspector({ nodeId }: { nodeId: string }) {
             switchModel(model, next, params, sketch && !next.capabilities.marks ? PAINT_AGAIN : {});
         }}
       />
+      {refused ? (
+        <p role="note" className="w-full px-2 text-caption text-danger">
+          {refused}
+        </p>
+      ) : null}
       {/* With none, the Marks card above already says so. */}
       {sketch && marks.length > 0 ? (
         <MarksListView
@@ -150,6 +164,8 @@ export function EditInspector({ nodeId }: { nodeId: string }) {
         speed={speed}
         resting={resting}
         note={false}
+        // A model that changes the painted area itself keeps the image's size: nothing to pick.
+        resolution={sketch || !(model?.capabilities.ops.inpaint && model.capabilities.maskEdit)}
         aspect={!sketch}
         labelClassName={LABEL}
         onValues={(values: ComposerValues) =>
@@ -164,6 +180,7 @@ export function EditInspector({ nodeId }: { nodeId: string }) {
       <KeepRestBlock
         nodeId={nodeId}
         params={params}
+        model={model}
         resting={resting}
         onTouchUp={() => actions.setUi({ touchUpNodeId: nodeId })}
       />

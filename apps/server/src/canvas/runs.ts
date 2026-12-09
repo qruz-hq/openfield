@@ -660,6 +660,18 @@ export class CanvasRunService {
     const manifest = this.deps.models.get(call.model);
     if (!manifest) return { ...freeEstimate(), confidence: "unknown" };
     const size = call.size;
+    // An upscale bills its tier, and the one before it when the image is too small for it: the
+    // tier is the one asked, whatever the base's shape.
+    if (call.op === "upscale") {
+      return estimate(manifest, {
+        batch: call.batch,
+        prompt: call.prompt,
+        op: call.op,
+        speed: this.#speed(manifest, call),
+        ...(call.resolution && { resolution: call.resolution }),
+        ...(base?.width && base.height && { inputImageSizes: [{ width: base.width, height: base.height }] }),
+      });
+    }
     // An edit's "auto" is its base's shape at the tier, as the runner asks for it (withEditSize).
     if (base && size.kind === "auto" && !call.video) {
       const { inputImageSizes: _base, ...edit } = editPricing(manifest, base, call.resolution);

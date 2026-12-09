@@ -1,4 +1,4 @@
-import { defaultEditModel, documentAssetRefs, specRegistry } from "@openfield/canvas";
+import { documentAssetRefs, specRegistry } from "@openfield/canvas";
 import { canonicalJson, type ModelKey, type ModelListItem, t } from "@openfield/core";
 import {
   CANVAS_SCHEMA,
@@ -18,7 +18,6 @@ import type { SettingsService } from "../services/settings";
 const MODEL_NODE_TYPES: Readonly<Record<string, keyof NewCanvasModels>> = {
   "image.generate": "image",
   "image.variations": "image",
-  "image.edit": "edit",
 };
 /** How many result images to look through for a card's cover. */
 const COVER_CANDIDATES = 200;
@@ -122,23 +121,15 @@ export function defaultModel(models: ModelService, settings: SettingsService): M
   return models.list().models.find(canRun(models))?.key ?? null;
 }
 
-/**
- * The model an Edit node starts on, as the Edit tab picks it: the default when it takes a mask,
- * else the first that can run and takes one, else the first that can run and redraws the whole image.
- */
-export function defaultEditModelKey(models: ModelService, settings: SettingsService): ModelKey | null {
-  const list = models.list().models;
-  const { defaultModel, regionalFallback } = settings.get();
-  return defaultEditModel(list, defaultModel, canRun(models), regionalFallback)?.key ?? null;
-}
-
 export interface NewCanvasModels {
   /** For Generate and Variations. */
   image: ModelKey | null;
-  edit: ModelKey | null;
 }
 
-/** Gives Generate, Variations and Edit nodes without a model a default one, so a new canvas can run. */
+/**
+ * Gives Generate and Variations nodes without a model a default one, so a new canvas can run. An
+ * Edit node without one runs on the default for the image it gets (editModelKeyOf), so it stays so.
+ */
 export function fillModels(doc: CanvasDocument, defaults: NewCanvasModels): CanvasDocument {
   let changed = false;
   const nodes = doc.nodes.map((node) => {

@@ -2,7 +2,9 @@ import {
   type Modality,
   type ModelKey,
   type ModelListItem,
+  maskEditProblem,
   modalityOf,
+  type PixelSize,
   safeParseModelKey,
 } from "@openfield/core";
 import type { CanvasOutput } from "@openfield/core/canvas";
@@ -110,6 +112,8 @@ export const STANDING_BLOCKERS: ReadonlySet<NodeBlocker["kind"]> = new Set([
   "area_edit_off",
   "mask_stale",
   "layer_input",
+  "mask_edit",
+  "upscale_input",
   "marks_unsupported",
   "too_many_jobs",
   "loop",
@@ -125,8 +129,9 @@ export interface EditModels {
    */
   whole: ModelListItem[];
   /**
-   * "Sketch and point": the models in `whole` that also read marks (capabilities.marks), which a
-   * picker lists as a group of their own between the two.
+   * "Sketch and point": every model that reads marks (capabilities.marks), whichever of the two
+   * groups it's in too, which a picker lists as a group of its own. Nano Banana 3 takes a mask and
+   * reads marks, so it's in both.
    */
   sketch: ModelListItem[];
 }
@@ -137,26 +142,44 @@ export function modelsForEdit(models: readonly ModelListItem[]): EditModels {
   for (const m of models) {
     if (modalityOf(m) !== "image") continue;
     if (m.capabilities.ops.inpaint) out.masked.push(m);
-    else if (m.capabilities.ops.imageEdit) {
-      out.whole.push(m);
-      if (m.capabilities.marks) out.sketch.push(m);
-    }
+    else if (m.capabilities.ops.imageEdit) out.whole.push(m);
+    else continue;
+    if (m.capabilities.marks) out.sketch.push(m);
   }
   return out;
+}
+
+/**
+ * Whether a model that takes the mask itself takes this image, by its own rules (capabilities.maskEdit,
+ * as the server checks them). A model with no such rules takes any. `seeThrough`: the image has
+ * transparent pixels, where that's known.
+ */
+export function maskEditTakes(model: ModelListItem, image: PixelSize, seeThrough = false): boolean {
+  const rules = model.capabilities.ops.inpaint ? model.capabilities.maskEdit : undefined;
+  return !rules || maskEditProblem(rules, image, seeThrough) === null;
 }
 
 /**
  * The model an edit starts on (§0.9): the preferred one when it takes a mask and has its key, else
  * the first usable model that takes a mask, else the first usable one that redraws the whole image,
  * unless `wholeImage` is off (approximate area edits turned off in Settings). `usable` keeps out
- * what mustn't be picked for the person, such as an early company's models.
+ * what mustn't be picked for the person, such as an early company's models. With `image`, only a
+ * mask model that takes that image, while there is one.
  */
 export function defaultEditModel(
   models: readonly ModelListItem[],
   preferred: ModelKey | null | undefined,
   usable: (model: ModelListItem) => boolean = (m) => m.ready,
   wholeImage = true,
+  image?: PixelSize,
 ): ModelListItem | undefined {
+  // With the image known, a mask model whose own rules turn it away (Nano Banana 3 on a large
+  // photo) gives way to one that takes it. With none, the usual pick stays, and says why.
+  if (image) {
+    const fitting = models.filter((m) => maskEditTakes(m, image));
+    const fits = defaultEditModel(fitting, preferred, usable, false);
+    if (fits) return fits;
+  }
   const { masked, whole } = modelsForEdit(models);
   return (
     masked.find((m) => m.key === preferred && m.ready) ??

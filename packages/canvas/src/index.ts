@@ -34,6 +34,7 @@ export * from "./nodes/prompt/spec";
 export * from "./nodes/registry";
 export * from "./nodes/specs";
 export * from "./nodes/upload/spec";
+export * from "./nodes/upscale/spec";
 export * from "./nodes/variations/card-size";
 export * from "./nodes/variations/spec";
 export * from "./nodes/video/spec";

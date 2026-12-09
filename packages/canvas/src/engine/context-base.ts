@@ -52,6 +52,8 @@ export function buildEngineContext(
     defaultModel,
     defaultVideoModel,
     defaultEditModel: defaultEditModelKey,
+    defaultEditModelFor: (image) =>
+      defaultEditModel(models, wanted, usable, regionalFallback, image)?.key ?? defaultEditModelKey,
     regionalFallback,
     defaultBatch: settings?.defaultBatch ?? 1,
     defaultAspect: settings?.defaultAspect ?? null,

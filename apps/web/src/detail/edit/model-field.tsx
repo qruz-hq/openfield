@@ -73,7 +73,7 @@ export function ModelField({
     // Image edit / Model field: the field, then the note, 6 apart.
     <div inert={resting} className={cn("flex w-full shrink-0 flex-col gap-6", resting && "opacity-45")}>
       <Field label={t("edit.model.label")} labelClassName={labelClassName} className="px-2 py-4">
-        <ModelPicker models={models} selected={selected} base={base} onPick={onPick} />
+        <ModelPicker models={models} selected={selected} base={base} sketching={sketch} onPick={onPick} />
       </Field>
       {whole || own ? (
         <div className="flex w-full items-center gap-6 px-2">
@@ -100,8 +100,9 @@ function ModelPicker({
   models,
   selected,
   base,
+  sketching,
   onPick,
-}: Pick<ModelFieldProps, "models" | "selected" | "base" | "onPick">) {
+}: Pick<ModelFieldProps, "models" | "selected" | "base" | "onPick"> & { sketching: boolean }) {
   const field = useFieldControl();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -116,11 +117,19 @@ function ModelPicker({
     [model.displayName, companyName(providers, model.providerId), model.description ?? ""].some((text) =>
       text.toLowerCase().includes(needle),
     );
-  // Models that read marks get their own group, between the masked ones and the rest.
+  // Models that read marks get their own group, between the masked ones and the rest. One that
+  // also takes a mask (Nano Banana 3) is listed once: under Sketch and point while sketching, else
+  // with the masked ones.
   const { masked, sketch, whole } = modelsForEdit(models);
   const groups = [
-    { label: t("edit.model.masked"), models: masked.filter(matches) },
-    { label: t("edit.model.sketch"), models: sketch.filter(matches) },
+    {
+      label: t("edit.model.masked"),
+      models: masked.filter((m) => !(sketching && sketch.includes(m)) && matches(m)),
+    },
+    {
+      label: t("edit.model.sketch"),
+      models: sketch.filter((m) => (sketching || !masked.includes(m)) && matches(m)),
+    },
     { label: t("edit.model.whole"), models: whole.filter((m) => !sketch.includes(m) && matches(m)) },
   ].filter((group) => group.models.length > 0);
 
