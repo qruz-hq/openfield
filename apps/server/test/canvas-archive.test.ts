@@ -738,6 +738,75 @@ describe("paths on this computer", () => {
   });
 });
 
+describe("layered SVGs", () => {
+  const SVG =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><text x="4" y="32">Dusk</text></svg>';
+
+  /** Gives an image a layered SVG beside it, as a Nano Banana 3 run with SVG on leaves one. */
+  async function withSvg(s: TestServer, id: string, text = SVG) {
+    const file = await s.services.ingest.stageFile(new TextEncoder().encode(text), "svg");
+    s.services.db.$client
+      .query("UPDATE assets SET svg_path = ?, svg_bytes = ? WHERE id = ?")
+      .run(file.path, file.bytes, id);
+    return file;
+  }
+
+  test("an image's SVG goes in the archive beside it and comes back under a name of the library's own", async () => {
+    const a = await start();
+    const made = await madeCanvas(a);
+    const [image] = made.generated;
+    await withSvg(a, image!);
+    const file = await exportZip(a, made.canvas.id);
+    const { manifest, zip } = await readArchive(file);
+    const entry = manifest.assets.find((m) => m.id === image)!;
+    expect(entry.svg).toBe(`assets/${image}.layered.svg`);
+    expect(zip.find(entry.svg!)).toBeTruthy();
+
+    const b = await start();
+    resultOf(await imported(b, file));
+    const here = getAsset(b.services.db, image!)!;
+    expect(here.svgPath).toMatch(/\.svg$/);
+    expect(here.svgPath).not.toContain(image!);
+    expect(here.svgBytes).toBe(new TextEncoder().encode(SVG).byteLength);
+    const res = await b.request(`/files/svg/${image}`);
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe(SVG);
+    // The other image had none, and still has none.
+    expect(getAsset(b.services.db, made.generated[1]!)!.svgPath).toBeNull();
+  });
+
+  test("what isn't an SVG stays out, and the image still comes in", async () => {
+    const a = await start();
+    const made = await madeCanvas(a);
+    const [image] = made.generated;
+    await withSvg(a, image!, "#!/bin/sh\necho not a picture\n");
+    const b = await start();
+    resultOf(await imported(b, await exportZip(a, made.canvas.id)));
+    const here = getAsset(b.services.db, image!)!;
+    expect(here.svgPath).toBeNull();
+    expect(here.fileState).toBe("ok");
+  });
+
+  test("a library zip has the SVG right after its image, under the same name", async () => {
+    const a = await start();
+    const made = await madeCanvas(a);
+    const [image] = made.generated;
+    await withSvg(a, image!);
+    const res = await a.request("/api/assets/bulk", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ ids: [image], action: "download" }),
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-openfield-zip-count")).toBe("1");
+    const path = join(tempDir(), "images.zip");
+    writeFileSync(path, new Uint8Array(await res.arrayBuffer()));
+    const names = (await ZipArchive.open(path)).entries.map((e) => e.name);
+    expect(names).toHaveLength(2);
+    expect(names[1]).toBe(names[0]!.replace(/\.[^.]+$/, ".svg"));
+  });
+});
+
 describe("videos", () => {
   test("a video comes with its poster, so its thumbnails show here without ffmpeg", async () => {
     const a = await start();

@@ -44,6 +44,8 @@ export const canvasArchiveAssetSchema = z.object({
   modelResult: archivePathSchema.optional(),
   /** The spots fixed by hand on an edit (a fix layer PNG). */
   fixes: archivePathSchema.optional(),
+  /** A layered SVG made with the image (Nano Banana 3), which the image is the preview of. */
+  svg: archivePathSchema.optional(),
   sha256: sha256Schema,
   bytes: z.int().nonnegative(),
   mime: z.string().min(1).max(100),

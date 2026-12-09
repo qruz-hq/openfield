@@ -94,10 +94,13 @@ export function planExport(
     };
     const modelResult = extra(asset.resultPath, "result");
     const fixes = extra(asset.fixesPath, "fixes");
+    // A layered SVG goes beside its preview, so Download SVG still works where it lands.
+    const svg = extra(asset.svgPath, "layered");
     assets.push({
       ...manifestAsset(asset, name, poster, isFavourite(db, asset.id)),
       ...(modelResult && { modelResult }),
       ...(fixes && { fixes }),
+      ...(svg && { svg }),
     });
   };
   const shown = documentAssetRefs(doc).shown;

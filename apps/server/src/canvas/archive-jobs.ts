@@ -293,6 +293,7 @@ export class CanvasArchiveService {
       if (asset.modelResult && asset.modelResult !== asset.file)
         files.push(`${archive.prefix}${asset.modelResult}`);
       if (asset.fixes) files.push(`${archive.prefix}${asset.fixes}`);
+      if (asset.svg) files.push(`${archive.prefix}${asset.svg}`);
     }
     return files;
   }
