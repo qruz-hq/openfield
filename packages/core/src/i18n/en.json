@@ -1152,6 +1152,7 @@
     "background": "Background",
     "layer": "Layer {n}",
     "baseDescription": "Everything behind the layers",
+    "backgroundDescription": "Filled in where the layers were",
     "intro": {
       "title": "Split into layers",
       "body": "Each part of the image becomes its own layer you can hide, reorder, edit or download."
@@ -1174,7 +1175,10 @@
       "upTo": "{count, plural, one {Up to # layer} other {Up to # layers}}",
       "atMost": "{cost} at most",
       "note": "You pay for the layers you get. If it doesn't work, you aren't charged.",
-      "input": "The image you're splitting"
+      "input": "The image you're splitting",
+      "extra": "Thinking and the image sent",
+      "count": "{count, plural, one {# layer} other {# layers}}",
+      "noteEach": "You pay for each layer {company} returns. If it does not work, you are not charged."
     },
     "separate": "Separate layers",
     "tryAgain": "Try again",
@@ -1187,6 +1191,7 @@
     "wrongType": "Layers work with PNG and JPEG images.",
     "done": {
       "title": "{count, plural, one {# layer and a base} other {# layers and a base}}",
+      "titleBackground": "{count, plural, one {# layer and a background} other {# layers and a background}}",
       "cost": "{model} · {cost}"
     },
     "list": "Layers, top first",
@@ -1223,6 +1228,7 @@
     },
     "most": {
       "label": "Most layers",
+      "countsBase": "Layers",
       "fewer": "Fewer layers",
       "more": "More layers"
     },
