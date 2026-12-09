@@ -208,7 +208,7 @@ export async function toLayersResult(
             zIndex: 0,
             canvas,
             name: t("layers.background"),
-            description: t("layers.baseDescription"),
+            description: t("layers.backgroundDescription"),
           }
         : {
             role: "layer",
