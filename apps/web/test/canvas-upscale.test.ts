@@ -26,7 +26,11 @@ const priced = (to: "2K" | "4K" | "8K", width: number, height: number) =>
 describe("the Upscale node's price", () => {
   test("8K from a 1K image: 2K first, then 8K, and the total", () => {
     const price = upscalePrice(nb3, "8K", { width: 1152, height: 1536 }, priced("8K", 1152, 1536));
-    expect(price?.rows.map((r) => r.label)).toEqual(["To 2K first", "Then to 8K", "Total"]);
+    expect(price?.rows).toEqual([
+      { label: "To 2K first", value: "$0.05" },
+      { label: "Then to 8K", value: "$0.34" },
+      { label: "Total", value: "~$0.39" },
+    ]);
     expect(price?.note).toContain("1152 × 1536");
     expect(price?.note).toContain("two steps");
     expect(JSON.stringify(price)).not.toContain(String.fromCharCode(0x2014));

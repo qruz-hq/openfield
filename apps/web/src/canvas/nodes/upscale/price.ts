@@ -1,5 +1,6 @@
 import {
   type CostEstimate,
+  formatMoney,
   type ModelListItem,
   type PixelSize,
   type ResolutionTier,
@@ -7,11 +8,11 @@ import {
   upscaleSize,
   upscaleStep,
 } from "@openfield/core";
-import { formatRate } from "../../../detail/layers/stack";
 import { tightCost } from "../../../lib/cost";
 
 // The Upscale node's price box (design skTEoWuBgt, Price): one row per step the run takes, from the
-// estimate's own breakdown, a total when there are two, and a note with the size it comes out at.
+// estimate's own breakdown, in cents as drawn ($0.05, $0.34), a total when there are two, and a note
+// with the size it comes out at.
 // Pure, so the rows and the server's estimate are tested together.
 
 export interface UpscalePrice {
@@ -36,11 +37,11 @@ export function upscalePrice(
       ? [
           {
             label: t("canvas.nodes.upscale.price.first", { tier: steps[0]!.tier ?? "" }),
-            value: formatRate(steps[0]!.max, estimate.currency),
+            value: formatMoney(steps[0]!.max, estimate.currency),
           },
           {
             label: t("canvas.nodes.upscale.price.then", { tier: steps[1]!.tier ?? tier }),
-            value: formatRate(steps[1]!.max, estimate.currency),
+            value: formatMoney(steps[1]!.max, estimate.currency),
           },
           { label: t("canvas.nodes.upscale.price.total"), value: total },
         ]
