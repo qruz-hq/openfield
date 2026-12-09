@@ -22,6 +22,11 @@ export interface ImageInfo {
   file: string;
   /** The image open in Openfield's detail view. */
   url: string;
+  /**
+   * A layered SVG made with the image (Nano Banana 3, fileType "svg"): where to download it. The
+   * image is its PNG preview. The SVG's text is never sent inline: it can be large.
+   */
+  svg?: { file: string; url: string };
 }
 
 /** Opens the detail view (apps/web/src/detail/use-detail.ts, DETAIL_PARAM). */
@@ -36,6 +41,12 @@ export function imageInfo(ctx: ToolContext, row: AssetRow): ImageInfo {
     height: row.height,
     file: absolutePath(ctx.svc.paths, row.path),
     url: appUrl(ctx, row.id),
+    ...(row.svgPath && {
+      svg: {
+        file: absolutePath(ctx.svc.paths, row.svgPath),
+        url: `http://127.0.0.1:${ctx.svc.port}/files/svg/${row.id}`,
+      },
+    }),
   };
 }
 

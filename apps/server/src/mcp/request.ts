@@ -14,6 +14,7 @@ import {
   RESOLUTION_TIERS,
   type SizeSpec,
 } from "@openfield/core";
+import { advancedRequest } from "@openfield/providers/manifest";
 import { z } from "zod";
 import { saveMarksMask } from "../files/mask";
 import { ApiFailure } from "../http/errors";
@@ -114,6 +115,18 @@ export const imageRequestFields = {
     .describe(
       "For models with relatedSet in list_models: make the count as one set of related images (a story, a series) in one call. The model may make fewer than asked; only the ones it makes are billed.",
     ),
+  options: z
+    .record(z.string(), z.union([z.string(), z.number(), z.boolean()]))
+    .optional()
+    .describe(
+      'A model\'s own settings, by the ids under options in list_models. On Nano Banana 3 and 2.1: thinking ("minimal", "medium" or "high"), grounding (true: search the web first), imageSearch (true: search images too). On Nano Banana 3, fileType "svg" makes a layered SVG with editable text, saved beside a PNG preview; it always thinks hard and doesn\'t search. A model takes only the ones it lists.',
+    ),
+  transparent: z
+    .boolean()
+    .optional()
+    .describe(
+      "A transparent background, for models with transparent: true in list_models (Nano Banana 3). It comes back as a PNG. Not with an SVG.",
+    ),
 };
 
 type ImageRequestArgs = {
@@ -169,6 +182,7 @@ export async function buildRequest(ctx: ToolContext, args: ImageRequestArgs): Pr
     throw new Refusal(
       "composite, keepRestMode, sensitivity, expandPx and featherPx only apply to an edit with a mask or marks on the image.",
     );
+  const extras = extrasOf(ctx, model, args);
   const references = [];
   for (const ref of args.references ?? []) references.push(await resolveImage(ctx, ref));
   const base = edit ? await resolveImage(ctx, edit.image) : undefined;
@@ -203,7 +217,11 @@ export async function buildRequest(ctx: ToolContext, args: ImageRequestArgs): Pr
     }),
     ...(base && { base: { assetId: base.id, role: "base" as const } }),
     ...(edit?.marks && { marks: edit.marks }),
-    ...(args.relatedSet && { providerOptions: { relatedSet: true } }),
+    ...((extras.providerOptions || args.relatedSet) && {
+      providerOptions: { ...extras.providerOptions, ...(args.relatedSet && { relatedSet: true }) },
+    }),
+    ...(extras.background && { background: extras.background }),
+    ...(extras.output && { output: extras.output }),
     ...(mask &&
       edit && {
         mask: {
@@ -216,6 +234,66 @@ export async function buildRequest(ctx: ToolContext, args: ImageRequestArgs): Pr
         },
       }),
     source: "api",
+  };
+}
+
+/**
+ * A model's own settings and a transparent background, checked against what the model lists and
+ * sent as the composer's Advanced sends them (advancedRequest).
+ */
+function extrasOf(
+  ctx: ToolContext,
+  key: ModelKey,
+  args: Pick<ImageRequestArgs, "options" | "transparent">,
+): Pick<GenerateRequest, "providerOptions" | "background" | "output"> {
+  if (!args.options && !args.transparent) return {};
+  const model = ctx.svc.models.get(key);
+  if (!model) return {};
+  const name = model.displayName;
+  const fields = model.capabilities.extraSchema?.properties ?? {};
+  for (const [id, value] of Object.entries(args.options ?? {})) {
+    const field = fields[id];
+    if (!field) {
+      const ids = Object.keys(fields);
+      throw new Refusal(
+        ids.length
+          ? `${name} has no option "${id}". Its options are ${ids.join(", ")}.`
+          : `${name} has no options of its own. Leave out options.`,
+      );
+    }
+    const takes =
+      field.type === "string"
+        ? typeof value === "string" && (!field.enum || field.enum.includes(value))
+        : field.type === "boolean"
+          ? typeof value === "boolean"
+          : field.type === "number" || field.type === "integer"
+            ? typeof value === "number"
+            : false;
+    if (!takes) {
+      const allowed =
+        field.type === "string" && field.enum
+          ? field.enum.map((v) => `"${v}"`).join(", ")
+          : field.type === "boolean"
+            ? "true or false"
+            : field.type;
+      throw new Refusal(`${name}'s ${id} takes ${allowed}, not ${JSON.stringify(value)}.`);
+    }
+  }
+  if (args.transparent && !model.capabilities.transparency) {
+    throw new Refusal(
+      `${name} can't make a transparent background. Call list_models for one with transparent.`,
+    );
+  }
+  if (args.transparent && args.options?.fileType === "svg") {
+    throw new Refusal("An SVG can't have a transparent background. Leave out one of them.");
+  }
+  const sent = advancedRequest(model.capabilities, args.options ?? {}, {
+    ...(args.transparent && { background: "transparent" as const }),
+  });
+  return {
+    ...(Object.keys(sent.providerOptions).length && { providerOptions: sent.providerOptions }),
+    ...(sent.background && { background: sent.background }),
+    ...(sent.output && { output: sent.output }),
   };
 }
 

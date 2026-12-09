@@ -17,6 +17,7 @@ import { libraryTools } from "./tools/library";
 import { modelTools } from "./tools/models";
 import { presenceTools } from "./tools/presence";
 import { runTools } from "./tools/runs";
+import { upscaleTools } from "./tools/upscale";
 
 // One MCP server per connected app, its tools in groups.
 
@@ -26,6 +27,7 @@ export const TOOL_GROUPS: readonly ToolGroup[] = [
   modelTools,
   generateTools,
   layerTools,
+  upscaleTools,
   runTools,
   libraryTools,
   keepRestTools,

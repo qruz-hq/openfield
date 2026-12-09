@@ -96,7 +96,7 @@ export const UPSCALE_TIER_SIDE: Partial<Record<ResolutionTier, number>> = {
  * limits on what it takes (as the server checks them), or an image already that large.
  */
 export function upscaleProblem(
-  model: ModelListItem,
+  model: Pick<ModelListItem, "capabilities" | "displayName">,
   tier: ResolutionTier,
   image: PixelSize,
 ): { problem: "size" | "large"; message: string } | null {

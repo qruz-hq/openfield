@@ -67,16 +67,21 @@ const SETTINGS: Partial<Record<string, Record<string, string>>> = {
     quality: "A quality id the model lists in list_models.",
     batch: `How many images, 1 to ${BATCH_MAX}. Each is billed.`,
     seed: '{"mode":"random"} or {"mode":"fixed","value":42}, for models that take seeds.',
+    providerOptions:
+      'The model\'s own settings, by the ids under options in list_models, such as {"thinking":"high","grounding":true} or {"fileType":"svg"} for a layered SVG with editable text on Nano Banana 3.',
+    background:
+      '"transparent" for a transparent background, on models with transparent: true in list_models. It comes back as a PNG.',
+    output: '"png" or "jpeg", a format the model lists. Leave out for the model\'s own.',
   },
   "image.edit": {
     model:
-      "A model key from list_models that can edit an image. One with masks: true takes the mask itself; any other edits the whole image, then Openfield keeps the rest of the image (keepOriginal). Leave out for the default.",
+      "A model key from list_models that can edit an image. One with masks: true takes the mask itself; any other edits the whole image, then Openfield keeps the rest of the image (keepOriginal). Leave out to use the default for the image it gets: Nano Banana 3 when its key is there and the image is within its maskLimits, else another model that takes a mask.",
     prompt: `What to change. A connected Prompt node's text comes first, then this; together at most ${GENERATE_PROMPT_MAX} characters.`,
     maskAssetId:
       "The mask for the image on its image input: where that image may change. Set it with set_node_mask, which saves it for that image. A mask connected to its mask input is used instead.",
     maskFor: "The image the mask was made for, which set_node_mask sets. The mask fits only that image.",
     keepOriginal:
-      "Keep the rest of the image. true (default): keep the original wherever the model didn't really change it, starting from the mask. false keeps the model's whole result.",
+      "Keep the rest of the image. true: keep the original wherever the model didn't really change it, starting from the mask. false keeps the model's whole result. Leave out for the model's own default: on for most, off on Nano Banana 3 (keepRestByDefault in list_models), which changes only the painted area itself.",
     keepRestMode:
       '"smart" (default): follow what the model really changed, so changes that spill out of the mask stay, and grain or colour drift doesn\'t. "mask": keep exactly the mask, grown and softened.',
     sensitivity: `"smart" only: 0 to 100, how readily the model's small changes count as real. Higher keeps more of them. Default 50.`,
@@ -95,10 +100,15 @@ const SETTINGS: Partial<Record<string, Record<string, string>>> = {
   },
   "image.layers": {
     model:
-      'A model key from list_models that separates layers (layers: true), such as "byteplus:dola-seedream-5-0-pro-260628". Leave out for the default.',
+      'A model key from list_models that separates layers (layers: true), such as "google:gemini-nano-banana-3" or "byteplus:dola-seedream-5-0-pro-260628". Leave out for the default.',
     prompt: "Optional: which parts to separate, in words. Empty lets the model pick the main parts.",
-    size: '"auto" (the image\'s own size), "1K", "1.5K" or "2K", as the model lists them.',
-    maxLayers: `The most layers a run makes, besides the base, 1 to ${LAYERS_MAX}, on models with layers.choose in list_models. Default 16. Each layer is billed, so the price goes up with it. Other models ignore it and make up to 16.`,
+    size: '"auto" (the image\'s own size) or a size the model lists under layers.sizes, such as "1K" or "2K".',
+    maxLayers: `How many layers a run makes, on models with layers.choose in list_models, from choose.min to choose.max (at most ${LAYERS_MAX}). Seedream counts them besides the base, 16 by default. Nano Banana 3 (layers.countsBase) counts its background too: 3 to 6, 4 by default, and may return one more or one fewer. Each layer is billed, so the price goes up with it. Other models ignore it and make up to 16.`,
+  },
+  "image.upscale": {
+    model:
+      'A model key from list_models that upscales (upscale in its entry), such as "google:gemini-nano-banana-3". Leave out for the first that can.',
+    to: '"2K", "4K" or "8K": the size it comes out at, one of the model\'s upscale tiers. Default the model\'s. 8K from a small image goes through 2K first, priced as both.',
   },
   "image.variations": {
     strategy:
