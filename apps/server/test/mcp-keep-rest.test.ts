@@ -53,7 +53,13 @@ async function ranEdit(s: TestServer, c: Client) {
       canvas: canvasId,
       edits: [
         { op: "add_node", as: "u", type: "image.upload", params: { assetIds: [imported] } },
-        { op: "add_node", as: "e", type: "image.edit", params: { prompt: "a red door" } },
+        // Pro redraws the whole image, so Keep the rest is on (Nano Banana 3 takes the mask itself).
+        {
+          op: "add_node",
+          as: "e",
+          type: "image.edit",
+          params: { prompt: "a red door", model: "google:gemini-3-pro-image" },
+        },
         { op: "add_node", as: "g", type: "image.generate", params: { prompt: "at night" } },
         { connect: "u.images", to: "e.image" },
         { connect: "e.images", to: "g.input_images" },

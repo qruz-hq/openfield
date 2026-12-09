@@ -13,6 +13,7 @@ import {
 } from "@openfield/providers/server";
 import { absolutePath, type HomePaths } from "../config/home";
 import { drawMarks } from "./marks";
+import { blackAndWhiteMask } from "./mask";
 import {
   EXTENSION,
   type Probed,
@@ -213,6 +214,29 @@ export class Ingest {
     }
   }
 
+  /**
+   * A file that goes with an image rather than being one (a layered SVG), kept as it came, private,
+   * beside the day's images. Never probed or deduped: each image has its own.
+   */
+  async stageFile(bytes: Uint8Array, extension: "svg"): Promise<{ id: string; path: string; bytes: number }> {
+    const id = newId();
+    const relative = `assets/${dayFolder(new Date())}/${id}.${extension}`;
+    const target = absolutePath(this.paths, relative);
+    try {
+      mkdirSync(dirname(target), { recursive: true });
+      const file = await open(target, "wx", 0o600);
+      try {
+        await file.write(bytes);
+      } finally {
+        await file.close();
+      }
+    } catch (err) {
+      rmSync(target, { force: true });
+      throw diskError(err);
+    }
+    return { id, path: relative, bytes: bytes.byteLength };
+  }
+
   /** Removes a file this library wrote that no row ended up naming, like an unused poster. */
   discardPath(relative: string): void {
     rmSync(absolutePath(this.paths, relative), { force: true });
@@ -250,6 +274,7 @@ export class Ingest {
 
 export class AttemptSink implements AssetSink {
   readonly #staged = new Map<string, StagedFile>();
+  readonly #files = new Map<string, { path: string; bytes: number }>();
   #closed = false;
 
   constructor(private readonly ingest: Ingest) {}
@@ -281,6 +306,30 @@ export class AttemptSink implements AssetSink {
     return drawMarks(await this.ingest.read(assetId), drawings);
   }
 
+  async readMaskAsBlackAndWhite(assetId: string): Promise<StoredAsset> {
+    return blackAndWhiteMask(await this.ingest.read(assetId));
+  }
+
+  async writeFile(
+    bytes: Uint8Array,
+    _meta: { mimeType: "image/svg+xml" },
+  ): Promise<{ fileId: string; bytes: number }> {
+    const file = await this.ingest.stageFile(bytes, "svg");
+    if (this.#closed) {
+      this.ingest.discardPath(file.path);
+      throw new ProviderError("canceled", { message: "The run ended before this file arrived" });
+    }
+    this.#files.set(file.id, file);
+    return { fileId: file.id, bytes: file.bytes };
+  }
+
+  /** Hands a kept file (an SVG) to the caller, who now owns naming it on a row or removing it. */
+  takeFile(fileId: string): { path: string; bytes: number } | undefined {
+    const file = this.#files.get(fileId);
+    this.#files.delete(fileId);
+    return file;
+  }
+
   /** Hands a staged file to the caller, who now owns committing or discarding it. */
   take(assetId: string): StagedFile | undefined {
     const file = this.#staged.get(assetId);
@@ -293,6 +342,8 @@ export class AttemptSink implements AssetSink {
     this.#closed = true;
     for (const file of this.#staged.values()) this.ingest.discard(file);
     this.#staged.clear();
+    for (const file of this.#files.values()) this.ingest.discardPath(file.path);
+    this.#files.clear();
   }
 }
 

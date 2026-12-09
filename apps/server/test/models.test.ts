@@ -32,6 +32,8 @@ describe("model registry", () => {
       "google:gemini-3-pro-image",
       "google:gemini-3.1-flash-image",
       "google:gemini-3.1-flash-lite-image",
+      "google:gemini-nano-banana-3",
+      "google:gemini-nano-banana-2.1",
       "openai:gpt-image-2.5-sunburst",
       "openai:gpt-image-2.5-flare",
       "openai:gpt-image-2",
@@ -47,10 +49,13 @@ describe("model registry", () => {
     const rows = listModels(server.services.db).filter(
       (r) => r.providerId !== "higgsfield" && r.providerId !== "byteplus",
     );
-    expect(rows).toHaveLength(6);
+    expect(rows).toHaveLength(8);
     // Speeds travel with the manifest (and into the models table); the batch path never does.
     expect(listed.map((m) => m.speeds?.map((o) => o.id))).toEqual([
       ["batch", "flex", "priority"],
+      ["batch"],
+      ["batch"],
+      // Nano Banana 3 and 2.1: Batch only, for generations and plain edits.
       ["batch"],
       ["batch"],
       // OpenAI: only GPT Image 2 offers Batch.
@@ -66,7 +71,7 @@ describe("model registry", () => {
       ["priority"],
     ]);
     expect((res.body as { models: object[] }).models.every((m) => !("batch" in m))).toBe(true);
-    expect(rows.map((r) => r.speeds?.length)).toEqual([3, 1, 1, undefined, undefined, 1]);
+    expect(rows.map((r) => r.speeds?.length)).toEqual([3, 1, 1, 1, 1, undefined, undefined, 1]);
   });
 
   test("a discovered model's manifest carries its speeds but never the batch path", async () => {
@@ -131,7 +136,7 @@ describe("model registry", () => {
     ]);
     // Google's last good list stays. The companies with no key were never asked.
     const models = (await server.json<ModelsListResponse>("/api/models")).body.models;
-    expect(models.filter((m) => m.providerId === "google")).toHaveLength(3);
+    expect(models.filter((m) => m.providerId === "google")).toHaveLength(5);
     expect(server.services.settings.get().modelRefreshedAt).toBeNull();
   });
 

@@ -46,7 +46,13 @@ describe("generate to asset", () => {
     const before = modelsListResponseSchema.parse((await call("/api/models")).body);
     const names = (company: string) =>
       before.models.filter((m) => m.providerId === company).map((m) => m.displayName);
-    expect(names("google")).toEqual(["Nano Banana Pro", "Nano Banana 2", "Nano Banana 2 Lite"]);
+    expect(names("google")).toEqual([
+      "Nano Banana Pro",
+      "Nano Banana 2",
+      "Nano Banana 2 Lite",
+      "Nano Banana 3",
+      "Nano Banana 2.1",
+    ]);
     expect(names("openai")).toEqual(["GPT Image 2.5 Sunburst", "GPT Image 2.5 Flare", "GPT Image 2"]);
     expect(before.models.every((m) => !m.ready)).toBe(true);
 

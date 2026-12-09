@@ -75,6 +75,8 @@ import {
   refuseMaskInputs,
   requireBaseShape,
   requireLayerInput,
+  requireMaskEditInput,
+  requireUpscaleInput,
   withEditSize,
 } from "./edit-inputs";
 import { batchAction, callsFor, eachFromSet, finalReason, type ImageCost, Outcomes } from "./outcomes";
@@ -323,6 +325,8 @@ export class Runner {
     const base = await checkEditInputs(this.deps, asked);
     if (base) requireBaseShape(manifest, asked, base);
     if (base && asked.op === "decompose") requireLayerInput(manifest, base);
+    if (base && asked.op === "upscale" && manifest.capabilities.upscale) requireUpscaleInput(manifest, base);
+    if (base) await requireMaskEditInput(this.deps, manifest, asked, base);
     refuseMaskInputs(this.deps.db, asked);
     checkInputBytes(this.deps.db, manifest, asked);
     const body = withEditSize(manifest, asked, base);
@@ -806,7 +810,7 @@ export class Runner {
     unit.call = call;
     // Frozen at submit (§0.3): settings changed since apply to new runs only.
     const speed = call.speed;
-    const { attemptMs, deadlineMs } = runTimeouts(this.opts, bound.manifest, speed);
+    const { attemptMs, deadlineMs } = runTimeouts(this.opts, bound.manifest, speed, call);
 
     const deadlineLeft = deadlineMs - (Date.now() - firstStart(started));
     if (deadlineLeft <= 0) {
@@ -941,7 +945,7 @@ export class Runner {
     sink: AttemptSink,
     t0: number,
   ): Promise<void> {
-    const { attemptMs, deadlineMs } = runTimeouts(this.opts, bound.manifest, call.speed);
+    const { attemptMs, deadlineMs } = runTimeouts(this.opts, bound.manifest, call.speed, call);
     const jobs = unit.jobIds.map((id) => getJob(this.deps.db, id)).filter((j) => j !== undefined);
     const since = Math.min(t0, firstStart(jobs));
     const late = () => Date.now() - since >= deadlineMs;
@@ -1273,6 +1277,8 @@ export class Runner {
       // A masked edit keeps the original outside its mask, and the model's own result hidden with
       // it. If a cancel wins meanwhile, no file is left behind: succeed() discards both.
       const kept = await this.outcomes.composite(call, staged);
+      // A layered SVG that came with it, filed on the same row.
+      const svg = image.svg ? sink.takeFile(image.svg.fileId) : undefined;
       const committed = this.outcomes.succeed({
         set,
         job,
@@ -1286,6 +1292,7 @@ export class Runner {
         posterPath,
         edit: kept.edit,
         result: kept.result,
+        svg,
       });
       // A cancel won while the poster was made: the poster goes with the file.
       if (!committed && posterPath && !staged.duplicate) this.deps.ingest.discardPath(posterPath);

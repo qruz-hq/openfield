@@ -94,9 +94,11 @@ export function runTimeouts(
   opts: QueueOptions,
   manifest: Pick<ModelManifest, "capabilities" | "speeds" | "modality">,
   speed: SpeedId,
+  call?: Parameters<typeof speedTimeouts>[3],
 ): { attemptMs: number; deadlineMs: number } {
   const base = modalityOf(manifest) === "video" ? opts.videoJobDeadlineMs : opts.jobDeadlineMs;
-  const t = speedTimeouts(manifest, speed, { jobDeadlineMs: base });
+  // Slow work (layers, an SVG, an upscale, 4K and up) gets the model's longer per-call timeout.
+  const t = speedTimeouts(manifest, speed, { jobDeadlineMs: base }, call);
   return {
     attemptMs: opts.attemptTimeoutMs ?? t.attemptTimeoutMs,
     deadlineMs: speed === "flex" ? opts.flexJobDeadlineMs : t.jobDeadlineMs,

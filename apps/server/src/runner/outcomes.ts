@@ -15,6 +15,7 @@ import {
   type SpeedId,
   THUMB_RUNGS,
   t,
+  type UpscaleOpParams,
   type UsageUnits,
 } from "@openfield/core";
 import {
@@ -157,6 +158,8 @@ export class Outcomes {
     layers?: readonly { image: GeneratedImage; staged: StagedFile; costUsd: number | null }[];
     /** The usage row's cost when it isn't the image's own: a separation logs its whole cost once. */
     usageCostUsd?: number | null;
+    /** A layered SVG made with the image, already in the library beside it. */
+    svg?: { path: string; bytes: number } | undefined;
   }): AssetRow | undefined {
     const { set, job, call, image, staged, cost, speedUsed, latencyMs, edit } = args;
     const layers = args.layers ?? [];
@@ -196,11 +199,12 @@ export class Outcomes {
         parentAssetId: base ?? null,
         rootAssetId,
         op: set.op,
-        opParams: opParamsOf(call, edit, image.layer),
+        opParams: opParamsOf(call, edit, image.layer, image.upscale),
         // A mask deleted for good while the run was out is no longer there to point at.
         maskAssetId:
           call.mask && getAsset(tx, call.mask.assetId, { includeDeleted: true }) ? call.mask.assetId : null,
         ...(args.result && { resultPath: args.result.path, resultBytes: args.result.bytes }),
+        ...(args.svg && { svgPath: args.svg.path, svgBytes: args.svg.bytes }),
         generative: true,
         // A model that can't take a mask changed the whole image (§0.9).
         approximate: edit?.fallback !== undefined,
@@ -286,6 +290,7 @@ export class Outcomes {
       this.deps.ingest.discard(staged);
       if (args.result && args.result.path !== staged.path) this.deps.ingest.discard(args.result);
       for (const layer of layers) this.deps.ingest.discard(layer.staged);
+      if (args.svg) this.deps.ingest.discardPath(args.svg.path);
       return undefined;
     }
     this.deps.events.publish("job.output", {
@@ -529,14 +534,17 @@ function opParamsOf(
   call: NormalizedRequest,
   edit: EditOpParams | undefined,
   layer?: LayerOpParams,
+  upscale?: UpscaleOpParams,
 ): Record<string, unknown> | null {
-  if (!call.canvas && !edit && !layer) return null;
+  if (!call.canvas && !edit && !layer && !upscale) return null;
   return {
     // Drives "Open in Canvas" in the detail view (§7.1).
     ...(call.canvas && { source: canvasSource(call.canvas.canvasId, call.canvas.nodeId) }),
     ...(edit && { edit }),
     // A separation's base or layer: its place in the stack, its box on the canvas, its name.
     ...(layer && { layer }),
+    // An upscale: the tier, the one it went through first, and the size it came from.
+    ...(upscale && { upscale }),
   };
 }
 

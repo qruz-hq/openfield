@@ -107,6 +107,8 @@ export function toAsset(
     generative: row.generative,
     approximateReason: row.approximateReason,
     fileState: row.fileState,
+    // Only its size: the SVG itself is a download from /files/svg/:id, never inlined.
+    ...(row.svgPath && row.svgBytes && { svgBytes: row.svgBytes }),
     updatedAt: row.updatedAt,
     deletedAt: row.deletedAt,
   };
