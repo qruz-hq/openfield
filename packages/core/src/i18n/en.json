@@ -2517,7 +2517,7 @@
       "openSaved": "Open",
       "pendingOff": "Not saved.",
       "nativeOff": "{model} already leaves the rest nearly untouched. Turn on to keep every pixel exactly.",
-      "paintNote": "Changes only what you paint, and may soften a few pixels past your edge."
+      "paintNote": "Changes only what you paint. The edge blends into the area around it, so pixels close to it can shift slightly."
     },
     "saved": {
       "done": "Saved as {count, plural, one {# new image} other {# new images}}. The original stays as it is.",

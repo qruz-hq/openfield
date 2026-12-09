@@ -175,7 +175,7 @@ test("Paint area: its own note, no Hardness, Keep the rest off, and a too big im
     .click();
   await page.getByRole("option", { name: /^Nano Banana 3/ }).click();
   await expect(panel).toContainText(
-    "Changes only what you paint, and may soften a few pixels past your edge.",
+    "Changes only what you paint. The edge blends into the area around it, so pixels close to it can shift slightly.",
   );
   await expect(panel.getByRole("switch", { name: "Keep the rest of the image" })).not.toBeChecked();
   await expect(panel).toContainText("Nano Banana 3 already leaves the rest nearly untouched.");
