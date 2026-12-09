@@ -2691,7 +2691,10 @@
     "note": "Keeps the picture as it is, only bigger and sharper. Uses {model} and saves a new image.",
     "titled": "{title} · {tier}",
     "madeWith": "{model} · Upscale",
-    "sizeTier": "{width} × {height} ({tier})"
+    "sizeTier": "{width} × {height} ({tier})",
+    "working": "Upscaling to {tier}",
+    "done": "Upscaled to {tier}.",
+    "failed": "Couldn't upscale this image."
   },
   "svg": {
     "option": "SVG with editable text",

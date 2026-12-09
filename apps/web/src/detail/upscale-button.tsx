@@ -12,11 +12,16 @@ import { choiceSubtitle, type UpscaleChoice, upscaleChoices } from "./upscale";
 export function UpscaleButton({
   model,
   image,
+  busy = false,
+  busyTier,
   onUpscale,
 }: {
   /** The model that upscales (upscaleModel). */
   model: ModelListItem;
   image: PixelSize;
+  /** An upscale of this image is on its way: the button says so and rests. */
+  busy?: boolean;
+  busyTier?: string | undefined;
   onUpscale: (choice: UpscaleChoice) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -28,6 +33,20 @@ export function UpscaleButton({
   const chosen =
     choices.find((c) => c.tier === picked) ?? choices.find((c) => c.tier === fallback) ?? choices[0]!;
   const label = t("upscale.to");
+  if (busy)
+    return (
+      // Its spinner says it's working; the label stays, so the row beside it keeps its room.
+      <Button
+        variant="secondary"
+        size="l"
+        icon={Maximize2}
+        loading
+        disabled
+        aria-label={busyTier ? t("upscale.working", { tier: busyTier }) : t("upscale.title")}
+      >
+        {t("upscale.title")}
+      </Button>
+    );
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>

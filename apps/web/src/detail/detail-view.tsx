@@ -7,7 +7,6 @@ import {
   type JobSetWithJobs,
   type LibraryQuery,
   type ModelListItem,
-  newId,
   t,
 } from "@openfield/core";
 import { type EstimateRequest, estimate } from "@openfield/providers/manifest";
@@ -97,6 +96,7 @@ import {
 } from "./stepping";
 import { upscaleChoices, upscaledInfo, upscaleModel } from "./upscale";
 import { UpscaleButton } from "./upscale-button";
+import { useUpscaleRun } from "./upscale-run";
 import {
   closeDetailView,
   type DetailTab,
@@ -191,6 +191,21 @@ function DetailContent({
   const leaving = useEditSession((s) => s.leaving !== null);
   // The Edit tab's runs, held here so one carries on while Info is open.
   const runner = useEditRunner();
+  // Upscale's own run. Done, it opens the new image on Info while this one is still shown; from
+  // anywhere else a toast offers it.
+  const shownId = useRef(id);
+  shownId.current = id;
+  const upscaleRun = useUpscaleRun((source, upscaled, tier) => {
+    if (shownId.current === source)
+      leaveEdit(() => {
+        setPending(null);
+        show(upscaled);
+      });
+    else
+      notify(t("upscale.done", { tier }), {
+        action: { label: t("actions.show"), onClick: () => show(upscaled) },
+      });
+  });
   const { reset: resetRunner, adopt: adoptRun } = runner;
   // Edit again's run, carried over to the original it opens: stepping there forgets the runner's.
   const restoring = useRef<{ forId: string; run: JobSetWithJobs } | null>(null);
@@ -581,29 +596,18 @@ function DetailContent({
       onDownloadSvg: () =>
         void downloadSvg(item, trashed).catch((error: unknown) => notifyError(errorMessage(error))),
     }),
-    // Upscale runs like an edit: the Edit tab follows it and shows the new image (2qyvgfDQga).
+    // Upscale stays on Info: the button works, then the new image opens there (KVEjVLrYwK).
     ...(upscaler &&
       upscaling && {
         upscale: (
           <UpscaleButton
             model={upscaler}
             image={{ width: item.width, height: item.height }}
-            onUpscale={(choice) => {
-              const session = useEditSession.getState();
-              runner.submit(choice.estimate, async () => ({
-                input: {
-                  upscale: { idempotencyKey: newId(), model: upscaler.key, image: id, to: choice.tier },
-                },
-                count: 1,
-                maskVersion: session.maskVersion,
-                marksVersion: session.marksVersion,
-                prompt: "",
-                composite: false,
-                references: [],
-                estimate: choice.estimate,
-              }));
-              setTab("edit");
-            }}
+            busy={upscaleRun.busy}
+            busyTier={upscaleRun.tier}
+            onUpscale={(choice) =>
+              upscaleRun.upscale(id, { model: upscaler.key, image: id, to: choice.tier }, choice.estimate)
+            }
           />
         ),
       }),
@@ -917,6 +921,7 @@ function DetailContent({
         </ModalClose>
       ) : null}
       {runner.dialog}
+      {upscaleRun.dialog}
       <ConfirmDialog
         kind={confirm ?? (leaving ? "leave" : null)}
         retention={settings.data?.trashRetentionDays ?? null}

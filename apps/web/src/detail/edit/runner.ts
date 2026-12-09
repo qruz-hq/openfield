@@ -3,12 +3,11 @@ import {
   editOpParamsSchema,
   isTerminalState,
   type JobSetWithJobs,
-  newId,
   t,
 } from "@openfield/core";
 import { useQueries } from "@tanstack/react-query";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { type EditInput, isTurnedPhoto, type UpscaleInput, useEditRun } from "../../api/hooks/edit";
+import { type EditInput, isTurnedPhoto, useEditRun } from "../../api/hooks/edit";
 import { assetDetailQuery } from "../../api/hooks/library";
 import { errorMessage } from "../../api/raw";
 import { notify, notifyError } from "../../lib/notify";
@@ -22,7 +21,7 @@ import { useSpendGuard } from "./spend-guard";
 // the monthly spending limit first, and only one goes at a time.
 
 export interface EditRequest {
-  input: EditInput | UpscaleInput;
+  input: EditInput;
   /** How many images it asks for, held in the results strip until the run says. */
   count: number;
   /** The mask's version when it was read, to know whether the mask saved for it still matches. */
@@ -138,12 +137,6 @@ export function useEditRunner(): EditRunner {
   const retry = useCallback(() => {
     const request = last.current;
     if (!request) return;
-    if ("upscale" in request.input) {
-      // A new key: the same upscale asked for again is a new run, not the one that came to nothing.
-      const upscale = { ...request.input.upscale, idempotencyKey: newId() };
-      submit(request.estimate, async () => ({ ...request, input: { upscale } }));
-      return;
-    }
     const saved = useEditSession.getState().savedMask;
     const mask =
       saved && !request.sketch && saved.version === request.maskVersion ? saved.assetId : request.input.mask;

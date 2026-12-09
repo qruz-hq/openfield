@@ -226,7 +226,7 @@ test("Layers: a count with the background in it, and its price from the estimate
   await expect(panel.getByText("Background", { exact: true })).toBeVisible();
 });
 
-test("Upscale: sizes with their prices, run like an edit, and the new image says where it came from", async ({
+test("Upscale: sizes with their prices, then the new image opens on Info and says where it came from", async ({
   page,
 }) => {
   const token = await sessionToken(page.request);
@@ -246,15 +246,29 @@ test("Upscale: sizes with their prices, run like an edit, and the new image says
   expect(await drawn(rows.nth(0))).toMatchObject({ h: 48, padding: "0px 12px 0px 12px", gap: "12px" });
   await rows.nth(2).click();
   const upscale = page.waitForRequest(isPost(/^\/api\/upscale$/));
+  // Held a moment, so the running state can be seen.
+  await page.route("**/api/upscale", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
   await menu.getByRole("button", { name: /^Upscale to 8K/ }).click();
+  const working = view.getByRole("button", { name: "Upscaling to 8K" });
+  await expect(working).toBeDisabled();
+  await expect(working).toHaveAttribute("aria-busy", "true");
   const body = (await upscale).postDataJSON();
   expect(body).toMatchObject({ model: NB3, image: id, to: "8K" });
 
-  // The Edit tab follows the run, then offers the new image.
-  const open = view.getByRole("button", { name: "Open new image" });
-  await expect(open).toBeVisible({ timeout: 20_000 });
-  await open.click();
-  await view.getByRole("tab", { name: "Info" }).click();
+  // It stays on Info while it runs: nothing about masks (KVEjVLrYwK).
+  await expect(view.getByRole("tab", { name: "Info" })).toHaveAttribute("aria-selected", "true");
+  await expect(view.getByText("Edit the mask")).toHaveCount(0);
+
+  // Done, the new image opens on Info, titled with its tier.
+  await expect(page).not.toHaveURL(new RegExp(`asset=${id}`), { timeout: 20_000 });
+  await expect(page).toHaveURL(/\?asset=[0-9A-Z]{26}$/);
+  await expect(view.getByRole("tab", { name: "Info" })).toHaveAttribute("aria-selected", "true");
+  await expect(view.getByText(/^White vases, red berries .* · 8K$/i)).toBeVisible();
+  await expect(view.getByText("Edit the mask")).toHaveCount(0);
+  await expect(view.getByText("Paint over the part you want to change.")).toHaveCount(0);
   const info = view.getByRole("tabpanel", { name: "Info" });
   await expect(info).toContainText(/Upscaled from .* in two steps, to 2K and then 8K\./);
   await expect(info).toContainText("Nano Banana 3 · Upscale");
