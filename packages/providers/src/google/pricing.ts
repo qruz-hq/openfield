@@ -29,8 +29,9 @@ export const INPUT_IMAGE_TOKENS = {
 } as const;
 
 /**
- * Input price per 1M tokens at Standard: Pro $2, Nano Banana 2 $0.50, 2 Lite $0.25. Batch and Flex
- * are half and Priority 1.8x, as for output.
+ * Input price per 1M tokens at Standard: Pro $2, Nano Banana 2 $0.50, 2 Lite $0.25, Nano Banana 3
+ * and 2.1 $1.50. Batch is half, as for output. SPEED_FACTOR keeps Flex and Priority only to read
+ * back a run Google served at one.
  */
 const INPUT_PER_MTOK = {
   "gemini-3-pro-image": 2,
@@ -157,10 +158,9 @@ export const PRICES = {
 } satisfies Record<string, PriceModel>;
 
 /**
- * The other speeds, from the same pricing page (updated 2026-09-22, checked 2026-09-23). Batch and
- * Flex are half of Standard. Priority is exactly 1.8x Standard, but Google publishes it only per
- * token ($216 per 1M image output tokens), so its per-image figures are derived: 1,120 and 2,000
- * tokens. Nano Banana 2 and 2 Lite offer Batch only.
+ * The other speeds (pricing page checked 2026-12-09). Every Google image model offers Batch at half
+ * of Standard, and none offers Flex or Priority any more. Nano Banana Pro and 2 have no Batch tab on
+ * the pricing page, but their model pages say Batch is supported, so it stays.
  */
 export const SPEED_PRICES = {
   // Batch is half on both (pricing page). Not tried live: README.md.
@@ -194,26 +194,6 @@ export const SPEED_PRICES = {
         { tier: "4K", usd: 0.12 },
       ],
       inputImage: input("gemini-3-pro-image", "batch"),
-    },
-    flex: {
-      kind: "per_image",
-      ...PRICED,
-      tiers: [
-        { tier: "1K", usd: 0.067 },
-        { tier: "2K", usd: 0.067 },
-        { tier: "4K", usd: 0.12 },
-      ],
-      inputImage: input("gemini-3-pro-image", "flex"),
-    },
-    priority: {
-      kind: "per_image",
-      ...PRICED,
-      tiers: [
-        { tier: "1K", usd: 0.24192 },
-        { tier: "2K", usd: 0.24192 },
-        { tier: "4K", usd: 0.432 },
-      ],
-      inputImage: input("gemini-3-pro-image", "priority"),
     },
   },
   "gemini-3.1-flash-image": {

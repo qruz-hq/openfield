@@ -13,27 +13,13 @@ const CATALOGED = {
   fetchedAt: "2026-09-23",
 } as const;
 
-// Waits from Google's guides: Batch targets 24 hours and expires at 48; Flex targets 1 to 15
-// minutes and asks clients to wait 10 minutes or more, so a Flex call gets 15.
+// Waits from Google's guides: Batch targets 24 hours and expires at 48.
 const HOUR = 3_600_000;
 const batch = (price: PriceModel): SpeedOffer => ({
   id: "batch",
   price,
   delivery: "async",
   waitMs: { target: 24 * HOUR, max: 48 * HOUR },
-});
-const flex = (price: PriceModel): SpeedOffer => ({
-  id: "flex",
-  price,
-  delivery: "sync",
-  waitMs: { target: 60_000, max: 900_000 },
-  requestTimeoutMs: 900_000,
-});
-const priority = (price: PriceModel): SpeedOffer => ({
-  id: "priority",
-  price,
-  delivery: "sync",
-  waitMs: { target: 3_000, max: 120_000 },
 });
 
 /** A Batch offer for generations and plain edits only: the batch path maps nothing else. */
@@ -57,14 +43,11 @@ export const GOOGLE_MODELS: readonly ModelManifest[] = [
       extraSchema: EXTRAS.pro,
     }),
     price: PRICES["gemini-3-pro-image"],
-    // Flex and Priority follow the newer pricing page; the model page still says "Not supported"
-    // (README.md). If Google rejects or ignores them, they come out of this list.
-    speeds: [
-      batch(SPEED_PRICES["gemini-3-pro-image"].batch),
-      flex(SPEED_PRICES["gemini-3-pro-image"].flex),
-      priority(SPEED_PRICES["gemini-3-pro-image"].priority),
-    ],
-    manifestVersion: "2",
+    // Batch only: on 2026-12-09 neither the pricing page nor the model page offers Flex or Priority
+    // for any Google image model. The model page says Batch, though the pricing page has no tab.
+    speeds: [batch(SPEED_PRICES["gemini-3-pro-image"].batch)],
+    // 3: no Flex or Priority.
+    manifestVersion: "3",
   },
   {
     ...CATALOGED,

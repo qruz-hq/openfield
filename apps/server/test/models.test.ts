@@ -52,7 +52,8 @@ describe("model registry", () => {
     expect(rows).toHaveLength(8);
     // Speeds travel with the manifest (and into the models table); the batch path never does.
     expect(listed.map((m) => m.speeds?.map((o) => o.id))).toEqual([
-      ["batch", "flex", "priority"],
+      // No Google image model offers Flex or Priority any more (2026-12-09).
+      ["batch"],
       ["batch"],
       ["batch"],
       // Nano Banana 3 and 2.1: Batch only, for generations and plain edits.
@@ -71,7 +72,7 @@ describe("model registry", () => {
       ["priority"],
     ]);
     expect((res.body as { models: object[] }).models.every((m) => !("batch" in m))).toBe(true);
-    expect(rows.map((r) => r.speeds?.length)).toEqual([3, 1, 1, 1, 1, undefined, undefined, 1]);
+    expect(rows.map((r) => r.speeds?.length)).toEqual([1, 1, 1, 1, 1, undefined, undefined, 1]);
   });
 
   test("a discovered model's manifest carries its speeds but never the batch path", async () => {

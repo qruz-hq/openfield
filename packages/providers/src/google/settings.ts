@@ -2,7 +2,9 @@ import type { ProviderSettingsSchema, SettingValue } from "@openfield/core";
 
 // Google's company settings (§6.13), shown in the Google settings modal before Openfield's Limits
 // panel. Speed option labels are Google's own names; availability and prices per model come from
-// each manifest's speeds, so they live in one place.
+// each manifest's speeds, so they live in one place. Flex and Priority are gone: no Google image
+// model offers them (pricing and model pages, 2026-12-09). The adapter still speaks both, and reads
+// flexBusy, so bringing them back is a data change here and in models.ts.
 
 export const GOOGLE_SETTINGS: ProviderSettingsSchema = {
   version: 1,
@@ -25,51 +27,10 @@ export const GOOGLE_SETTINGS: ProviderSettingsSchema = {
               description: "Images arrive in seconds. Works on every model.",
             },
             {
-              value: "flex",
-              label: "Flex",
-              speed: "flex",
-              description: "Half price. Takes 1 to 15 minutes, and Google may turn it down when busy.",
-            },
-            {
               value: "batch",
               label: "Batch",
               speed: "batch",
               description: "Half price. Ready within a day, often sooner.",
-            },
-            {
-              value: "priority",
-              label: "Priority",
-              speed: "priority",
-              description: "About 80% more. Stays fast when Google is busy.",
-            },
-          ],
-        },
-      ],
-    },
-    {
-      // Its own panel, so it stays in view (muted, with a note) while Speed isn't Flex.
-      id: "flexBusy",
-      label: "When it's busy",
-      description: "Google can turn down a Flex run when it's busy. Pick what happens then.",
-      fields: [
-        {
-          id: "flexBusy",
-          kind: "select",
-          label: "When Flex is busy",
-          default: "wait",
-          showWhen: [{ field: "speed", in: ["flex"] }],
-          options: [
-            {
-              value: "wait",
-              label: "Keep trying at Flex price",
-              priceAt: "flex",
-              description: "Openfield tries again until Google has room. It can take longer.",
-            },
-            {
-              value: "standard",
-              label: "Switch to Standard",
-              priceAt: "standard",
-              description: "Runs right away at the full price.",
             },
           ],
         },

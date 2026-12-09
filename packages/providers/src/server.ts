@@ -33,6 +33,13 @@ export {
   type RegistryOptions,
 } from "./registry";
 export { createFakeFetch, type FakeFetch, type FakeFetchOptions } from "./testing/fake-fetch";
+export {
+  createGoogleFlexProvider,
+  GOOGLE_FLEX_SETTINGS,
+  PRO_FLEX,
+  PRO_PRIORITY,
+  withFlexAndPriority,
+} from "./testing/google-flex";
 export { createResumableFakeProvider, RESUMABLE_TEST_MODEL } from "./testing/resumable";
 export type { FakeScenario } from "./testing/types";
 export * from "./types";
