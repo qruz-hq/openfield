@@ -95,7 +95,7 @@ import {
   stepNext,
   stepPrevious,
 } from "./stepping";
-import { upscaledInfo, upscaleModel } from "./upscale";
+import { upscaleChoices, upscaledInfo, upscaleModel } from "./upscale";
 import { UpscaleButton } from "./upscale-button";
 import {
   closeDetailView,
@@ -427,6 +427,9 @@ function DetailContent({
     : null;
 
   // Recreate replays the whole run at its frozen speed, so that's what the estimate prices (§0.13).
+  // Upscale beside Edit, when this image has a size left to go to (2qyvgfDQga).
+  const upscaler = editable && !layersTab.isLayer ? upscaleModel(allModels) : undefined;
+  const upscaling = !!upscaler && upscaleChoices(upscaler, item).length > 0;
   let recreatePrice: string | undefined;
   if (model && jobSet) {
     const request: EstimateRequest = {
@@ -453,7 +456,7 @@ function DetailContent({
       : (() => {
           const cost = estimate(model, request);
           // Beside Edit and Upscale the row has room for one amount: the most it may cost.
-          return tightCost(upscaleModel(allModels) && editable ? { ...cost, min: cost.max } : cost);
+          return tightCost(upscaling ? { ...cost, min: cost.max } : cost);
         })();
   }
   const recreateInexact = !model?.capabilities.seed.supported || data?.asset.seed === null;
@@ -520,7 +523,6 @@ function DetailContent({
     );
   };
 
-  const upscaler = upscaleModel(allModels);
   const actions: DetailActions = {
     recreatePrice,
     recreateInexact,
@@ -579,8 +581,7 @@ function DetailContent({
     }),
     // Upscale runs like an edit: the Edit tab follows it and shows the new image (2qyvgfDQga).
     ...(upscaler &&
-      editable &&
-      !layersTab.isLayer && {
+      upscaling && {
         upscale: (
           <UpscaleButton
             model={upscaler}
