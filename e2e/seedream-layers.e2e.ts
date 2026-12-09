@@ -384,6 +384,8 @@ test("a split that fails says so, and Try again splits it", async ({ page }) => 
   const { id } = await source(page);
   await page.goto(`/assets?asset=${id}&tab=layers`);
   const panel = page.getByRole("dialog", { name: "Image details" }).getByRole("tabpanel", { name: "Layers" });
+  // Nano Banana 3 splits too and comes first with Google's key; this run is about Seedream's failure.
+  await pickModel(page, panel, "Seedream 5.0 Pro");
   const what = panel.getByRole("textbox", { name: "What to separate" });
   await what.fill("the vases #fake:failed");
   await panel.getByRole("button", { name: /^Separate layers/ }).click();
