@@ -41,6 +41,8 @@ import { notify, notifyError } from "../../lib/notify";
 import { companyName } from "../../lib/provider";
 import { askedPrice } from "../../lib/remote-price";
 import { askToNotifyOnce } from "../../lib/system-notify";
+import { advancedRequest } from "./advanced";
+import { AdvancedChip } from "./advanced-chip";
 import { ControlChip } from "./control-chip";
 import { focusPrompt, registerPrompt } from "./focus";
 import { GenerateButton, type GenerateSpeed } from "./generate-button";
@@ -113,6 +115,19 @@ export function Composer({ firstRun = false }: { firstRun?: boolean }) {
   );
   // A related set's count leaves room for the images sent in, so the price and the run agree.
   const resolved = values && withinSet(values, set);
+  // Advanced: the model's own fields as set, its background and file format. A related set's switch
+  // has the Images chip, so Advanced leaves it out.
+  const skip = picked?.capabilities.batch.groupOption ? [picked.capabilities.batch.groupOption] : [];
+  const advanced = picked
+    ? advancedRequest(
+        picked.capabilities,
+        composer.providerOptions[picked.key],
+        composer.requestChoices[picked.key],
+        skip,
+      )
+    : undefined;
+  const providerOptions = { ...advanced?.providerOptions, ...set.providerOptions };
+  const sends = Object.keys(providerOptions).length ? providerOptions : undefined;
   const controls = useMemo(() => {
     const all = caps ? visibleControls(caps) : [];
     return picked ? all : neutral(all);
@@ -127,7 +142,7 @@ export function Composer({ firstRun = false }: { firstRun?: boolean }) {
     resolved,
     speed,
     askPrice: askedPrice,
-    ...(set.providerOptions && { providerOptions: set.providerOptions }),
+    ...(sends && { providerOptions: sends }),
   });
   const generateSpeed: GenerateSpeed | undefined =
     !picked || !run
@@ -211,7 +226,10 @@ export function Composer({ firstRun = false }: { firstRun?: boolean }) {
     // Browsers only ask from a click, and a Batch run's finish is worth a system notification.
     if (speed === "batch") askToNotifyOnce();
     const references = referenceInputsFor(model.capabilities, composer.references);
-    const body = generateBody(model, resolved, composer.prompt, newId(), references, set.providerOptions);
+    const body = generateBody(model, resolved, composer.prompt, newId(), references, sends, {
+      ...(advanced?.background && { background: advanced.background }),
+      ...(advanced?.output && { output: advanced.output }),
+    });
     generate.mutate(
       { body, placeholder: expectedSize(model.capabilities, resolved), speed, modality: "image" },
       {
@@ -317,29 +335,44 @@ export function Composer({ firstRun = false }: { firstRun?: boolean }) {
             {caps && resolved
               ? controls
                   .filter((c) => c.id !== "model")
-                  .map((control) => (
-                    <ControlChip
-                      key={control.id}
-                      control={control}
-                      caps={caps}
-                      resolved={resolved}
-                      model={picked}
-                      speed={speed}
-                      onValues={composer.setValues}
-                      onBatch={composer.setBatch}
-                      relatedSet={
-                        picked && set.option
-                          ? {
-                              on: set.on,
-                              max: set.max,
-                              blocked: set.blocked,
-                              onChange: (on) =>
-                                set.option && composer.setProviderOption(picked.key, set.option, on),
-                            }
-                          : undefined
-                      }
-                    />
-                  ))
+                  .map((control) =>
+                    control.id === "advanced" ? (
+                      picked ? (
+                        <AdvancedChip
+                          key={control.id}
+                          caps={picked.capabilities}
+                          options={composer.providerOptions[picked.key]}
+                          request={composer.requestChoices[picked.key]}
+                          skip={skip}
+                          onOption={(field, value) => composer.setProviderOption(picked.key, field, value)}
+                          onRequest={(choices) => composer.setRequestChoices(picked.key, choices)}
+                          onReset={() => composer.resetAdvanced(picked.key, skip)}
+                        />
+                      ) : null
+                    ) : (
+                      <ControlChip
+                        key={control.id}
+                        control={control}
+                        caps={caps}
+                        resolved={resolved}
+                        model={picked}
+                        speed={speed}
+                        onValues={composer.setValues}
+                        onBatch={composer.setBatch}
+                        relatedSet={
+                          picked && set.option
+                            ? {
+                                on: set.on,
+                                max: set.max,
+                                blocked: set.blocked,
+                                onChange: (on) =>
+                                  set.option && composer.setProviderOption(picked.key, set.option, on),
+                              }
+                            : undefined
+                        }
+                      />
+                    ),
+                  )
               : null}
           </div>
         </div>

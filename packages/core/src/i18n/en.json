@@ -321,7 +321,7 @@
           "2K": "Good for most uses",
           "3K": "Sharper, for print",
           "4K": "Largest, costs more",
-          "8K": "8K"
+          "8K": "Huge files, can take a few minutes"
         }
       },
       "quality": {
@@ -369,7 +369,11 @@
       "advanced": {
         "label": "Advanced",
         "reset": "Reset",
-        "resetAll": "Reset all"
+        "resetAll": "Reset all",
+        "changed": "changed",
+        "transparent": "Transparent background",
+        "notWithSvg": "Not available with SVG.",
+        "svgThinking": "SVG files always think at {level}."
       },
       "toolbar": "Image settings",
       "toolbarVideo": "Video settings",
@@ -2657,6 +2661,7 @@
     "option": "SVG with editable text",
     "note": "PNG keeps the most detail. SVG adds a file with text you can edit.",
     "transparentNote": "Saves a PNG. Not with SVG.",
+    "layered": "A layered file where you can change the words. A PNG copy goes to your library.",
     "files": "PNG + SVG ({size})",
     "download": "Download SVG"
   }

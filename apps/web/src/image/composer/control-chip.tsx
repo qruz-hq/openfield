@@ -85,7 +85,8 @@ export function ControlChip({
           label={t("composer.chips.resolution.label")}
           value={resolved.resolution}
           valueLabel={value}
-          width="w-240"
+          // 300 wide (design ZdSUEoM2Yy): a price with thinking in it is a range.
+          width="w-300"
           options={model ? resolutionChoices(model, control, resolved, speed) : []}
           onChange={(resolution) => onValues({ resolution })}
         />

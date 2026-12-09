@@ -308,6 +308,8 @@ export function generateBody(
   idempotencyKey: string,
   references: readonly ReferenceInput[] = [],
   providerOptions?: Readonly<Record<string, unknown>>,
+  /** Advanced's background and file format, when set. */
+  extra: Pick<GenerateBody, "background" | "output"> = {},
 ): GenerateBody {
   const caps = model.capabilities;
   return {
@@ -326,6 +328,8 @@ export function generateBody(
     ...(providerOptions && Object.keys(providerOptions).length
       ? { providerOptions: { ...providerOptions } }
       : {}),
+    ...(extra.background && { background: extra.background }),
+    ...(extra.output && { output: { ...extra.output } }),
   };
 }
 
