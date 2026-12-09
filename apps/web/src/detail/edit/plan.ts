@@ -23,17 +23,25 @@ import type { EditMode } from "./session";
  * The model an edit runs on: the one picked, while it can still edit; else the default model when
  * it takes a mask; else the first ready model that takes one; else the first ready one that redraws
  * the whole image (design 3eiWurzdNj, only a Google key). A company that's early is never picked
- * for the person, as in the composer.
+ * for the person, as in the composer. Unpicked, a model whose own rules turn this image away
+ * (Nano Banana 3 on a small photo) gives way to one that takes it; with none, it stays and says why.
  */
 export function pickEditModel(
   models: readonly ModelListItem[],
   picked: ModelKey | null,
   preferred: ModelKey | null | undefined,
   providers?: readonly Pick<ProviderSummary, "id" | "meta">[],
+  image?: PixelSize,
 ): ModelListItem | undefined {
   const { masked, whole } = modelsForEdit(models);
   const chosen = picked ? [...masked, ...whole].find((m) => m.key === picked) : undefined;
-  return chosen ?? defaultEditModel(models, preferred, (m) => m.ready && !isEarly(providers, m.providerId));
+  if (chosen) return chosen;
+  const usable = (m: ModelListItem) => m.ready && !isEarly(providers, m.providerId);
+  const fitting = image ? models.filter((m) => maskEditBlock(m, image) === null) : undefined;
+  return (
+    (fitting && defaultEditModel(fitting, preferred, usable, false)) ??
+    defaultEditModel(models, preferred, usable)
+  );
 }
 
 /**

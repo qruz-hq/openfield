@@ -4,9 +4,9 @@ import { type ModelListItem, maskEditProblem, setFormatLocale } from "@openfield
 import { estimateRun, resolveValues } from "@openfield/providers/manifest";
 // biome-ignore lint/style/noRestrictedImports: the real manifests, so these tests follow the adapter.
 import { GOOGLE_MODELS } from "../../../packages/providers/src/google/models";
-import { maskEditBlock } from "../src/detail/edit/plan";
+import { maskEditBlock, pickEditModel } from "../src/detail/edit/plan";
 import { paintKeepsRest } from "../src/detail/edit/session";
-import { banana } from "./fixtures";
+import { banana, flareEdit } from "./fixtures";
 
 beforeAll(() => setFormatLocale("en-US"));
 
@@ -73,5 +73,22 @@ describe("prices", () => {
     const plain = estimateRun(nb3, resolved, "", "standard", { edit: { base, masked: false, sketch: true } });
     expect(sketched).toEqual(plain);
     expect(painted.basis).not.toEqual(sketched.basis);
+  });
+});
+
+describe("the model an edit starts on", () => {
+  const both = [nb3, { ...flareEdit, ready: true }];
+
+  test("Nano Banana 3 when it takes the image, the next mask model when it doesn't", () => {
+    expect(pickEditModel(both, null, null, undefined, { width: 1024, height: 1024 })?.key).toBe(nb3.key);
+    expect(pickEditModel(both, null, null, undefined, { width: 320, height: 240 })?.key).toBe(flareEdit.key);
+    expect(pickEditModel(both, null, nb3.key, undefined, { width: 4096, height: 5464 })?.key).toBe(
+      flareEdit.key,
+    );
+  });
+
+  test("it stays, saying why, when no other model takes a mask, and a model picked stays picked", () => {
+    expect(pickEditModel([nb3, nb21], null, null, undefined, { width: 320, height: 240 })?.key).toBe(nb3.key);
+    expect(pickEditModel(both, nb3.key, null, undefined, { width: 320, height: 240 })?.key).toBe(nb3.key);
   });
 });

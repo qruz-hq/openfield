@@ -96,7 +96,7 @@ export function EditPanel({ item, runner, onOpen }: EditPanelProps) {
   // Reading the mask into a PNG, before the run is asked for.
   const [preparing, setPreparing] = useState(false);
 
-  const { model, sketch } = useEditModel();
+  const { model, sketch } = useEditModel(item);
   const paintComposite = paintKeepsRest({ composite: compositeSet, compositeAsked }, model?.capabilities);
   // The picked model can't change painted areas on this image (LoTKArL864): the form stays, below
   // a note that says why, and Generate rests.

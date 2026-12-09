@@ -82,7 +82,7 @@ export function ImageMedia({
   const sketchTool = useEditSession((s) => s.sketchTool);
   const picking = useEditSession((s) => s.selectedMark !== null);
   // Sketch & point in place of the mask, for a model that reads marks.
-  const { model, sketch } = useEditModel();
+  const { model, sketch } = useEditModel(item);
   const spaceHeld = useSpaceHeld(editing);
   const turned = useTurnedPhoto(item, editing);
   const tooLarge = tooLargeToMask(item);
