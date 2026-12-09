@@ -236,6 +236,8 @@ const COLUMNS: Record<string, string[]> = {
     "result_bytes integer",
     "fixes_path text",
     "fixes_bytes integer",
+    "svg_path text",
+    "svg_bytes integer",
   ],
   asset_edges: [
     "parent_asset_id text not null pk1",
@@ -681,14 +683,14 @@ describe("boot (§8.2.4)", () => {
   });
 
   test("every migration is in the journal and applied, newest tag reported", () => {
-    expect(opened.schemaTag).toBe("0009_keep_rest");
-    expect(raw.query("SELECT count(*) AS n FROM __drizzle_migrations").get()).toEqual({ n: 10 });
+    expect(opened.schemaTag).toBe("0010_svg");
+    expect(raw.query("SELECT count(*) AS n FROM __drizzle_migrations").get()).toEqual({ n: 11 });
   });
 
   test("reopening applies nothing twice", () => {
     const again = openDb(file);
-    expect(again.schemaTag).toBe("0009_keep_rest");
-    expect(again.db.$client.query("SELECT count(*) AS n FROM __drizzle_migrations").get()).toEqual({ n: 10 });
+    expect(again.schemaTag).toBe("0010_svg");
+    expect(again.db.$client.query("SELECT count(*) AS n FROM __drizzle_migrations").get()).toEqual({ n: 11 });
     again.close();
   });
 
@@ -748,7 +750,7 @@ describe("boot (§8.2.4)", () => {
 
     const upgraded = openDb(path);
     const db = upgraded.db.$client;
-    expect(upgraded.schemaTag).toBe("0009_keep_rest");
+    expect(upgraded.schemaTag).toBe("0010_svg");
     // 0008: everything made before video is an image, with no length, sound or poster.
     expect(
       db.query("SELECT modality, duration_ms, has_audio, poster_path FROM assets WHERE id = 'asset1'").get(),
@@ -857,8 +859,8 @@ describe("boot (§8.2.4)", () => {
 
     const upgraded = openDb(path);
     const db = upgraded.db.$client;
-    expect(upgraded.schemaTag).toBe("0009_keep_rest");
-    expect(db.query("SELECT count(*) AS n FROM __drizzle_migrations").get()).toEqual({ n: 10 });
+    expect(upgraded.schemaTag).toBe("0010_svg");
+    expect(db.query("SELECT count(*) AS n FROM __drizzle_migrations").get()).toEqual({ n: 11 });
     expect(db.query("SELECT name FROM sqlite_master WHERE name = 'provider_batches'").get()).toEqual({
       name: "provider_batches",
     });
@@ -871,7 +873,7 @@ describe("boot (§8.2.4)", () => {
     upgraded.close();
     // And the next boot has nothing left to do.
     const again = openDb(path);
-    expect(again.schemaTag).toBe("0009_keep_rest");
+    expect(again.schemaTag).toBe("0010_svg");
     again.close();
   });
 

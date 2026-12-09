@@ -14,7 +14,7 @@ import {
   type UploadResponse,
 } from "@openfield/core";
 import { type AssetRow, type Db, findLiveMask, getAsset, insertAsset } from "@openfield/db";
-import { isProviderError } from "@openfield/providers/server";
+import { isProviderError, ProviderError, type StoredAsset } from "@openfield/providers/server";
 import { ApiFailure } from "../http/errors";
 import { toAsset } from "../mappers/asset";
 import type { Ingest, StagedFile } from "./ingest";
@@ -258,6 +258,39 @@ async function alphaOf(sharp: Sharp, bytes: Uint8Array, width: number, height: n
     if (!opaque) return alpha;
   }
   return luminanceToAlpha(data, channels);
+}
+
+/**
+ * A stored mask the way Nano Banana 3 reads one: an opaque black and white PNG at its size, white
+ * where it changes. For one call only; nothing is saved.
+ */
+export async function blackAndWhiteMask(mask: StoredAsset): Promise<StoredAsset> {
+  const sharp = await loadSharp().catch((err: unknown) => {
+    throw new ProviderError("provider_error", {
+      message: "Couldn't load the image library to read the mask",
+      cause: err,
+    });
+  });
+  const alpha = await alphaOf(sharp, mask.bytes, mask.width, mask.height);
+  if (!alpha)
+    throw new ProviderError("invalid_request", { field: "mask", message: "The mask can't be read" });
+  const rgb = new Uint8Array(mask.width * mask.height * 3);
+  for (let p = 0; p < alpha.length; p++) {
+    const value = alpha[p]! < MASK_CHANGE_BELOW ? 255 : 0;
+    rgb[p * 3] = value;
+    rgb[p * 3 + 1] = value;
+    rgb[p * 3 + 2] = value;
+  }
+  const png = await sharp(rgb, { raw: { width: mask.width, height: mask.height, channels: 3 } })
+    .png({ compressionLevel: 6 })
+    .toBuffer();
+  return {
+    assetId: mask.assetId,
+    mimeType: "image/png",
+    width: mask.width,
+    height: mask.height,
+    bytes: new Uint8Array(png),
+  };
 }
 
 /** The canonical mask: black, with the alpha alone saying what changes, squeezed as small as PNG goes. */

@@ -8,7 +8,10 @@ import {
 import { getProvider } from "@openfield/db";
 import { hc } from "hono/client";
 import type { AppType } from "../src/app-type";
-import { HOST, ORIGIN, startTestServer, type TestServer } from "./helpers";
+import { HOST, ORIGIN, startFlexServer, startTestServer, type TestServer } from "./helpers";
+
+// These cover the settings routes with Google's richest schema: Flex and Priority put back on Nano
+// Banana Pro, with the "When it's busy" panel (startFlexServer). Google itself offers neither now.
 
 // §0.3, §6.17 and §8.3: the company settings modal's schema and values, stored per company.
 
@@ -24,7 +27,7 @@ const patch = (s: TestServer, values: Record<string, unknown>) =>
 
 describe("GET /api/providers/:id/settings", () => {
   test("works without a key: Google's panels, then Openfield's Limits panel, every value filled", async () => {
-    server = await startTestServer();
+    server = await startFlexServer();
     const res = await server.json<ProviderSettingsResponse>(PATH);
     expect(res.status).toBe(200);
     const body = providerSettingsResponseSchema.parse(res.body);
@@ -32,8 +35,8 @@ describe("GET /api/providers/:id/settings", () => {
     const speed = body.schema.panels[0]!.fields.find((f) => f.id === "speed");
     expect(speed?.kind === "select" && speed.options.map((o) => o.label)).toEqual([
       "Standard",
-      "Flex",
       "Batch",
+      "Flex",
       "Priority",
     ]);
     const limits = body.schema.panels[2]!;
@@ -42,8 +45,19 @@ describe("GET /api/providers/:id/settings", () => {
     expect(body.values).toEqual({ speed: "standard", flexBusy: "wait", concurrencyCap: 4 });
   });
 
-  test("an unknown company is a 404", async () => {
+  test("Google as it is: Standard or Batch, and no busy panel", async () => {
     server = await startTestServer();
+    const body = providerSettingsResponseSchema.parse(
+      (await server.json<ProviderSettingsResponse>(PATH)).body,
+    );
+    expect(body.schema.panels.map((p) => p.label)).toEqual(["Speed", "Limits"]);
+    const speed = body.schema.panels[0]!.fields[0]!;
+    expect(speed.kind === "select" && speed.options.map((o) => o.label)).toEqual(["Standard", "Batch"]);
+    expect(body.values).toEqual({ speed: "standard", concurrencyCap: 4 });
+  });
+
+  test("an unknown company is a 404", async () => {
+    server = await startFlexServer();
     const res = await server.json(`/api/providers/nope/settings`);
     expect(res.status).toBe(404);
     expect(errorEnvelopeSchema.parse(res.body).error.code).toBe("not_found");
@@ -52,7 +66,7 @@ describe("GET /api/providers/:id/settings", () => {
 
 describe("PATCH /api/providers/:id/settings", () => {
   test("stores only what differs from the default, and returns the same shape as GET", async () => {
-    server = await startTestServer();
+    server = await startFlexServer();
     const res = await patch(server, { speed: "flex", flexBusy: "standard" });
     expect(res.status).toBe(200);
     expect(res.body.values).toEqual({ speed: "flex", flexBusy: "standard", concurrencyCap: 4 });
@@ -71,7 +85,7 @@ describe("PATCH /api/providers/:id/settings", () => {
   });
 
   test("Runs at once writes providers.concurrency_cap, never the company's own settings", async () => {
-    server = await startTestServer();
+    server = await startFlexServer();
     const res = await patch(server, { concurrencyCap: 2 });
     expect(res.body.values.concurrencyCap).toBe(2);
     const row = getProvider(server.services.db, "google")!;
@@ -81,7 +95,7 @@ describe("PATCH /api/providers/:id/settings", () => {
   });
 
   test("an unknown field or a value that doesn't fit is refused with the field named", async () => {
-    server = await startTestServer();
+    server = await startFlexServer();
     const cases: [Record<string, unknown>, string][] = [
       [{ turbo: true }, "values.turbo"],
       [{ speed: "turbo" }, "values.speed"],
@@ -102,7 +116,7 @@ describe("PATCH /api/providers/:id/settings", () => {
   });
 
   test("a stored value that no longer fits reads as its default and isn't rewritten", async () => {
-    server = await startTestServer();
+    server = await startFlexServer();
     server.services.db.$client.run(
       `UPDATE providers SET settings = '{"speed":"warp","gone":1}' WHERE id = 'google'`,
     );
@@ -114,7 +128,7 @@ describe("PATCH /api/providers/:id/settings", () => {
 
 describe("guards", () => {
   test("the settings routes need the session token and refuse other sites, GET included", async () => {
-    server = await startTestServer();
+    server = await startFlexServer();
     for (const method of ["GET", "PATCH"]) {
       const body = method === "PATCH" ? JSON.stringify({ values: { speed: "batch" } }) : undefined;
       const headers = { "content-type": "application/json" };
@@ -137,7 +151,7 @@ describe("guards", () => {
   });
 
   test("the typed client reaches both routes", async () => {
-    server = await startTestServer();
+    server = await startFlexServer();
     const fetch = ((input: string | URL | Request, init?: RequestInit) => {
       const headers = new Headers(init?.headers);
       headers.set("host", HOST);

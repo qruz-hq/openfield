@@ -29,6 +29,7 @@ import { providersRoutes } from "./routes/providers";
 import { settingsRoutes } from "./routes/settings";
 import { statsRoutes } from "./routes/stats";
 import { uploadsRoutes } from "./routes/uploads";
+import { upscaleRoutes } from "./routes/upscale";
 import { usageRoutes } from "./routes/usage";
 
 // App composition (§8.3.3): the guards first, then /api and /files, then the web app.
@@ -44,6 +45,7 @@ const api = new Hono<Env>()
   .route("/", generateRoutes)
   .route("/", editRoutes)
   .route("/", layersRoutes)
+  .route("/", upscaleRoutes)
   .route("/", jobSetsRoutes)
   .route("/", assetsRoutes)
   .route("/", foldersRoutes)

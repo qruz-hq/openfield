@@ -1,0 +1,53 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/v1beta/models/gemini-nano-banana-3:generateContent"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=UTF-8"
+    },
+    "body": {
+      "candidates": [
+        {
+          "content": {
+            "parts": [
+              {
+                "inlineData": {
+                  "mimeType": "image/jpeg",
+                  "data": "/9j/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCAAQABADASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAABQID/8QAIRAAAQMDBAMAAAAAAAAAAAAAAQIDBAARIQUSMVETImH/xAAVAQEBAAAAAAAAAAAAAAAAAAABBP/EAB4RAQABAgcAAAAAAAAAAAAAAAEAAgMEBREykfDx/9oADAMBAAIRAxEAPwCY+pw1shsQWnCEZcKiCT3WjsuM40UtwW21EW3hRNvtHRoEpB9mF3PAOLdUhH01aku+QhtYym5uFZ4pMTQbmQuW3ml0Hjvs/9k="
+                },
+                "thoughtSignature": "[stripped]"
+              }
+            ],
+            "role": "model"
+          },
+          "finishReason": "STOP",
+          "index": 0
+        }
+      ],
+      "usageMetadata": {
+        "promptTokenCount": 44,
+        "candidatesTokenCount": 1120,
+        "totalTokenCount": 1877,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 44
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1120
+          }
+        ],
+        "thoughtsTokenCount": 713,
+        "serviceTier": "standard"
+      },
+      "modelVersion": "gemini-nano-banana-3",
+      "responseId": "KCYZa56yB76L694P1-nb0AQ"
+    }
+  }
+}

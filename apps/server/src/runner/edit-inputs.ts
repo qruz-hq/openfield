@@ -20,6 +20,7 @@ import {
   requireSameSize,
   requireUpright,
 } from "../files/mask";
+import { loadSharp } from "../files/sharp";
 import { ApiFailure } from "../http/errors";
 
 // The images an edit sends in, checked when the run is asked for, before anything is spent
@@ -106,6 +107,105 @@ export function requireLayerInput(manifest: ModelManifest, base: AssetRow): void
 }
 
 /**
+ * A native mask edit's base, checked against the model's own rules (capabilities.maskEdit) now, so
+ * a base it refuses costs nothing: its pixels, its shorter side, its shape and, when the model
+ * needs it, no transparency. Nothing to check when the edit won't send the mask (no mask, marks
+ * steer it, or the model edits the whole image).
+ */
+export async function requireMaskEditInput(
+  deps: MaskDeps,
+  manifest: ModelManifest,
+  req: Pick<GenerateRequest, "op" | "mask" | "marks">,
+  base: AssetRow,
+): Promise<void> {
+  const rules = manifest.capabilities.maskEdit;
+  const op = adapterOpFor(req.op, {
+    hasMask: Boolean(req.mask),
+    canInpaint: manifest.capabilities.ops.inpaint,
+    hasMarks: Boolean(req.marks?.length),
+  });
+  if (!rules || op !== "inpaint") return;
+  const model = manifest.displayName;
+  const { width, height } = base;
+  const refuse = (message: string, userMessage: string) =>
+    new ApiFailure(400, "bad_request", message, { field: "base", userMessage });
+  if (width * height > rules.maxPixels) {
+    const side = Math.floor(Math.sqrt(rules.maxPixels));
+    throw refuse(
+      `${width}x${height} is over ${rules.maxPixels} pixels`,
+      t("errors.maskEditTooBig", {
+        model,
+        maxWidth: String(side),
+        maxHeight: String(side),
+        ...px(width, height),
+      }),
+    );
+  }
+  if (Math.min(width, height) < rules.minSide) {
+    throw refuse(
+      `${width}x${height} is under ${rules.minSide} on a side`,
+      t("errors.maskEditTooSmall", { model, min: String(rules.minSide), ...px(width, height) }),
+    );
+  }
+  if (Math.max(width, height) / Math.max(1, Math.min(width, height)) > rules.maxRatio) {
+    throw refuse(
+      `${width}x${height} is over ${rules.maxRatio}:1`,
+      t("errors.maskEditShape", { model, ratio: rules.maxRatio }),
+    );
+  }
+  if (rules.opaque && base.mime !== "image/jpeg" && !(await isOpaque(deps.ingest.fileOf(base.path)))) {
+    throw refuse(`${base.id} has transparency`, t("errors.maskEditTransparent", { model }));
+  }
+}
+
+/** Sizes as written on the design ("4096 × 5464"), not grouped like counts. */
+const px = (width: number, height: number) => ({ width: String(width), height: String(height) });
+
+/** Whether an image has no see-through pixels. Without sharp it's taken as opaque: the model decides. */
+async function isOpaque(file: string): Promise<boolean> {
+  try {
+    const sharp = await loadSharp();
+    return (await sharp(file).stats()).isOpaque;
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * An upscale's image, checked against the model's upscale rules (capabilities.upscale) now: each
+ * side within range, not too many pixels, not too long and thin.
+ */
+export function requireUpscaleInput(manifest: ModelManifest, base: AssetRow): void {
+  const rules = manifest.capabilities.upscale;
+  if (!rules) {
+    throw new ApiFailure(400, "bad_request", `${manifest.displayName} doesn't upscale`, {
+      field: "model",
+      userMessage: t("errors.capability_unsupported.reason"),
+    });
+  }
+  const { width, height } = base;
+  const short = Math.min(width, height);
+  const long = Math.max(width, height);
+  if (
+    short < rules.minSide ||
+    long > rules.maxSide ||
+    width * height > rules.maxPixels ||
+    long / Math.max(1, short) > rules.maxRatio
+  ) {
+    throw new ApiFailure(400, "bad_request", `${width}x${height} can't be upscaled`, {
+      field: "base",
+      userMessage: t("errors.upscaleSize", {
+        model: manifest.displayName,
+        min: String(rules.minSide),
+        max: String(rules.maxSide),
+        ratio: rules.maxRatio,
+        ...px(width, height),
+      }),
+    });
+  }
+}
+
+/**
  * Refuses an image the request sends in that's larger than the model takes, now rather than once
  * the run is sent. An edit's composite can come out larger than an upload may be, so an edited
  * image isn't always small enough to go back to every model.
@@ -166,6 +266,7 @@ interface Sizable {
   size?: SizeSpec;
   resolution?: ResolutionTier;
   mask?: unknown;
+  marks?: readonly unknown[] | undefined;
 }
 
 /**
@@ -180,6 +281,7 @@ export function withEditSize<T extends Sizable>(manifest: ModelManifest, req: T,
   const op = adapterOpFor(req.op, {
     hasMask: Boolean(req.mask),
     canInpaint: manifest.capabilities.ops.inpaint,
+    hasMarks: Boolean(req.marks?.length),
   });
   if (op !== "edit" && op !== "inpaint") return req;
   const tier = req.resolution ?? (req.mask ? undefined : manifest.capabilities.resolution?.default);
@@ -199,7 +301,11 @@ export function requireBaseShape(
   base: PixelSize,
 ): void {
   if (!req.mask || !req.size) return;
-  if (!compositeSettingsOf(req.mask, { marks: Boolean(req.marks?.length) }).composite) return;
+  const marks = Boolean(req.marks?.length);
+  // A model that takes the mask itself may leave Keep the rest off unless asked (maskEdit.keepRest).
+  const keepRest =
+    manifest.capabilities.ops.inpaint && !marks ? manifest.capabilities.maskEdit?.keepRest : undefined;
+  if (!compositeSettingsOf(req.mask, { marks, keepRest }).composite) return;
   const asked = shapeOf(req.size);
   if (asked === undefined) return;
   // The base's own shape, or the nearest the model takes, which is what an open size would ask.

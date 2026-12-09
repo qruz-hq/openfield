@@ -20,8 +20,8 @@ import { API_BASE, COMPANY, DOWNLOAD_BASE } from "./capabilities";
 import { mapError, mapRpcStatus, type RpcStatus, refusal } from "./errors";
 import { deleteFile, type UploadedFile, uploadFile } from "./files";
 import { googleFetch } from "./http";
-import { inlineImages } from "./images";
-import { type GeminiRequest, type InlineImage, toGeminiRequest } from "./map-request";
+import { readInputs } from "./images";
+import { type GeminiRequest, type InlineImage, toGeminiRequest, wantsSvg } from "./map-request";
 import { type GeminiResponse, pickImage, toJobResult } from "./map-response";
 
 // Google's Batch API (§6.13): one batch per job set, each request keyed by its job id, so results
@@ -231,10 +231,14 @@ async function batchRequest(
   req: NormalizedRequest,
   ctx: CallContext,
 ): Promise<GeminiRequest> {
-  if (req.op !== "generate" && req.op !== "edit") {
-    throw new ProviderError("capability_unsupported", { message: `${manifest.displayName} can't ${req.op}` });
+  // An SVG comes back as a second file, which a batch result has no place for.
+  if ((req.op !== "generate" && req.op !== "edit") || wantsSvg(manifest, req)) {
+    throw new ProviderError("capability_unsupported", {
+      message: `${manifest.displayName} can't ${req.op} at Batch`,
+    });
   }
-  return toGeminiRequest(manifest, req, await inlineImages(manifest, req, ctx));
+  const inputs = await readInputs(manifest, req, ctx);
+  return toGeminiRequest(manifest, req, inputs.images, { prompt: inputs.prompt });
 }
 
 const sizeOf = (requests: unknown) => Buffer.byteLength(JSON.stringify(requests));

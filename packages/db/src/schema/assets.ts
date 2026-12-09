@@ -58,6 +58,10 @@ export const assets = sqliteTable(
     resultBytes: integer("result_bytes"),
     fixesPath: text("fixes_path"),
     fixesBytes: integer("fixes_bytes"),
+    // A layered SVG made with the image (0010, Nano Banana 3's "SVG with editable text"): a file
+    // beside it under OPENFIELD_HOME, only ever served as a download. The image is its preview.
+    svgPath: text("svg_path"),
+    svgBytes: integer("svg_bytes"),
 
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),

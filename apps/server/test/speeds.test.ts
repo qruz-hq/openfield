@@ -14,6 +14,7 @@ import {
   googleError,
   isGenerateCall,
   saveKey,
+  startFlexServer,
   startTestServer,
   type TestServer,
   waitFor,
@@ -28,6 +29,8 @@ afterEach(async () => {
   server = undefined;
 });
 
+// No Google image model offers Flex or Priority since December 2026, but the adapter and the runner
+// still handle both, so these runs put them back on Nano Banana Pro (startFlexServer).
 const PRO = "google:gemini-3-pro-image";
 const NB2 = "google:gemini-3.1-flash-image";
 
@@ -77,7 +80,7 @@ const usageRows = (s: TestServer) =>
 describe("speed per model", () => {
   test("a model without the chosen speed runs at Standard; one that has it runs at it", async () => {
     const rec = recordingFetch();
-    server = await startTestServer({ fetch: rec.fetch });
+    server = await startFlexServer({ fetch: rec.fetch });
     await saveKey(server);
     await setSpeed(server, { speed: "flex" });
 
@@ -107,7 +110,7 @@ describe("speed per model", () => {
   });
 
   test("the estimate route prices at the speed the settings resolve to for that model", async () => {
-    server = await startTestServer();
+    server = await startFlexServer();
     await setSpeed(server, { speed: "batch" });
     const body = { op: "generate", batch: 2, size: { kind: "aspect", ratio: "1:1" } };
     const nb2 = await server.json<CostEstimate>("/api/models/google/gemini-3.1-flash-image/estimate", {
@@ -136,7 +139,7 @@ describe("speed per model", () => {
 
   test("settings are frozen at submit: a change applies to new runs, and Recreate replays the old speed", async () => {
     const gate = gatedFetch(recordingFetch().fetch);
-    server = await startTestServer({ fetch: gate.fetch });
+    server = await startFlexServer({ fetch: gate.fetch });
     await saveKey(server);
     await setSpeed(server, { speed: "priority" });
     const run = await generate(server, { model: PRO });
@@ -155,7 +158,7 @@ describe("speed per model", () => {
   });
 
   test("Priority served at Standard bills Standard", async () => {
-    server = await startTestServer();
+    server = await startFlexServer();
     await saveKey(server);
     await setSpeed(server, { speed: "priority" });
     const run = await generate(server, { model: PRO, prompt: "a pier #fake:priority_standard" });
@@ -169,7 +172,7 @@ describe("speed per model", () => {
 describe("Flex busy", () => {
   test("keep trying: the job waits and goes again, without spending an attempt", async () => {
     const rec = recordingFetch((n) => n <= 2);
-    server = await startTestServer({ fetch: rec.fetch, queue: { flexBusyDelaysMs: [20, 40] } });
+    server = await startFlexServer({ fetch: rec.fetch, queue: { flexBusyDelaysMs: [20, 40] } });
     await saveKey(server);
     await setSpeed(server, { speed: "flex" });
     const run = await generate(server, { model: PRO });
@@ -188,7 +191,7 @@ describe("Flex busy", () => {
 
   test("switch to Standard: the adapter sends it again at once and it bills Standard", async () => {
     const rec = recordingFetch((n) => n === 1);
-    server = await startTestServer({ fetch: rec.fetch });
+    server = await startFlexServer({ fetch: rec.fetch });
     await saveKey(server);
     await setSpeed(server, { speed: "flex", flexBusy: "standard" });
     const run = await generate(server, { model: PRO });
@@ -207,7 +210,7 @@ describe("Flex busy", () => {
 
   test("still busy at the Flex deadline: the run fails with our own final reason", async () => {
     const rec = recordingFetch(() => true);
-    server = await startTestServer({
+    server = await startFlexServer({
       fetch: rec.fetch,
       queue: { flexBusyDelaysMs: [20], flexJobDeadlineMs: 250 },
     });
@@ -249,7 +252,7 @@ describe("Flex busy", () => {
         { status: 400 },
       );
     };
-    server = await startTestServer({ fetch });
+    server = await startFlexServer({ fetch });
     await saveKey(server);
     await setSpeed(server, { speed: "flex" });
     const run = await generate(server, { model: PRO });
@@ -264,7 +267,7 @@ describe("Flex busy", () => {
 
   test("canceling a job that's waiting out a busy answer costs nothing", async () => {
     const rec = recordingFetch(() => true);
-    server = await startTestServer({ fetch: rec.fetch, queue: { flexBusyDelaysMs: [60_000] } });
+    server = await startFlexServer({ fetch: rec.fetch, queue: { flexBusyDelaysMs: [60_000] } });
     await saveKey(server);
     await setSpeed(server, { speed: "flex" });
     const run = await generate(server, { model: PRO });

@@ -10,6 +10,7 @@ import { GOOGLE_MODELS } from "../src/google/models";
 import { GOOGLE_SETTINGS } from "../src/google/settings";
 import { HIGGSFIELD_MODELS } from "../src/higgsfield/models";
 import { appendAvoid, normalize, planCalls } from "../src/normalize";
+import { GOOGLE_FLEX_SETTINGS, withFlexAndPriority } from "../src/testing/google-flex";
 
 const pro = GOOGLE_MODELS.find((m) => m.modelId === "gemini-3-pro-image")!;
 
@@ -292,8 +293,9 @@ describe("normalize", () => {
   });
 
   test("company settings resolve for the model and freeze onto the request (§0.3)", async () => {
-    const settings = { schema: GOOGLE_SETTINGS, stored: { speed: "flex", flexBusy: "standard" } };
-    const out = await normalize(pro, req({ batch: 2 }), { jobSetId: newId(), settings });
+    // Flex put back on Pro: no Google model offers it now, but settings still resolve the same way.
+    const settings = { schema: GOOGLE_FLEX_SETTINGS, stored: { speed: "flex", flexBusy: "standard" } };
+    const out = await normalize(withFlexAndPriority(pro), req({ batch: 2 }), { jobSetId: newId(), settings });
     expect([out.request.speed, out.request.speedRequested]).toEqual(["flex", "flex"]);
     expect(out.request.providerSettings).toEqual({ speed: "flex", flexBusy: "standard" });
     expect(out.calls.every((c) => c.speed === "flex" && c.providerSettings.flexBusy === "standard")).toBe(

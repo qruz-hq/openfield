@@ -189,11 +189,12 @@ export interface LibraryStats {
  * Settings > Storage counts (§8.2.2). Thumbnail and database sizes come from the disk. Masks are
  * never counted as images, as the library never lists them, but their bytes are on disk too, as
  * are an edit's stored model result and fix layer, counted with the edit (in the Trash with it). A
- * stored result that is the edit's own file (Keep the rest off) isn't counted twice.
+ * stored result that is the edit's own file (Keep the rest off) isn't counted twice. An image's
+ * SVG counts with it.
  */
 export function libraryStats(db: Executor): LibraryStats {
   const image = sql`${assets.kind} <> 'mask'`;
-  const extra = sql`(CASE WHEN ${assets.resultPath} IS NOT NULL AND ${assets.resultPath} <> ${assets.path} THEN coalesce(${assets.resultBytes}, 0) ELSE 0 END + coalesce(${assets.fixesBytes}, 0))`;
+  const extra = sql`(CASE WHEN ${assets.resultPath} IS NOT NULL AND ${assets.resultPath} <> ${assets.path} THEN coalesce(${assets.resultBytes}, 0) ELSE 0 END + coalesce(${assets.fixesBytes}, 0) + coalesce(${assets.svgBytes}, 0))`;
   const row = db
     .select({
       assets: sql<number>`coalesce(sum(${assets.deletedAt} IS NULL AND ${image}), 0)`,

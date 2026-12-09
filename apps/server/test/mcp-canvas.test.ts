@@ -562,7 +562,11 @@ describe("Edit nodes", () => {
 
   test("set_node_mask saves a file as the mask of the image it edits, and the run keeps the rest", async () => {
     const { server: s, client: c } = await ready();
-    const { canvasId, photo, e } = await photoToEdit(s, c, { prompt: "a red door" });
+    // Pro redraws the whole image and keeps the rest; Nano Banana 3 would take the mask itself.
+    const { canvasId, photo, e } = await photoToEdit(s, c, {
+      prompt: "a red door",
+      model: "google:gemini-3-pro-image",
+    });
     const file = join(s.home, "tmp", "mask.png");
     writeFileSync(file, await quarterMask(640, 480));
     const set = await call(c, "set_node_mask", { canvas: canvasId, id: e, mask: file });

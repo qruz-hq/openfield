@@ -320,7 +320,8 @@
           "1.5K": "A little sharper",
           "2K": "Good for most uses",
           "3K": "Sharper, for print",
-          "4K": "Largest, costs more"
+          "4K": "Largest, costs more",
+          "8K": "8K"
         }
       },
       "quality": {
@@ -416,7 +417,16 @@
     "videoTokens": "{tokens} tokens at {rate} per million",
     "layers": "{max, plural, one {A base and 1 layer, {each} each} other {A base and 1 to # layers, {each} each}}",
     "groupSet": "Up to {count} × {each}, only for the images it makes",
-    "upTo": "Up to {cost}"
+    "upTo": "Up to {cost}",
+    "thinking": "Thinking",
+    "inputs": "The images sent",
+    "svgText": "The SVG's text",
+    "upscaleStep": "To {tier}",
+    "maskTier": "{each} at {tier}, the size of the image you're editing",
+    "withThinking": "{basis} + thinking ({cost})",
+    "withSvg": "{basis} + the PNG preview ({preview}) + the SVG's text ({text})",
+    "withMask": "{basis} + its mask ({cost})",
+    "layersCounted": "{min} to {max} layers, background included, {each} each"
   },
   "settings": {
     "title": "Settings",
@@ -1123,10 +1133,19 @@
     "groupImageMissing": "{model} made fewer images than you asked for this time.",
     "layerStackGone": "These layers aren't in the library anymore.",
     "layerNotInStack": "This image isn't one of these layers. Give it a place on the canvas, or pick a layer.",
-    "layersAllHidden": "Every layer is hidden. Show at least one."
+    "layersAllHidden": "Every layer is hidden. Show at least one.",
+    "maskEditTooBig": "Too big for {model}. It changes painted areas on images up to {maxWidth} × {maxHeight}. This one is {width} × {height}. Choose another model, or point at the change with Sketch & point.",
+    "maskEditTooSmall": "Too small for {model}. It changes painted areas on images at least {min} pixels on the short side. This one is {width} × {height}.",
+    "maskEditShape": "Too long and thin for {model}. It changes painted areas on images up to {ratio}:1.",
+    "maskEditTransparent": "{model} can't change painted areas on an image with see-through parts. Choose another model, or point at the change with Sketch & point.",
+    "svgMissing": "{model} didn't send the SVG. Try again, or choose PNG.",
+    "upscaleSize": "{model} upscales images from {min} to {max} pixels on a side, up to {ratio}:1. This one is {width} × {height}.",
+    "upscaleTier": "{model} upscales to {tiers}.",
+    "upscaleWords": "An upscale takes no prompt or reference images."
   },
   "layers": {
     "base": "Base",
+    "background": "Background",
     "layer": "Layer {n}",
     "baseDescription": "Everything behind the layers",
     "intro": {
@@ -1207,7 +1226,8 @@
       "quoted": "“{text}”",
       "words": "Words on this layer: {text}",
       "style": "{font} · {color}"
-    }
+    },
+    "countsBase": "Background included. {model} makes {min} to {max} and may return one more or one fewer."
   },
   "layerPills": {
     "open": "{count, plural, one {Open its # layer} other {Open its # layers}}",
@@ -2482,7 +2502,9 @@
       "savedNew": "Saved as a new image.",
       "savedAlready": "That one is already in your library.",
       "openSaved": "Open",
-      "pendingOff": "Not saved."
+      "pendingOff": "Not saved.",
+      "nativeOff": "{model} already leaves the rest nearly untouched. Turn on to keep every pixel exactly.",
+      "paintNote": "Changes only what you paint, and may soften a few pixels past your edge."
     },
     "saved": {
       "done": "Saved as {count, plural, one {# new image} other {# new images}}. The original stays as it is.",
@@ -2621,5 +2643,21 @@
     "fixesUnreadable": "These fixes can't be read. Paint them again and try once more.",
     "cantOpen": "Openfield can't open images on this computer, so it can't adjust this edit.",
     "failed": "This edit couldn't be adjusted. Try again."
+  },
+  "upscale": {
+    "title": "Upscale",
+    "action": "Upscale to {tier}",
+    "twoSteps": "in two steps",
+    "stepsNote": "Goes to {via} first, then {to}.",
+    "from": "Upscaled from {name} ({width} × {height}).",
+    "fromSteps": "Upscaled from {name} ({width} × {height}) in two steps, to {via} and then {to}.",
+    "approx": "About {width} × {height}"
+  },
+  "svg": {
+    "option": "SVG with editable text",
+    "note": "PNG keeps the most detail. SVG adds a file with text you can edit.",
+    "transparentNote": "Saves a PNG. Not with SVG.",
+    "files": "PNG + SVG ({size})",
+    "download": "Download SVG"
   }
 }

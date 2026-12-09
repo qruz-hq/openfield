@@ -64,7 +64,7 @@ export {
   resolveValues,
 } from "./manifest/controls";
 export { type EstimateRequest, editPricing, estimate, layerOutputs } from "./manifest/estimate";
-export { chosenLayers, mostLayers } from "./manifest/layers";
+export { chosenLayers, layerCountCountsBase, mostLayers } from "./manifest/layers";
 export {
   checkSettingsPatch,
   conditionHolds,
@@ -95,6 +95,7 @@ export {
   shapeOf,
 } from "./manifest/size";
 export {
+  heavyCall,
   offeredSpeeds,
   pricedOp,
   priceFor,

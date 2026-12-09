@@ -52,6 +52,8 @@ describe("catalog", () => {
       ["Nano Banana Pro", "google:gemini-3-pro-image"],
       ["Nano Banana 2", "google:gemini-3.1-flash-image"],
       ["Nano Banana 2 Lite", "google:gemini-3.1-flash-lite-image"],
+      ["Nano Banana 3", "google:gemini-nano-banana-3"],
+      ["Nano Banana 2.1", "google:gemini-nano-banana-2.1"],
     ]);
   });
 
@@ -355,8 +357,10 @@ describe("discovery", () => {
       "gemini-3-pro-image",
       "gemini-3.1-flash-image",
       "gemini-3.1-flash-lite-image",
+      "gemini-nano-banana-3",
+      "gemini-nano-banana-2.1",
     ]);
-    expect(await provider.verifyCredentials(ctx)).toEqual({ ok: true, modelCount: 3 });
+    expect(await provider.verifyCredentials(ctx)).toEqual({ ok: true, modelCount: 5 });
   });
 
   test("a preview shows when the key only lists the preview", async () => {

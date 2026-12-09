@@ -74,6 +74,29 @@ export const filesRoutes = new Hono<Env>()
       return sendFile(c, thumb.file, { type: "image/webp", etag: thumb.etag, cache: IMMUTABLE });
     },
   )
+  // A layered SVG made with an image (Nano Banana 3). Only ever a download: it can hold fonts,
+  // filters and embedded images, so it's never shown in the app's own origin, and the headers
+  // stop a browser running anything in it even when opened directly.
+  .get(
+    "/svg/:id",
+    zValidator("param", idParamSchema, onInvalid),
+    zValidator("query", z.object({ trash: queryFlagSchema.optional() }), onInvalid),
+    async (c) => {
+      const { db, paths } = c.var.svc;
+      const asset = getAsset(db, c.req.valid("param").id, { includeDeleted: c.req.valid("query").trash });
+      const file = asset?.svgPath && absolutePath(paths, asset.svgPath);
+      if (!asset || !file || !existsSync(file)) return notFound(c, "That SVG");
+      const response = await sendFile(c, file, {
+        type: "image/svg+xml",
+        etag: `"svg-${asset.id}"`,
+        cache: IMMUTABLE,
+        disposition: attachment(downloadName({ ...asset, mime: "image/svg+xml" })),
+      });
+      response.headers.set("content-security-policy", "default-src 'none'; sandbox");
+      response.headers.set("x-content-type-options", "nosniff");
+      return response;
+    },
+  )
   // A video's poster frame at full size, for the player before it plays. Written once, with the
   // video, so it's as immutable as the video itself.
   // An edit's stored model result (Keep the rest, §0.9): as the model sent it, or with ?fit=1 at

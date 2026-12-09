@@ -120,10 +120,10 @@ export class LayerService {
   placed(stack: Stack, entries: readonly StackEntry[] | undefined): Placed[] {
     const full: LayerBox = [0, 0, stack.canvas.width, stack.canvas.height];
     const byId = new Map(stack.items.map((i) => [i.row.id, i]));
+    // A base the model named (Nano Banana 3's "Background") keeps its name; Seedream's is "Base".
     const nameOf = (item: Stacked) =>
-      item.layer.role === "base"
-        ? t("layers.base")
-        : (item.layer.name ?? t("layers.layer", { n: item.layer.zIndex }));
+      item.layer.name ??
+      (item.layer.role === "base" ? t("layers.base") : t("layers.layer", { n: item.layer.zIndex }));
     if (!entries) {
       return stack.items.map((item) => ({
         row: item.row,

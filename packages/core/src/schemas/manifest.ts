@@ -295,6 +295,11 @@ export const capabilitiesSchema = z.strictObject({
   limits: z.strictObject({
     maxPromptChars: z.int().positive().optional(),
     requestTimeoutMs: z.int().positive(),
+    /**
+     * Per-attempt timeout for slow work: layers, an SVG, an upscale, and the largest sizes
+     * (heavyCall in providers' speed.ts). Absent: requestTimeoutMs for everything.
+     */
+    heavyRequestTimeoutMs: z.int().positive().optional(),
     /** p50, p95. Drives placeholder copy, not correctness. */
     typicalLatencyMs: pair,
     maxConcurrent: z.int().positive(),
@@ -350,6 +355,11 @@ export const capabilitiesSchema = z.strictObject({
       choose: z.strictObject({ min: z.int().min(1), default: z.int().min(1) }).optional(),
       /** The model reads the words on text layers and says how they look. */
       text: z.boolean().optional(),
+      /**
+       * The number chosen counts the base (the filled-in background) too, as Nano Banana 3's 3 to 6
+       * do. Absent: it counts the layers on top of the base, as Seedream's do.
+       */
+      countsBase: z.boolean().optional(),
     })
     .refine((l) => l.sizes.includes(l.default), {
       message: "default must be one of sizes",
@@ -358,6 +368,57 @@ export const capabilitiesSchema = z.strictObject({
     .refine((l) => !l.choose || (l.choose.min <= l.choose.default && l.choose.default <= l.maxLayers), {
       message: "choose.default must be between choose.min and maxLayers",
       path: ["choose"],
+    })
+    .optional(),
+
+  /**
+   * A native mask edit's own rules (Nano Banana 3's Paint area): the base it takes, checked before
+   * anything is spent, and whether Keep the rest of the image is on when a request doesn't say.
+   * Absent: any base the model's inpaint takes, and Keep the rest on (§0.9).
+   */
+  maskEdit: z
+    .strictObject({
+      /** Width times height, at most. */
+      maxPixels: z.int().positive(),
+      /** The shorter side, at least. */
+      minSide: z.int().positive(),
+      /** The long side over the short one, at most. */
+      maxRatio: z.number().min(1),
+      /** The base may have no transparency. */
+      opaque: z.boolean(),
+      /** Keep the rest of the image when the request doesn't say. */
+      keepRest: z.boolean(),
+    })
+    .optional(),
+
+  /** Upscale's own rules, on models with ops.upscale. The tier asked for is the request's resolution. */
+  upscale: z
+    .strictObject({
+      tiers: z.array(resolutionTierSchema).min(1),
+      default: resolutionTierSchema,
+      /** The image sent in: each side from minSide to maxSide, at most maxPixels, within maxRatio. */
+      minSide: z.int().positive(),
+      maxSide: z.int().positive(),
+      maxPixels: z.int().positive(),
+      maxRatio: z.number().min(1),
+      /**
+       * Tiers that need a larger image than some inputs are: one under `minPixels` whose long side
+       * is also under `minLongSide` is first upscaled to `via`, as a step of the same run.
+       */
+      steps: z
+        .array(
+          z.strictObject({
+            tier: resolutionTierSchema,
+            minPixels: z.int().positive(),
+            minLongSide: z.int().positive(),
+            via: resolutionTierSchema,
+          }),
+        )
+        .optional(),
+    })
+    .refine((u) => u.tiers.includes(u.default), {
+      message: "default must be one of tiers",
+      path: ["default"],
     })
     .optional(),
 });
@@ -453,6 +514,14 @@ export const modelManifestSchema = z
   .refine((m) => m.capabilities.ops.decomposeLayers === (m.capabilities.layers !== undefined), {
     message: "a model that separates layers declares capabilities.layers, and only such a model does",
     path: ["capabilities", "layers"],
+  })
+  .refine((m) => m.capabilities.ops.upscale === (m.capabilities.upscale !== undefined), {
+    message: "a model that upscales declares capabilities.upscale, and only such a model does",
+    path: ["capabilities", "upscale"],
+  })
+  .refine((m) => !m.capabilities.maskEdit || m.capabilities.ops.inpaint, {
+    message: "maskEdit is for models that take a mask",
+    path: ["capabilities", "maskEdit"],
   })
   .refine(
     (m) =>

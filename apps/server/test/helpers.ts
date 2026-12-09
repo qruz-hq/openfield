@@ -8,7 +8,12 @@ import {
   type SseEvent,
   type SseEventType,
 } from "@openfield/core";
-import { createFakeFetch, type FetchLike } from "@openfield/providers/server";
+import {
+  createFakeFetch,
+  createGoogleFlexProvider,
+  type FetchLike,
+  providersFor,
+} from "@openfield/providers/server";
 import { createServer, type OpenfieldServer, type ServerOptions } from "../src/server";
 
 // A real server on a temp OPENFIELD_HOME, driven through app.request(): no port, no network.
@@ -29,6 +34,18 @@ export interface TestServer extends OpenfieldServer {
   /** Every event the hub published, in order. */
   events: { event: SseEventType; data: unknown }[];
   close(opts?: { keepHome?: boolean }): Promise<void>;
+}
+
+/**
+ * A test server whose Google adapter offers Flex and Priority on Nano Banana Pro again, with the
+ * settings to pick them. No Google image model has them since December 2026, but the adapter and
+ * the runner still handle both (testing/google-flex.ts).
+ */
+export function startFlexServer(opts: Parameters<typeof startTestServer>[0] = {}): Promise<TestServer> {
+  const providers = providersFor({ fake: false }).map((p) =>
+    p.meta.id === "google" ? createGoogleFlexProvider() : p,
+  );
+  return startTestServer({ providers, ...opts });
 }
 
 export async function startTestServer(

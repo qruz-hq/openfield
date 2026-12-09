@@ -19,11 +19,16 @@ import {
   staleSettingIds,
 } from "../src/manifest/provider-settings";
 import { offeredSpeeds, priceFor, resolveSpeed, speedOffer, speedTimeouts } from "../src/manifest/speed";
+import { GOOGLE_FLEX_SETTINGS, withFlexAndPriority } from "../src/testing/google-flex";
 
 beforeAll(() => setFormatLocale("en-US"));
 
 const byId = (id: string) => GOOGLE_MODELS.find((m) => m.modelId === id)!;
-const pro = byId("gemini-3-pro-image");
+// No Google image model offers Flex or Priority since December 2026. The speed machinery still
+// handles both, so most tests here use Pro and Google's settings with them put back.
+const realPro = byId("gemini-3-pro-image");
+const pro = withFlexAndPriority(realPro);
+const SETTINGS = GOOGLE_FLEX_SETTINGS;
 const flash = byId("gemini-3.1-flash-image");
 const lite = byId("gemini-3.1-flash-lite-image");
 
@@ -46,7 +51,11 @@ describe("speeds (§0.3)", () => {
     expect(offeredSpeeds(generateOnly, "edit")).toEqual(["standard", "flex", "priority"]);
   });
 
-  test("what each Google model offers, per the pricing page", () => {
+  test("what each Google model offers, per the pricing and model pages (2026-12-09)", () => {
+    for (const manifest of GOOGLE_MODELS) expect(offeredSpeeds(manifest)).toEqual(["standard", "batch"]);
+    expect(GOOGLE_SETTINGS.panels.map((p) => p.id)).toEqual(["speed"]);
+    const speed = GOOGLE_SETTINGS.panels[0]!.fields[0]!;
+    expect(speed.kind === "select" && speed.options.map((o) => o.value)).toEqual(["standard", "batch"]);
     expect(offeredSpeeds(pro)).toEqual(["standard", "flex", "priority", "batch"]);
     expect(offeredSpeeds(flash)).toEqual(["standard", "batch"]);
     expect(offeredSpeeds(lite)).toEqual(["standard", "batch"]);
@@ -138,7 +147,7 @@ describe("resolveProviderSettings (§0.3)", () => {
       speedRequested: "standard",
       notes: [],
     });
-    expect(resolveProviderSettings(GOOGLE_SETTINGS, null, pro)).toEqual({
+    expect(resolveProviderSettings(SETTINGS, null, pro)).toEqual({
       values: { speed: "standard", flexBusy: "wait" },
       speed: "standard",
       speedRequested: "standard",
@@ -147,7 +156,7 @@ describe("resolveProviderSettings (§0.3)", () => {
   });
 
   test("a stored speed the model offers applies", () => {
-    const r = resolveProviderSettings(GOOGLE_SETTINGS, { speed: "flex", flexBusy: "standard" }, pro);
+    const r = resolveProviderSettings(SETTINGS, { speed: "flex", flexBusy: "standard" }, pro);
     expect(r).toEqual({
       values: { speed: "flex", flexBusy: "standard" },
       speed: "flex",
@@ -157,7 +166,7 @@ describe("resolveProviderSettings (§0.3)", () => {
   });
 
   test("a speed the model lacks falls back to Standard, and says why", () => {
-    const r = resolveProviderSettings(GOOGLE_SETTINGS, { speed: "flex", flexBusy: "standard" }, flash);
+    const r = resolveProviderSettings(SETTINGS, { speed: "flex", flexBusy: "standard" }, flash);
     expect(r.speed).toBe("standard");
     expect(r.speedRequested).toBe("flex");
     expect(r.values).toEqual({ speed: "standard", flexBusy: "wait" });
@@ -172,25 +181,25 @@ describe("resolveProviderSettings (§0.3)", () => {
       ...pro,
       speeds: pro.speeds?.map((o) => (o.id === "batch" ? { ...o, ops: ["generate" as const] } : o)),
     };
-    expect(resolveProviderSettings(GOOGLE_SETTINGS, { speed: "batch" }, generateOnly, "edit").speed).toBe(
+    expect(resolveProviderSettings(SETTINGS, { speed: "batch" }, generateOnly, "edit").speed).toBe(
       "standard",
     );
-    expect(resolveProviderSettings(GOOGLE_SETTINGS, { speed: "batch" }, generateOnly).speed).toBe("batch");
+    expect(resolveProviderSettings(SETTINGS, { speed: "batch" }, generateOnly).speed).toBe("batch");
   });
 
   test("a hidden field resolves to its default", () => {
-    const r = resolveProviderSettings(GOOGLE_SETTINGS, { speed: "batch", flexBusy: "standard" }, pro);
+    const r = resolveProviderSettings(SETTINGS, { speed: "batch", flexBusy: "standard" }, pro);
     expect(r.values.flexBusy).toBe("wait");
     expect(r.speed).toBe("batch");
   });
 
   test("stale stored values are dropped, never trusted", () => {
     const stored = { speed: "warp", flexBusy: 3, gone: true };
-    expect(resolveProviderSettings(GOOGLE_SETTINGS, stored, pro).values).toEqual({
+    expect(resolveProviderSettings(SETTINGS, stored, pro).values).toEqual({
       speed: "standard",
       flexBusy: "wait",
     });
-    expect(staleSettingIds(GOOGLE_SETTINGS, stored).sort()).toEqual(["flexBusy", "gone", "speed"]);
+    expect(staleSettingIds(SETTINGS, stored).sort()).toEqual(["flexBusy", "gone", "speed"]);
   });
 
   test("fields and options for some models only", () => {
@@ -232,14 +241,14 @@ describe("resolveProviderSettings (§0.3)", () => {
   });
 
   test("Openfield's Limits panel never reaches an adapter", () => {
-    const view = withLimitsPanel(GOOGLE_SETTINGS, { company: "Google", defaultCap: 4 });
+    const view = withLimitsPanel(SETTINGS, { company: "Google", defaultCap: 4 });
     const r = resolveProviderSettings(view, { concurrencyCap: 2 }, pro);
     expect(Object.keys(r.values)).toEqual(["speed", "flexBusy"]);
   });
 });
 
 describe("the settings modal's helpers", () => {
-  const view = withLimitsPanel(GOOGLE_SETTINGS, { company: "Google", defaultCap: 4 });
+  const view = withLimitsPanel(SETTINGS, { company: "Google", defaultCap: 4 });
 
   test("current values: stored over defaults, the cap included", () => {
     expect(settingValues(view, { speed: "batch", concurrencyCap: 2 })).toEqual({
@@ -250,23 +259,31 @@ describe("the settings modal's helpers", () => {
   });
 
   test("a field shows only while its conditions hold", () => {
-    const busy = GOOGLE_SETTINGS.panels[1]!.fields[0]!;
+    const busy = SETTINGS.panels[1]!.fields[0]!;
     expect(settingShown(busy, { speed: "flex" })).toBe(true);
     expect(settingShown(busy, { speed: "batch" })).toBe(false);
     expect(settingShown({ showWhen: [{ field: "speed", notIn: ["flex"] }] }, { speed: "batch" })).toBe(true);
   });
 
   test("availability: Flex and Priority only on Nano Banana Pro, Batch everywhere", () => {
-    const speed = GOOGLE_SETTINGS.panels[0]!.fields[0]!;
+    const speed = SETTINGS.panels[0]!.fields[0]!;
     if (speed.kind !== "select") throw new Error("speed is a select");
     const offering = (value: string) =>
-      modelsOffering(speed, speed.options.find((o) => o.value === value)!, GOOGLE_MODELS).map(
-        (m) => m.displayName,
-      );
+      modelsOffering(
+        speed,
+        speed.options.find((o) => o.value === value)!,
+        GOOGLE_MODELS.map(withFlexAndPriority),
+      ).map((m) => m.displayName);
     expect(offering("flex")).toEqual(["Nano Banana Pro"]);
     expect(offering("priority")).toEqual(["Nano Banana Pro"]);
-    expect(offering("batch")).toEqual(["Nano Banana Pro", "Nano Banana 2", "Nano Banana 2 Lite"]);
-    expect(offering("standard")).toHaveLength(3);
+    expect(offering("batch")).toEqual([
+      "Nano Banana Pro",
+      "Nano Banana 2",
+      "Nano Banana 2 Lite",
+      "Nano Banana 3",
+      "Nano Banana 2.1",
+    ]);
+    expect(offering("standard")).toHaveLength(5);
   });
 
   test("a patch: defaults unset, others set, the cap separate", () => {
@@ -286,6 +303,6 @@ describe("the settings modal's helpers", () => {
       ok: false,
       field: "concurrencyCap",
     });
-    expect(checkSettingsPatch(GOOGLE_SETTINGS, { concurrencyCap: 2 })).toMatchObject({ ok: false });
+    expect(checkSettingsPatch(SETTINGS, { concurrencyCap: 2 })).toMatchObject({ ok: false });
   });
 });

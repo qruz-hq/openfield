@@ -297,7 +297,7 @@ export const ASPECT_RATIOS = [
 ] as const;
 export type AspectRatio = (typeof ASPECT_RATIOS)[number];
 
-export const RESOLUTION_TIERS = ["512", "1K", "1.5K", "2K", "3K", "4K"] as const;
+export const RESOLUTION_TIERS = ["512", "1K", "1.5K", "2K", "3K", "4K", "8K"] as const;
 export type ResolutionTier = (typeof RESOLUTION_TIERS)[number];
 
 /** Video resolutions, as the company names them on the wire ("720p"). Image tiers don't apply. */
@@ -321,6 +321,7 @@ export const RESOLUTION_TIER_PX: Record<ResolutionTier, number> = {
   "2K": 2048,
   "3K": 3072,
   "4K": 4096,
+  "8K": 8192,
 };
 
 export const OUTPUT_FORMATS = ["png", "jpeg", "webp"] as const;
@@ -350,6 +351,12 @@ export const PRICE_KINDS = [
 export const ESTIMATE_CONFIDENCES = ["exact", "estimated", "unknown"] as const;
 export type EstimateConfidence = (typeof ESTIMATE_CONFIDENCES)[number];
 export const COST_SOURCES = ["reconciled", "estimated", "unknown"] as const;
+/**
+ * The parts an estimate can break down into (CostEstimate.breakdown): the images made, the images
+ * sent in, thinking, an SVG's text, and each step of a run made in steps (an upscale to 8K).
+ */
+export const COST_PARTS = ["images", "inputs", "thinking", "text", "step"] as const;
+export type CostPart = (typeof COST_PARTS)[number];
 export type CostSource = (typeof COST_SOURCES)[number];
 export const USAGE_OUTCOMES = ["succeeded", "failed", "canceled"] as const;
 export type UsageOutcome = (typeof USAGE_OUTCOMES)[number];

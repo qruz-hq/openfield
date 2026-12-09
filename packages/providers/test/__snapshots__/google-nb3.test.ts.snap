@@ -1,0 +1,12 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`what each job sends marks are numbered, never named by colour 1`] = `
+"Make it brighter
+
+Numbered marks are drawn on the image to show where:
+Mark 1, a point: a small lamp.
+Mark 2, a box: Make it look like brushed steel.
+Mark 3, an arrow: Move or point things from its tail to its head.
+
+The marks and their numbers only show where. Leave every mark and number out of the result."
+`;

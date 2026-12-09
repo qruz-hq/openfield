@@ -42,7 +42,7 @@ describe("registry", () => {
     // Manifests are data: no behaviour, the batch path included, leaks into the list.
     const preview = registry.models().find((m) => m.modelId === "gemini-3-pro-image-preview");
     expect(preview && "batch" in preview).toBe(false);
-    expect(preview?.speeds?.map((o) => o.id)).toEqual(["batch", "flex", "priority"]);
+    expect(preview?.speeds?.map((o) => o.id)).toEqual(["batch"]);
     expect(typeof registry.get("google:gemini-3-pro-image-preview").batch?.submit).toBe("function");
 
     const [again] = await registry.refresh();

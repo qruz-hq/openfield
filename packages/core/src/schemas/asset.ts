@@ -87,6 +87,11 @@ export const assetSchema = assetListItemSchema.extend({
   generative: z.boolean(),
   approximateReason: z.string().nullable(),
   fileState: z.enum(FILE_STATES),
+  /**
+   * The size of a layered SVG made with the image (Nano Banana 3's "SVG with editable text"),
+   * absent when there's none. It's only ever a download, from /files/svg/:id: the image is its preview.
+   */
+  svgBytes: z.int().positive().optional(),
   updatedAt: timestampSchema,
   deletedAt: timestampSchema.nullable(),
 });

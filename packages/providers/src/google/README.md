@@ -22,18 +22,21 @@ Checked on 2026-09-23 against Google's [models](https://ai.google.dev/gemini-api
 
 ## Speeds
 
-Chosen only in the company's settings (`settings.ts`, the Speed panel), never in the composer. Prices are per output image, from the [pricing page](https://ai.google.dev/gemini-api/docs/pricing) (updated 2026-09-22, checked 2026-09-23). Every image model shows "Not available" in the free tier column, so billing is required at any speed.
+Chosen only in the company's settings (`settings.ts`, the Speed panel), never in the composer: Standard or Batch. Prices are per output image, from the [pricing page](https://ai.google.dev/gemini-api/docs/pricing) (checked 2026-12-09). Every image model shows "Not available" in the free tier column, so billing is required at any speed.
 
-| Model | Standard | Batch | Flex | Priority |
-|---|---|---|---|---|
-| Nano Banana Pro | $0.134 (1K, 2K), $0.24 (4K) | $0.067, $0.12 | $0.067, $0.12 | $0.24192, $0.432 |
-| Nano Banana 2 | $0.045, $0.067, $0.101, $0.151 | $0.022, $0.034, $0.050, $0.076 | not offered | not offered |
-| Nano Banana 2 Lite | $0.0336 (1K) | $0.0168 | not offered | not offered |
+| Model | Standard | Batch |
+|---|---|---|
+| Nano Banana Pro | $0.134 (1K, 2K), $0.24 (4K) | $0.067, $0.12 |
+| Nano Banana 2 | $0.045, $0.067, $0.101, $0.151 | $0.022, $0.034, $0.050, $0.076 |
+| Nano Banana 2 Lite | $0.0336 (1K) | $0.0168 |
+| Nano Banana 3 | $0.0336, $0.0504, $0.1134, $0.3402 (1K to 8K) | half |
+| Nano Banana 2.1 | $0.0336, $0.0504, $0.0756 (1K to 4K) | half |
 
-- **Priority** prices are derived: Google publishes only per-token rates, exactly 1.8x Standard ($216 per 1M image output tokens × 1,120 or 2,000 tokens).
+- **Flex and Priority are gone.** As of 2026-12-09 the pricing page has no Flex or Priority tab for any Google image model, and every image model page says Flex and Priority are not supported, so no manifest offers them and the Speed setting lists neither. Nano Banana Pro offered both until then ($0.067 and $0.12 at Flex, $0.24192 and $0.432 at Priority). The adapter and the runner still handle both, tested with them put back on Pro (`src/testing/google-flex.ts`), so if Google brings them back it's a data change in `models.ts`, `pricing.ts` and `settings.ts`.
+- **Batch on Pro and Nano Banana 2.** The pricing page shows no Batch tab for them, but their model pages say Batch is supported, so Batch stays.
 - **On the wire:** `serviceTier: "flex" | "priority"` at the top level of the generateContent body, never inside `generationConfig`. Standard leaves it out. There is no `batch` value; Batch is its own endpoint.
 - **Speed served:** read from `usageMetadata.serviceTier`, then the `x-gemini-service-tier` header, then the speed asked for. Priority over its limits is served and billed at Standard without an error, so cost follows what Google reports.
-- **Flex busy:** Google answers 503, or a 429 without a `QuotaFailure`, and never moves Flex up to Standard itself. The "When Flex is busy" setting (`flexBusy`) decides: `wait` raises `provider_unavailable` with `busy: true`, which the runner waits out on its own schedule; `standard` sends once more without `serviceTier` in the same attempt and reports Standard. Adapters that offer Flex name this setting `flexBusy` with the values `wait` and `standard` (conformance 25).
+- **Flex busy:** Google answers 503, or a 429 without a `QuotaFailure`, and never moves Flex up to Standard itself. The "When Flex is busy" setting (`flexBusy`) decides: `wait` raises `provider_unavailable` with `busy: true`, which the runner waits out on its own schedule; `standard` sends once more without `serviceTier` in the same attempt and reports Standard. Adapters that offer Flex name this setting `flexBusy` with the values `wait` and `standard` (conformance 25). The setting is shown only while a model offers Flex, so not at the moment.
 - **A rejected speed:** a 400 naming the service tier maps to `unsupported_param` on the `speed` field, with a reason that points at Google settings.
 - **A speed the model lacks** never reaches Google: the settings resolve to Standard for that model before submit.
 
@@ -73,6 +76,40 @@ The probe ran the storage and disconnect tests on free-tier text models (`gemini
 
 If Google adds background support for an image model, that speed can move onto Interactions and into `resumableSpeeds`, with no runner change: POST with `background: true`, keep the returned `id` as the handle's `providerRef`, poll `GET /v1beta/interactions/{id}` until `status` is terminal, and read the image from `steps[type=model_output].content[type=image].data` (base64 JPEG). Map a 404 on that read to `notFoundError()`, and keep `DELETE` for cleanup.
 
+## Nano Banana 3 and 2.1
+
+`gemini-nano-banana-3` and `gemini-nano-banana-2.1` are listed after the three older models, so a first key still picks Nano Banana Pro as the default model. Both bill by token: input $1.50, text and thinking $7.50, image out $30 per 1M (1K 1,120 tokens, 2K 1,680, 4K 3,780, 8K 11,340; Nano Banana 2.1 draws 4K in 2,520, so $0.0756); Batch is half. A finished run is priced from `usageMetadata` (`costOf` in `map-response.ts`), so thinking and an SVG's text are paid as billed. Estimates add a thinking range by level from the runs below.
+
+Both: up to 14 references, thinking `MINIMAL`, `MEDIUM` (default) or `HIGH`, Search the web, Search images (`googleSearch.searchTypes: {webSearch: {}, imageSearch: {}}`, the generateContent form of the docs' Interactions `search_types`; web alone stays the bare `googleSearch: {}`. Live, 2.1 took both types, and NB3 and NB2 parsed image search alone: an unknown type is refused by name). Grounding is billed apart from the image: 5,000 search requests a month free, shared across Gemini 3 and later models, then $14 per 1,000 (pricing page, 2026-12-09); estimates leave it out, Sketch & point. Nano Banana 3 only: Paint area with its own mask, transparent background, PNG or JPEG out, layers, upscale, "SVG with editable text" (`providerOptions.fileType: "svg"`) and 8K. Nano Banana 2 also gets Search images.
+
+How each job is sent (all on `generateContent`, field names confirmed live):
+
+- Paint area: the prompt, then the base and the mask as parts with `imageMetadata.referenceType` `BASE_IMAGE` and `MASK`, then any references. The mask is sent opaque black and white, white changing (`readMaskAsBlackAndWhite`). No size or aspect: the result keeps the base's size. Always PNG out. The base must be at most 2048 × 2048 pixels in all, at least 512 on the short side, within 8:1 and opaque; the server refuses anything else before a run (`capabilities.maskEdit`). Keep the rest of the image is off by default (`maskEdit.keepRest`): outside the mask the model leaves PNG pixels within ±1 past about 32 px from the edge.
+- Sketch & point: every mark is drawn onto the image with its number in a badge (`marks.ts`, drawn by the server), and the prompt names each by number with its note and material, never its colour. Marks with a mask stay a whole-image edit.
+- Layers: the prompt asks for exactly N full-canvas layers, the background first (`layersPrompt`), with thinking `HIGH`, PNG out and the background left to the model. N counts the background (`layers.countsBase`): 3 to 6, default 4. The model sometimes returns one more or one fewer.
+- Upscale: `imageConfig.task: "UPSCALE"` and an `imageSize` of 2K, 4K or 8K, with the image alone (text or an aspect ratio is refused). 8K needs an image above the 1K tier (more than 2,048 patches of 32 px, or a long side of 4096); a smaller one goes to 2K first, in the same run, and both steps are billed.
+- SVG: `task: "SVG_LAYERING"`, `responseModalities: ["TEXT", "IMAGE"]`, thinking `HIGH`, no tools or background. The answer holds tool call parts (`MEDIA_PROCESSING`), then the `image/svg+xml` part, then a PNG preview. The PNG is the library image; the SVG is stored beside it and only served as a download.
+- Transparent: `imageConfig.background: "TRANSPARENT"`, which always answers a PNG.
+
+Timeouts: 120 s per call, 600 s for layers, an SVG, an upscale and 4K or 8K on Nano Banana 3 (300 s for 2.1 at 4K), from `limits.heavyRequestTimeoutMs`.
+
+Measured live on 2026-12-09 (Standard, prices worked out from the usage reported):
+
+| Call | Time | Out | Usage | Cost |
+|---|---|---|---|---|
+| NB3 1K image, medium | 8.8 s | JPEG 1024 × 1024 | 1,120 image, 713 thinking | $0.0390 |
+| NB3 1K transparent | 7.7 s | RGBA PNG 1024 × 1024 | 1,120 image, 534 thinking | $0.0376 |
+| NB3 4 layers from a 1K image, high | 87.5 s | 4 PNGs 1024 × 1024, layer 0 opaque | 1,224 in, 4,480 image, 15,191 thinking | $0.2502 |
+| NB3 upscale 1K to 2K | 12.9 s | JPEG 2048 × 2048 | 1 prompt token, 1,680 image | $0.0504 |
+| NB3 SVG at 1K, high | 78.8 s | 2.7 MB SVG + PNG 1024 × 1024 | 2,240 image, about 2,900 text, 8,378 thinking | $0.1519 |
+| NB3 Paint area, 1152 × 1536 base | about 16 s | PNG at the base's size | 2,240 in, 1,680 image (2K) | $0.0617 |
+| NB3 Sketch & point, 1K | 13.3 s | PNG 864 × 1152 | 1,189 in, 1,120 image, 1,319 thinking | $0.0453 |
+| NB 2.1 1K 3:2, medium, both searches | 19.2 s | JPEG 1264 × 848 | 1,120 image, 669 other text, 820 thinking | $0.0448 |
+
+A 4-layer split costs about $0.25, not the $0.22 the design first showed: thinking alone was $0.114. An SVG is about $0.15, not $0.07. A Paint area edit bills at 1K for a base up to 1024 × 1024 and at 2K above, whatever tier was asked.
+
+Not verified: 8K (never run live, $0.3402 an image), Batch for either model (priced at half, limited to generations and plain edits), the output sizes of 4K and 8K upscales (`upscaleSize` follows the model page's tables), thinking at minimal and high on a plain image, and where exactly the Paint area pixel limit sits between 4.19 and 5.76 MP. Google's docs say an upscale bills 1,120 tokens per image sent; live it billed 1. Nano Banana Pro, 2 and 2 Lite keep their Standard and Batch prices; Pro lost Flex and Priority ("Speeds" above).
+
 ## Verified
 
 - The three model ids and their Nano Banana names (models page).
@@ -96,7 +133,6 @@ If Google adds background support for an image model, that speed can move onto I
 - **Error bodies.** generateContent errors are standard `google.rpc.Status` bodies; Google's current error page only documents the Interactions API's snake_case codes. `mapError` reads both. A bad key on generateContent is a **400** with reason `API_KEY_INVALID`, not a 401.
 - **Rate limits.** `Retry-After` isn't documented; `RetryInfo.retryDelay` in the body is. We read both, header first. A daily quota maps to `quota_exceeded`.
 - **Billing off.** A 429 whose `QuotaFailure` names a `free_tier` metric with `quotaValue` `"0"` ("limit: 0") means billing is off for the key. It maps to `billing_required` with "Turn on billing for this key in Google AI Studio to make images." The shape comes from community reports, not Google's docs, so any quota of zero takes this path.
-- **Flex and Priority on Nano Banana Pro.** The pricing page (2026-09-22) prices both; the model page (2026-09-03) says "Not supported", and the Flex and Priority guides list no image model. The catalog follows the pricing page. If a live run shows Google rejecting the field or quietly serving Standard, Flex and Priority come out of Pro's `speeds` (a data change).
 - **Busy and canceled billing.** Google doesn't say whether a refused Flex request, or a batch request finished before a cancel, is billed.
 - **Inline batch results.** No documented cap on a `GET /v1beta/batches/{id}` response carrying several 4K images inline.
 - **Key shapes.** Keys start with `AIza`, or `AQ.` for the auth keys AI Studio now makes by default. Google's docs don't state the `AQ.` prefix (community sources do), so the redaction nets match it with the same URL-safe alphabet as `AIza`. The bundle scan in `scripts/check-bundle.ts` also needs a digit after the prefix and a match that doesn't follow `.` or `$`, so minified code like `AQ.getBoundingClientRect` isn't flagged; keys configured on the machine are also scanned for verbatim, whatever their shape.
@@ -110,7 +146,7 @@ If Google adds background support for an image model, that speed can move onto I
 
 ## Discovery
 
-`GET /v1beta/models` doesn't say which models make images, so `recognise()` accepts only the three families, optionally followed by `-preview` and a `-MM-YYYY` snapshot date. A recognised new id borrows its family's capabilities and shows as, for example, "Nano Banana Pro (preview)", but only when the key doesn't also list the family's own id: otherwise the picker would show the same model twice. Everything else is listed in Settings as not supported.
+`GET /v1beta/models` doesn't say which models make images, so `recognise()` accepts only the five families, optionally followed by `-preview` and a `-MM-YYYY` snapshot date. A recognised new id borrows its family's capabilities and shows as, for example, "Nano Banana Pro (preview)", but only when the key doesn't also list the family's own id: otherwise the picker would show the same model twice. Everything else is listed in Settings as not supported.
 
 ## Fixtures
 

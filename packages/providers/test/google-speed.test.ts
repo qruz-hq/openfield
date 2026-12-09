@@ -31,6 +31,7 @@ import { GOOGLE_MODELS } from "../src/google/models";
 import { GOOGLE_SETTINGS, parseGoogleSettings } from "../src/google/settings";
 import { createTestContext, type TestContext } from "../src/testing/context";
 import { createFakeFetch } from "../src/testing/fake-fetch";
+import { GOOGLE_FLEX_SETTINGS } from "../src/testing/google-flex";
 import { gradientPng } from "../src/testing/png";
 import type { RecordedExchange } from "../src/testing/types";
 import { type FetchLike, ProviderError } from "../src/types";
@@ -134,13 +135,16 @@ describe("Google settings", () => {
     const speed = GOOGLE_SETTINGS.panels[0]!.fields[0]!;
     if (speed.kind !== "select") throw new Error("speed is a select");
     const offered = new Set(GOOGLE_MODELS.flatMap((m) => m.speeds?.map((o) => o.id) ?? []));
-    expect(speed.options.map((o) => o.value)).toEqual(["standard", "flex", "batch", "priority"]);
+    // No Google image model offers Flex or Priority any more (pricing and model pages, 2026-12-09).
+    expect(speed.options.map((o) => o.value)).toEqual(["standard", "batch"]);
     for (const id of offered) expect(speed.options.map((o) => o.value)).toContain(id);
+    // The schema the tests use to put them back is just as valid.
+    expect(providerSettingsSchemaSchema.safeParse(GOOGLE_FLEX_SETTINGS).error?.issues ?? []).toEqual([]);
   });
 
   test("copy is short, plain and sentence case, with Google's own speed names", () => {
     const strings: string[] = [];
-    for (const panel of GOOGLE_SETTINGS.panels) {
+    for (const panel of GOOGLE_FLEX_SETTINGS.panels) {
       strings.push(panel.label, panel.description ?? "");
       for (const field of panel.fields) {
         strings.push(field.label, field.description ?? "");
@@ -154,13 +158,14 @@ describe("Google settings", () => {
       expect(s.length, s).toBeLessThanOrEqual(80);
       expect(s[0], s).toBe(s[0]!.toUpperCase());
     }
-    const name = (speed: SpeedId) => speedName(GOOGLE_SETTINGS, speed);
+    const name = (speed: SpeedId) => speedName(GOOGLE_FLEX_SETTINGS, speed);
     expect([name("flex"), name("batch"), name("priority")]).toEqual(["Flex", "Batch", "Priority"]);
   });
 
   test("When it's busy is its own panel, so it stays in view while Speed isn't Flex", () => {
-    expect(GOOGLE_SETTINGS.panels.map((p) => p.label)).toEqual(["Speed", "When it's busy"]);
-    const busy = GOOGLE_SETTINGS.panels[1]!.fields[0]!;
+    expect(GOOGLE_SETTINGS.panels.map((p) => p.label)).toEqual(["Speed"]);
+    expect(GOOGLE_FLEX_SETTINGS.panels.map((p) => p.label)).toEqual(["Speed", "When it's busy"]);
+    const busy = GOOGLE_FLEX_SETTINGS.panels[1]!.fields[0]!;
     if (busy.kind !== "select") throw new Error("flexBusy is a select");
     expect(busy.showWhen).toEqual([{ field: "speed", in: ["flex"] }]);
     // Each choice shows what it bills at.

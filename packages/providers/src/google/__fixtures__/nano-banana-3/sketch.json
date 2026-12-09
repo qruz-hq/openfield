@@ -1,0 +1,57 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/v1beta/models/gemini-nano-banana-3:generateContent"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=UTF-8"
+    },
+    "body": {
+      "candidates": [
+        {
+          "content": {
+            "parts": [
+              {
+                "inlineData": {
+                  "mimeType": "image/png",
+                  "data": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAQCAIAAACtAwlQAAAACXBIWXMAAAsSAAALEgHS3X78AAABXklEQVQokY3Kz0vCYBgH8PfU39A/0SErI/IQumZYHsNNxYouwRtkUhJBSrWKlqj92MzcpKVtpL3N/IGTmoc81GWHOti/E5tTgiKDDw/f5/k+oK2pbU391DW71O/amgreX+sG5cPQDfrFoLdAeyn3Bd5U1Bdo1aXfiAZzBc2y8JP6qOutQEGcgjIK4hr61DVQ5rmUfZL5hp45BXGgKjGmW7YqXtZERimkT2P7TCyqFNIVka1KLJCFpCwkSzdnFRQrSttIOKmIbCgII2FYE5mH64QsJECRp+8ydEk6bmm70eTwIeUp5y7CoZW9LSgL8QJHF3ka5FNUjj2QspFzYWKOHNgMuu75+AZc2llflq6OciyVT1EAEk5IOFeJmcX5Icw2uOCeXPO5Au6pwKwNEjj04JBwAsJu6SDtVj827sVGSYfFi414sRHSYVbAj1s7fPiYb9qAWzuhVwGz+NO/nr4AgG4+HU9DI6cAAAAASUVORK5CYII="
+                },
+                "thoughtSignature": "[stripped]"
+              }
+            ],
+            "role": "model"
+          },
+          "finishReason": "STOP",
+          "index": 0
+        }
+      ],
+      "usageMetadata": {
+        "promptTokenCount": 1189,
+        "candidatesTokenCount": 1120,
+        "totalTokenCount": 3628,
+        "promptTokensDetails": [
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1120
+          },
+          {
+            "modality": "TEXT",
+            "tokenCount": 69
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1120
+          }
+        ],
+        "thoughtsTokenCount": 1319,
+        "serviceTier": "standard"
+      },
+      "modelVersion": "gemini-nano-banana-3",
+      "responseId": "nDAZa5vMK-6bjuMPs_PEwAk"
+    }
+  }
+}

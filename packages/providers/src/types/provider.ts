@@ -120,17 +120,36 @@ export interface AssetSink {
    * the call.
    */
   drawMarks?(assetId: string, drawings: readonly MarkDrawing[]): Promise<StoredAsset>;
+  /**
+   * Optional: a saved mask (transparent where it changes) as an opaque black and white PNG at its
+   * size, white where it changes, for a model that reads masks that way (Nano Banana 3).
+   */
+  readMaskAsBlackAndWhite?(assetId: string): Promise<StoredAsset>;
+  /**
+   * Optional: a file that goes with an image rather than being one (a layered SVG), kept for the
+   * run like an image is and filed with the image the result names it on. Never probed or
+   * thumbnailed, and only ever served as a download.
+   */
+  writeFile?(
+    bytes: Uint8Array,
+    meta: { mimeType: "image/svg+xml" },
+  ): Promise<{ fileId: string; bytes: number }>;
 }
 
 /** A shape to draw onto an image. Points are fractions of the image, as on a Mark. */
 export interface MarkDrawing {
-  kind: "circle" | "stroke" | "arrow";
-  /** circle: two corners of its box; arrow: tail then head; stroke: every point in order. */
+  kind: "circle" | "stroke" | "arrow" | "point" | "box";
+  /**
+   * circle and box: two corners of its box; arrow: tail then head; stroke: every point in order;
+   * point: the spot.
+   */
   points: readonly { x: number; y: number }[];
   /** "#RRGGBB". */
   color: string;
   /** Line width as a fraction of the image's short side. */
   width: number;
+  /** A number to draw in a badge beside the shape ("3"), for a model told about marks by number. */
+  label?: string;
 }
 
 export interface RedactingLogger {

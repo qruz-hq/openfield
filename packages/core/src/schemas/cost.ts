@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { COST_SOURCES, ESTIMATE_CONFIDENCES } from "../constants";
+import { COST_PARTS, COST_SOURCES, ESTIMATE_CONFIDENCES } from "../constants";
 import { currencySchema, dateOrTimestampSchema, resolutionTierSchema, videoResolutionSchema } from "./common";
 
 // Cost is pure data (§0.13, §6.9). Currency is a string with USD the only v1 value (§2.12).
@@ -43,7 +43,12 @@ export const inputImageTokensSchema = z.discriminatedUnion("kind", [
  * per image past the first few of each call, which are free (Seedream 5.0 Pro: the first one).
  */
 export const inputImagePriceSchema = z.union([
-  z.strictObject({ tokens: inputImageTokensSchema, perMTok: z.number().nonnegative() }),
+  z.strictObject({
+    tokens: inputImageTokensSchema,
+    perMTok: z.number().nonnegative(),
+    /** A native mask edit's mask is billed as one more image sent in (Nano Banana 3). */
+    countsMask: z.boolean().optional(),
+  }),
   z.strictObject({ usd: z.number().nonnegative(), freePerCall: z.int().nonnegative() }),
 ]);
 
@@ -67,6 +72,25 @@ export const decomposePriceSchema = z.strictObject({
   outputs: z.strictObject({ min: z.int().positive(), max: z.int().positive() }),
 });
 
+/** A token count that varies from run to run: the fewest and most a call is expected to use. */
+export const tokenRangeSchema = z
+  .strictObject({ min: z.int().nonnegative(), max: z.int().nonnegative() })
+  .refine((r) => r.min <= r.max, { message: "min must not be above max" });
+
+/**
+ * Thinking a call spends before it draws, billed per token on top of the images (Gemini). By the
+ * level asked for, and for the work that always thinks hard (a layer split, an SVG). Ranges, from
+ * measured runs; the bill says what it really was.
+ */
+export const thinkingPriceSchema = z.strictObject({
+  perMTok: z.number().nonnegative(),
+  levels: z.record(z.string().min(1), tokenRangeSchema),
+  /** The level a request that doesn't say thinks at. */
+  defaultLevel: z.string().min(1),
+  decompose: tokenRangeSchema.optional(),
+  svg: tokenRangeSchema.optional(),
+});
+
 export const priceModelSchema = z.discriminatedUnion("kind", [
   z.strictObject({
     kind: z.literal("per_image"),
@@ -76,6 +100,22 @@ export const priceModelSchema = z.discriminatedUnion("kind", [
     byPixels: pixelPriceSchema.optional(),
     inputImage: inputImagePriceSchema.optional(),
     decompose: decomposePriceSchema.optional(),
+    thinking: thinkingPriceSchema.optional(),
+    /** A native mask edit bills at the rate its base's pixels fall in, whatever tier was asked. */
+    inpaint: z.strictObject({ byPixels: pixelPriceSchema }).optional(),
+    /** An upscale bills its output tier at these rates, and nothing for the image sent in. */
+    upscale: z.strictObject({ tiers: z.array(perImagePriceSchema).min(1) }).optional(),
+    /**
+     * A layered SVG (Nano Banana 3): `images` images at the tier's rate per call, plus the SVG's
+     * text at perMTok.
+     */
+    svg: z
+      .strictObject({
+        images: z.int().positive(),
+        textTokens: tokenRangeSchema,
+        perMTok: z.number().nonnegative(),
+      })
+      .optional(),
   }),
   z.strictObject({
     kind: z.literal("per_token"),
@@ -130,6 +170,22 @@ export const costEstimateSchema = z.object({
   basis: z.string(),
   /** Empty when the price is unknown. */
   pricedAt: z.string(),
+  /**
+   * What the total is made of, for a panel that lists it: the images made (`count` of them), the
+   * images sent in, thinking, an SVG's text, or each step of a run made in steps (its `tier`).
+   * Absent: the basis says it all.
+   */
+  breakdown: z
+    .array(
+      z.object({
+        part: z.enum(COST_PARTS),
+        min: z.number().nonnegative(),
+        max: z.number().nonnegative(),
+        count: z.int().positive().optional(),
+        tier: resolutionTierSchema.optional(),
+      }),
+    )
+    .optional(),
 });
 
 export const costActualSchema = z.object({
@@ -169,6 +225,8 @@ export type InputImageTokens = z.infer<typeof inputImageTokensSchema>;
 export type InputImagePrice = z.infer<typeof inputImagePriceSchema>;
 export type PixelPrice = z.infer<typeof pixelPriceSchema>;
 export type DecomposePrice = z.infer<typeof decomposePriceSchema>;
+export type TokenRange = z.infer<typeof tokenRangeSchema>;
+export type ThinkingPrice = z.infer<typeof thinkingPriceSchema>;
 
 /** The usd of the first row of a pixel price that covers an image this many pixels. */
 export function pixelPriceFor(rows: PixelPrice, pixels: number): number {

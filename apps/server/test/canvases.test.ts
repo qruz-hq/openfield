@@ -290,20 +290,24 @@ describe("canvas documents", () => {
     const modelOf = (canvas: CanvasDetail, id: string) =>
       canvas.graph.nodes.find((n) => n.id === id)!.params.model;
 
-    // Only Google's key: its models redraw the whole image. The node gets the one the editor would
-    // start it on.
+    // Only Google's key: Nano Banana 3 is its one model that takes a mask, so the node starts on it,
+    // as the editor would.
     const google = await newCanvas(server, { graph: withEdit() });
     expect(modelOf(google, "n_gen")).toBe(MODEL);
-    expect(modelOf(google, "n_edit")).toBe("google:gemini-3-pro-image");
-    expect(serverEngineContext(server.services).defaultEditModel).toBe("google:gemini-3-pro-image");
+    expect(modelOf(google, "n_edit")).toBe("google:gemini-nano-banana-3");
+    expect(serverEngineContext(server.services).defaultEditModel).toBe("google:gemini-nano-banana-3");
 
-    // With a model that takes a mask ready, that one comes first.
+    // Another that takes a mask ready: the default model wins when it's one of them.
     await server.json("/api/settings/keys/openai", {
       method: "PUT",
       body: { apiKey: "sk-test-0123456789abcdefghijklmnop" },
     });
+    await server.json("/api/settings", {
+      method: "PATCH",
+      body: { defaultModel: "openai:gpt-image-2.5-sunburst" },
+    });
     const both = await newCanvas(server, { graph: withEdit() });
-    expect(modelOf(both, "n_gen")).toBe(MODEL);
+    expect(modelOf(both, "n_gen")).toBe("openai:gpt-image-2.5-sunburst");
     expect(modelOf(both, "n_edit")).toBe("openai:gpt-image-2.5-sunburst");
     expect(serverEngineContext(server.services).defaultEditModel).toBe("openai:gpt-image-2.5-sunburst");
     // A model already chosen stays.

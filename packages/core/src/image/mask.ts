@@ -45,14 +45,15 @@ export interface CompositeSettings {
 /**
  * A request's composite settings with the defaults filled in. An edit steered by marks (points,
  * boxes, sketches) expects the model to redraw around them, so there the composite is off unless
- * the request asks for it; a painted area alone keeps it on.
+ * the request asks for it; a painted area alone keeps it on, unless the model takes the mask
+ * itself and says otherwise (`keepRest`: capabilities.maskEdit.keepRest, Nano Banana 3's off).
  */
 export function compositeSettingsOf(
   mask: Pick<MaskInput, "composite" | "expandPx" | "featherPx" | "sensitivity" | "mode"> = {},
-  opts: { marks?: boolean } = {},
+  opts: { marks?: boolean; keepRest?: boolean | undefined } = {},
 ): CompositeSettings {
   return {
-    composite: mask.composite ?? (opts.marks ? false : MASK_COMPOSITE_DEFAULTS.composite),
+    composite: mask.composite ?? (opts.marks ? false : (opts.keepRest ?? MASK_COMPOSITE_DEFAULTS.composite)),
     expandPx: mask.expandPx ?? MASK_COMPOSITE_DEFAULTS.expandPx,
     featherPx: mask.featherPx ?? MASK_COMPOSITE_DEFAULTS.featherPx,
     sensitivity: mask.sensitivity ?? MASK_COMPOSITE_DEFAULTS.sensitivity,

@@ -128,6 +128,7 @@ export async function normalize(
     hasMask: Boolean(req.mask),
     canInpaint: caps.ops.inpaint,
     canDecompose: caps.ops.decomposeLayers,
+    hasMarks: Boolean(req.marks?.length),
   });
   // A video model only generates: from words, or from frames.
   if (!op || (isVideo ? op !== "generate" || !caps.video : !canDo(caps, op)))
@@ -178,6 +179,13 @@ export async function normalize(
     block("prompt", "invalid_request", t("errors.invalid_request.reason"));
   }
 
+  // An upscale is the image alone: words or references would be refused, so they're left out.
+  if (op === "upscale" && (promptAfterPreset.trim() || references.length)) {
+    unsupported("prompt", t("errors.upscaleWords"));
+    promptAfterPreset = "";
+    references = [];
+  }
+
   // References
   if (references.length && !caps.references.supported) {
     unsupported("references", t("composer.referencesNone", { model }));
@@ -213,6 +221,16 @@ export async function normalize(
   let resolution: ResolutionTier | undefined;
   if (separates) {
     // Nothing to resolve: the layer size below is the only size a separation takes.
+  } else if (op === "upscale" && caps.upscale) {
+    // An upscale's tier is the size it makes, from the model's upscale tiers.
+    resolution = caps.upscale.default;
+    if (req.resolution && caps.upscale.tiers.includes(req.resolution)) resolution = req.resolution;
+    else if (req.resolution)
+      block(
+        "resolution",
+        "unsupported_param",
+        t("errors.upscaleTier", { model, tiers: caps.upscale.tiers.join(", ") }),
+      );
   } else if (caps.resolution) {
     resolution = caps.resolution.default;
     if (req.resolution && caps.resolution.tiers.includes(req.resolution)) resolution = req.resolution;
@@ -355,7 +373,7 @@ export async function normalize(
     seed,
     references: references.length ? references : undefined,
     base: op && EDIT_SOURCE_OPS.includes(op) ? req.base : undefined,
-    mask: frozenMask(op, req.mask, Boolean(marks)),
+    mask: frozenMask(op, req.mask, Boolean(marks), caps.maskEdit?.keepRest),
     expand: op === "outpaint" ? req.expand : undefined,
     moderation,
     video,
@@ -431,11 +449,14 @@ function frozenMask(
   op: AdapterOp | null,
   mask: GenerateRequest["mask"],
   marks: boolean,
+  nativeKeepRest: boolean | undefined,
 ): GenerateRequest["mask"] {
   if (!mask) return undefined;
   if (op === "outpaint") return mask;
   if (op !== "inpaint" && op !== "edit") return undefined;
-  return { assetId: mask.assetId, ...compositeSettingsOf(mask, { marks }) };
+  // A model that takes the mask itself may default Keep the rest off (capabilities.maskEdit).
+  const keepRest = op === "inpaint" ? nativeKeepRest : undefined;
+  return { assetId: mask.assetId, ...compositeSettingsOf(mask, { marks, keepRest }) };
 }
 
 /**

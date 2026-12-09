@@ -29,7 +29,15 @@ import {
 } from "@openfield/db";
 import { createFakeFetch, type FetchLike } from "@openfield/providers/server";
 import { call, finished, fromNode, item, libraryImages, MODEL, newCanvas, runFrames } from "./canvas-helpers";
-import { gatedFetch, isGenerateCall, saveKey, startTestServer, type TestServer, waitFor } from "./helpers";
+import {
+  gatedFetch,
+  isGenerateCall,
+  saveKey,
+  startFlexServer,
+  startTestServer,
+  type TestServer,
+  waitFor,
+} from "./helpers";
 
 // Canvas runs end to end on the fake provider (M4-10, M4-16, M4-17): ordering, fan-out, the
 // result cache, the 32-job rail, Stop, and picking a run up again after a restart.
@@ -671,7 +679,8 @@ describe("speeds (§0.3, §0.13)", () => {
   const PRO = "google:gemini-3-pro-image" as const;
 
   test("each node runs and is priced at its company's speed, and a model without it at Standard", async () => {
-    server = await startTestServer();
+    // Flex put back on Pro: no Google model offers it now.
+    server = await startFlexServer();
     await saveKey(server);
     await server.json("/api/providers/google/settings", {
       method: "PATCH",

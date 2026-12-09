@@ -11,6 +11,7 @@ const EXTENSIONS: Record<string, string> = {
   "image/png": "png",
   "image/jpeg": "jpg",
   "image/webp": "webp",
+  "image/svg+xml": "svg",
   "video/mp4": "mp4",
   "video/quicktime": "mov",
 };
