@@ -684,6 +684,7 @@ export class CanvasRunService {
         inputImageSizes,
         ...(call.quality && { quality: call.quality }),
         ...(call.layers && { layers: call.layers }),
+        ...extrasOf(call),
         ...edit,
       });
     }
@@ -698,6 +699,7 @@ export class CanvasRunService {
       ...(call.quality && { quality: call.quality }),
       ...(call.video && { video: call.video }),
       ...(call.layers && { layers: call.layers }),
+      ...extrasOf(call),
       // A video's "auto" could be any shape; an image's keeps pricing at the model's default.
       ...(call.video && size.kind === "auto" && { size: { aspect: "auto" as const } }),
       ...(size.kind === "aspect" && { size: { aspect: size.ratio } }),
@@ -1514,4 +1516,16 @@ function launchError(err: unknown): CanvasRunError {
     return { code, ...(err.userMessage && { reason: err.userMessage }) };
   }
   return { code: "unknown" };
+}
+
+/**
+ * A call's Advanced settings, as its price reads them: an SVG and the thinking level asked for
+ * (providerOptions) and a transparent background, as the editor prices the node.
+ */
+function extrasOf(call: CanvasRunCall) {
+  return {
+    ...(call.providerOptions &&
+      Object.keys(call.providerOptions).length && { providerOptions: call.providerOptions }),
+    ...(call.background && { background: call.background }),
+  };
 }
