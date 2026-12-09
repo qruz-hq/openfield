@@ -17,4 +17,5 @@ export * from "./provider-settings";
 export * from "./request";
 export * from "./settings";
 export * from "./sse";
+export * from "./upscale";
 export * from "./usage";

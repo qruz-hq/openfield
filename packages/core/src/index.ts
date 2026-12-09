@@ -8,6 +8,7 @@ export * from "./image/keep-rest";
 export * from "./image/marks-area";
 export * from "./image/mask";
 export * from "./image/png";
+export * from "./image/upscale";
 export * from "./library";
 export * from "./schemas";
 export * from "./video";

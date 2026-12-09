@@ -7,7 +7,7 @@ import { jobSourceSchema, modelKeySchema, ulidSchema } from "./common";
 // sits; a stack is the images one run made, so the run's id names it.
 
 /** The size a separation comes out at: "auto" keeps the image's own, within the model's range. */
-export const LAYER_SIZES = ["auto", "1K", "1.5K", "2K"] as const;
+export const LAYER_SIZES = ["auto", "1K", "1.5K", "2K", "4K"] as const;
 export type LayerSize = (typeof LAYER_SIZES)[number];
 export const layerSizeSchema = z.enum(LAYER_SIZES);
 
@@ -23,7 +23,10 @@ export const layerCountSchema = z.int().min(1).max(LAYERS_MAX);
 /** request.layers, on a decompose run. */
 export const layerRequestSchema = z.object({
   size: layerSizeSchema.optional(),
-  /** The most layers to make, besides the base, on models that take it. Unset: the model's default. */
+  /**
+   * The most layers to make, on models that take it: besides the base, or counting it where the
+   * model's layers.countsBase says so (Nano Banana 3). Unset: the model's default.
+   */
   maxLayers: layerCountSchema.optional(),
 });
 

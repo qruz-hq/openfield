@@ -201,11 +201,13 @@ export const diagnosticSchema = z.object({
  * The adapter op a recorded op compiles to (§0.4), or null for local and plugin-only ops.
  * Edits, inpaints and widget edits become an inpaint only when there's a mask and the model can
  * inpaint; otherwise they're a whole-image edit, and normalize() decides what the mask still does.
+ * An edit steered by marks (Sketch & point) stays a whole-image edit: its mask is made from the
+ * marks and only says what Keep the rest of the image keeps.
  * A decompose reaches the model only when it separates layers itself.
  */
 export function adapterOpFor(
   op: Op,
-  opts: { hasMask: boolean; canInpaint: boolean; canDecompose?: boolean },
+  opts: { hasMask: boolean; canInpaint: boolean; canDecompose?: boolean; hasMarks?: boolean },
 ): AdapterOp | null {
   switch (op) {
     case "generate":
@@ -221,7 +223,7 @@ export function adapterOpFor(
     case "angles":
     case "enhance":
     case "text_edit":
-      return opts.hasMask && opts.canInpaint ? "inpaint" : "edit";
+      return opts.hasMask && opts.canInpaint && !opts.hasMarks ? "inpaint" : "edit";
     case "decompose":
       // Layer separation is a model's own op where it has one, else a plugin's.
       return opts.canDecompose ? "decompose" : null;
