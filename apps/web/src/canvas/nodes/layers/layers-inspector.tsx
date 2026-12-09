@@ -46,7 +46,11 @@ export function LayersInspector({ nodeId }: { nodeId: string }) {
   const locked = useLocked(nodeId);
   const resting = readOnly || locked;
   const image = analysis?.baseImages?.[0] ?? null;
-  const dims = useStore(cardMedia, (s) => (image ? s.dims[image] : undefined));
+  // Exact sizes only: a thumbnail's stand-in would show and price the wrong image.
+  const dims = useStore(cardMedia, (s) => {
+    const size = image ? s.dims[image] : undefined;
+    return size && !size.approx ? size : undefined;
+  });
   const from = useCanvas((s) => {
     const source = incomingEdges(s.doc, nodeId, "image")[0]?.source;
     const node = source ? s.doc.nodes[source] : undefined;
@@ -67,7 +71,7 @@ export function LayersInspector({ nodeId }: { nodeId: string }) {
   const subtitle = !from
     ? t("canvas.nodes.layers.noImage")
     : dims
-      ? t("canvas.nodes.layers.from", { name: from, width: dims.w, height: dims.h })
+      ? t("canvas.nodes.layers.from", { name: from, width: String(dims.w), height: String(dims.h) })
       : t("canvas.nodes.layers.fromNode", { name: from });
   return (
     <>

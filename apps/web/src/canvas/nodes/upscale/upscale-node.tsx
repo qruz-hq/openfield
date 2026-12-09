@@ -48,7 +48,10 @@ export const UpscaleNode = memo(function UpscaleNode(props: NodeComponentProps) 
   const result = useNodeResult(id);
   const display = useNodeDisplay(id);
   const made = result?.assetIds[0] ?? null;
-  const dims = useStore(cardMedia, (s) => (made ? s.dims[made] : undefined));
+  const dims = useStore(cardMedia, (s) => {
+    const size = made ? s.dims[made] : undefined;
+    return size && !size.approx ? size : undefined;
+  });
   const model = ctx.model(upscaleModelKeyOf(params.model, ctx));
   const tier = upscaleTierOf(model, params.to);
 

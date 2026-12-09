@@ -43,8 +43,14 @@ export function UpscaleInspector({ nodeId }: { nodeId: string }) {
   const readOnly = useReadOnly();
   const locked = useLocked(nodeId);
   const resting = readOnly || locked;
-  const image = analysis?.baseImages?.[0] ?? null;
-  const dims = useStore(cardMedia, (s) => (image ? s.dims[image] : undefined));
+  const images = analysis?.baseImages ?? [];
+  const image = images[0] ?? null;
+  // Exact sizes only: a thumbnail's stand-in would show, check and price the wrong image.
+  const known = useStore(cardMedia, (s) => s.dims);
+  const sizes = images.map((id) => {
+    const size = known[id];
+    return size && !size.approx ? { width: size.w, height: size.h } : undefined;
+  });
   const from = useCanvas((s) => {
     const source = incomingEdges(s.doc, nodeId, "image")[0]?.source;
     const node = source ? s.doc.nodes[source] : undefined;
@@ -56,16 +62,24 @@ export function UpscaleInspector({ nodeId }: { nodeId: string }) {
   const rules = model?.capabilities.upscale;
   const tier = upscaleTierOf(model, params.to);
   const estimate = analysis?.blocker ? null : (analysis?.estimate ?? null);
-  const size = dims ? { width: dims.w, height: dims.h } : undefined;
-  const price = model && tier ? upscalePrice(model, tier, size, estimate) : null;
+  const price = model && tier ? upscalePrice(model, tier, sizes, estimate) : null;
+  // Why it can't run, said where the price would be (as the Edit inspector says it under the model).
+  const refused = analysis?.blocker?.kind === "upscale_input" ? analysis.blocker.message : null;
   const busy = display.state === "queued" || display.state === "running";
 
   if (!frame) return null;
+  const size = sizes[0];
   const subtitle = !from
     ? t("canvas.nodes.upscale.noImage")
-    : dims
-      ? t("canvas.nodes.upscale.from", { name: from, width: dims.w, height: dims.h })
-      : t("canvas.nodes.upscale.fromNode", { name: from });
+    : images.length > 1
+      ? t("canvas.nodes.upscale.fromMany", { name: from, count: images.length })
+      : size
+        ? t("canvas.nodes.upscale.from", {
+            name: from,
+            width: String(size.width),
+            height: String(size.height),
+          })
+        : t("canvas.nodes.upscale.fromNode", { name: from });
   const dim = locked ? LOCKED_DIM : undefined;
   return (
     <>
@@ -128,6 +142,11 @@ export function UpscaleInspector({ nodeId }: { nodeId: string }) {
           </Segmented>
         </div>
       ) : null}
+      {refused ? (
+        <p role="note" className={cn("w-full px-2 text-caption text-danger", dim)}>
+          {refused}
+        </p>
+      ) : null}
       {/* Price */}
       {price ? (
         <div className={cn("flex w-full shrink-0 flex-col gap-8 rounded-14 bg-surface p-12", dim)}>
@@ -140,7 +159,8 @@ export function UpscaleInspector({ nodeId }: { nodeId: string }) {
         </div>
       ) : null}
       <InspectorRun
-        estimate={analysis?.estimate ?? null}
+        // Nothing to price while the image can't go to this size.
+        estimate={refused ? null : (analysis?.estimate ?? null)}
         models={[model]}
         disabled={readOnly || busy || !!analysis?.blocker}
         locked={locked}

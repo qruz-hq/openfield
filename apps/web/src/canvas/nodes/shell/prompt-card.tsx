@@ -9,6 +9,7 @@ import { errorMessage } from "../../../api/raw";
 import { notifyError } from "../../../lib/notify";
 import { useNodeAnalysis } from "../../engine/engine-store";
 import { useCanvasStoreApi, useLocked, useNodeFrame, useReadOnly } from "../../store/context";
+import { rememberImageSize } from "../generate/card-media";
 import { ReferenceOrder, type ReferenceThumbSize } from "../generate/reference-order";
 import { LOCKED_DIM } from "./inspector-parts";
 import { LinkedPrompt } from "./linked-text";
@@ -81,7 +82,8 @@ export function PromptCard({
   /** Uploads the files into a new Upload node wired into this node's references. */
   const addReference = async (list: File[]) => {
     if (!list.length || !frame) return;
-    const { assetIds, failed } = await uploadImages(list);
+    const { assetIds, sizes, failed } = await uploadImages(list);
+    for (const [assetId, size] of Object.entries(sizes)) rememberImageSize(assetId, size.width, size.height);
     for (const { error } of failed) notifyError(errorMessage(error));
     if (!assetIds.length) return;
     const width = uploadSpec.size!.w;
