@@ -11,7 +11,7 @@ test("Google's settings open from a key card whose key is set outside Openfield"
   await settingsButton.click();
   const dialog = page.getByRole("dialog", { name: "Google settings" });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("tab")).toHaveText(["Speed", "When it's busy", "Limits"]);
+  await expect(dialog.getByRole("tab")).toHaveText(["Speed", "Limits"]);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(settingsButton).toBeFocused();

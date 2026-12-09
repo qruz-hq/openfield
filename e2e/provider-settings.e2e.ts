@@ -2,14 +2,12 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { api, FAKE_KEY, libraryRoot, queryDb, restartServer, SESSION_HEADER, sessionToken } from "./support";
 
 // M0.5-14: Google's settings modal from each key card state, Batch runs end to end (a restart while
-// one waits, the finish toast and system notification, cancel), Flex on a model without it, the
-// Flex busy rule both ways, and Runs at once. Fake models answer every call; "#fake:" prompt tags
-// pick the outcome. The tests share one server, so each sets the speed it needs.
+// one waits, the finish toast and system notification, cancel), and Runs at once. Fake models
+// answer every call; "#fake:" prompt tags pick the outcome. The tests share one server, so each
+// sets the speed it needs. Google offers no Flex or Priority since December 2026; the server tests
+// cover the adapter's Flex path with them put back (apps/server/test/speeds.test.ts).
 
 test.describe.configure({ mode: "serial" });
-
-const PRO = "google:gemini-3-pro-image";
-const NB2 = "google:gemini-3.1-flash-image";
 
 interface Recorded {
   asks: number;
@@ -99,14 +97,12 @@ const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&
 const runId = async (tile: Locator) => (await tile.first().getAttribute("data-job-set"))!;
 
 // Set outside Openfield is covered by key-outside.e2e.ts, on a server with the key in its environment.
-test("Google's settings open in a modal from every key card state: Speed, When it's busy, then Limits", async ({
-  page,
-}) => {
+test("Google's settings open in a modal from every key card state: Speed, then Limits", async ({ page }) => {
   // Start from no key and the default settings, whatever ran before.
   const token = await sessionToken(page.request);
   await api(page.request, token, "DELETE", "/api/settings/keys/google");
   await api(page.request, token, "PATCH", "/api/providers/google/settings", {
-    values: { speed: "standard", flexBusy: "wait", concurrencyCap: 4 },
+    values: { speed: "standard", concurrencyCap: 4 },
   });
   await page.goto("/settings/api-keys");
   const google = page.getByRole("group", { name: "Google" });
@@ -116,49 +112,24 @@ test("Google's settings open in a modal from every key card state: Speed, When i
   // Not connected: the modal works before there's a key.
   await expect(status).toHaveText("Not connected");
   let dialog = await openGoogleSettings(page);
-  await expect(dialog.getByRole("tab")).toHaveText(["Speed", "When it's busy", "Limits"]);
+  // Standard or Batch: every Google image model has both, and neither Flex nor Priority.
+  await expect(dialog.getByRole("tab")).toHaveText(["Speed", "Limits"]);
   await expect(dialog.getByRole("tab", { name: "Speed" })).toHaveAttribute("aria-selected", "true");
   const speed = (name: string) => dialog.getByRole("radio", { name, exact: true });
-  await expect(dialog.getByRole("radio")).toHaveCount(4);
+  await expect(dialog.getByRole("radio")).toHaveCount(2);
   await expect(speed("Standard")).toBeChecked();
-  await expect(speed("Standard")).toHaveAccessibleDescription(/\$0\.034–0\.24 per image/);
-  await expect(speed("Flex")).toHaveAccessibleDescription(/^Nano Banana Pro only \$0\.067–0\.12 per image/);
-  await expect(speed("Batch")).toHaveAccessibleDescription(/^\$0\.017–0\.12 per image Half price\./);
-  await expect(speed("Priority")).toHaveAccessibleDescription(
-    /^Nano Banana Pro only \$0\.24–0\.43 per image/,
-  );
+  await expect(speed("Standard")).toHaveAccessibleDescription(/\$0\.034–0\.34 per image/);
+  await expect(speed("Batch")).toHaveAccessibleDescription(/^\$0\.017–0\.17 per image Half price\./);
 
-  // When it's busy is its own panel: in use at Flex, priced at what each choice bills.
-  await speed("Flex").click();
-  await expect(dialog.getByRole("status").filter({ hasText: "Saved" })).toHaveCount(1);
-  const busyTab = dialog.getByRole("tab", { name: "When it's busy" });
-  await busyTab.click();
-  const keepTrying = dialog.getByRole("radio", { name: "Keep trying at Flex price" });
-  await expect(keepTrying).toBeChecked();
-  await expect(keepTrying).toBeEnabled();
-  await expect(keepTrying).toHaveAccessibleDescription(/^\$0\.067–0\.12 per image/);
-  await expect(dialog.getByRole("radio", { name: "Switch to Standard" })).toHaveAccessibleDescription(
-    /^\$0\.13–0\.24 per image/,
-  );
-
-  // Batch leaves it in view but still, with a note that jumps back to Speed.
-  await dialog.getByRole("tab", { name: "Speed" }).click();
+  // Batch says what it means for a run left going.
   await speed("Batch").click();
+  await expect(dialog.getByRole("status").filter({ hasText: "Saved" })).toHaveCount(1);
   await expect(
     dialog.getByText(/^Batch runs keep going at Google even if you close Openfield/),
   ).toBeVisible();
-  await busyTab.click();
-  await expect(dialog.getByText("Only used when Speed is Flex. Your speed is Batch.")).toBeVisible();
-  await expect(keepTrying).toBeChecked();
-  await expect(keepTrying).toBeDisabled();
-  await dialog.getByRole("button", { name: "Change speed" }).click();
-  await expect(dialog.getByRole("tab", { name: "Speed" })).toBeFocused();
-  await expect(speed("Batch")).toBeChecked();
 
   // Limits is Openfield's own panel, last, with Runs at once. Arrow keys move between panels.
   await dialog.getByRole("tab", { name: "Speed" }).press("ArrowDown");
-  await expect(busyTab).toBeFocused();
-  await busyTab.press("ArrowDown");
   await expect(dialog.getByRole("tab", { name: "Limits" })).toBeFocused();
   await expect(dialog.getByRole("tab", { name: "Limits" })).toHaveAttribute("aria-selected", "true");
   const runs = dialog.getByRole("group", { name: "Runs at once" });
@@ -177,7 +148,7 @@ test("Google's settings open in a modal from every key card state: Speed, When i
     "GET",
     "/api/providers/google/settings",
   );
-  expect(saved.values).toMatchObject({ speed: "batch", flexBusy: "wait", concurrencyCap: 4 });
+  expect(saved.values).toEqual({ speed: "batch", concurrencyCap: 4 });
   // Nothing about the company's settings sits under the card any more.
   await expect(google.getByText("Runs at once")).toHaveCount(0);
   // The model tags follow the speed: Batch halves Nano Banana Pro's 1K price.
@@ -372,87 +343,6 @@ test("Cancel stops the whole Batch run at Google", async ({ page }) => {
   // A run the person stopped doesn't announce itself as done.
   await expect(page.locator("[data-sonner-toast]").filter({ hasText: "Your batch" })).toHaveCount(0);
   expect((await notifications(page)).shown).toEqual([]);
-});
-
-test("Flex on Nano Banana 2 runs at Standard and says so where the price shows", async ({ page }) => {
-  await setGoogle(page, { speed: "flex", flexBusy: "wait" });
-
-  // The key card's model tags: the two models without Flex say they run at Standard.
-  await page.goto("/settings/api-keys");
-  const google = page.getByRole("group", { name: "Google" });
-  await expect(google.getByText("· Standard", { exact: true })).toHaveCount(2);
-  await expect(google.getByTitle("Nano Banana 2 has no Flex, so it runs at Standard.")).toHaveCount(1);
-
-  // Nano Banana Pro offers Flex: half its 1K price, with the speed named.
-  let generate = await compose(page, { model: PRO, prompt: "A red kite over the dunes" });
-  await expect(generate).toContainText(/About\s*\$0\.067/);
-  await expect(generate).toContainText("Flex");
-  await expect(generate).not.toContainText("Standard for this model");
-
-  // Nano Banana 2 doesn't: its Standard price, and a plain note.
-  const prompt = unique("A red kite over the dunes, Nano Banana 2");
-  generate = await compose(page, { model: NB2, prompt });
-  await expect(generate).toContainText(/About\s*\$0\.067/);
-  await expect(generate).toContainText("Standard for this model");
-  await generate.hover();
-  await expect(page.getByRole("tooltip")).toContainText("Nano Banana 2 has no Flex, so it runs at Standard.");
-
-  await generate.click();
-  await expect(images(page, prompt)).toHaveCount(1, { timeout: 20_000 });
-  const home = await libraryRoot(page.request, await sessionToken(page.request));
-  expect(
-    queryDb(
-      home,
-      `SELECT s.speed, j.speed_used, u.speed AS logged FROM job_sets s
-       JOIN jobs j ON j.job_set_id = s.id JOIN usage_log u ON u.job_id = j.id WHERE s.prompt = ?`,
-      prompt,
-    ),
-  ).toEqual([{ speed: "standard", speed_used: "standard", logged: "standard" }]);
-});
-
-test("when Flex is busy, Openfield keeps trying at Flex or switches to Standard, as set", async ({
-  page,
-}) => {
-  test.setTimeout(90_000);
-  await setGoogle(page, { speed: "flex", flexBusy: "wait" });
-  const home = await libraryRoot(page.request, await sessionToken(page.request));
-  const ran = (prompt: string) =>
-    queryDb<{ speed: string; speed_used: string; logged: string; cost_usd: number; estimate_min: number }>(
-      home,
-      `SELECT s.speed, j.speed_used, u.speed AS logged, u.cost_usd, u.estimate_min FROM job_sets s
-       JOIN jobs j ON j.job_set_id = s.id JOIN usage_log u ON u.job_id = j.id WHERE s.prompt = ?`,
-      prompt,
-    );
-
-  // Keep trying: the fake answers busy once, the tile says so, then the image comes at Flex.
-  const waitPrompt = unique("A windmill in fog #fake:flex_busy");
-  await (await compose(page, { prompt: waitPrompt })).click();
-  await expect(
-    page.locator("main li").filter({ hasText: /Flex is busy\. Trying again in \d+s\./ }),
-  ).toBeVisible({
-    timeout: 15_000,
-  });
-  await expect(images(page, waitPrompt)).toHaveCount(1, { timeout: 30_000 });
-  expect(ran(waitPrompt)).toEqual([
-    { speed: "flex", speed_used: "flex", logged: "flex", cost_usd: 0, estimate_min: 0.067 },
-  ]);
-
-  // Switch to Standard, set in the modal: the busy answer is resent at once at Standard.
-  await page.goto("/settings/api-keys");
-  const dialog = await openGoogleSettings(page);
-  await expect(dialog.getByRole("radio", { name: "Flex", exact: true })).toBeChecked();
-  await dialog.getByRole("tab", { name: "When it's busy" }).click();
-  await dialog.getByRole("radio", { name: "Switch to Standard" }).click();
-  await expect(dialog.getByRole("radio", { name: "Switch to Standard" })).toBeChecked();
-  await page.keyboard.press("Escape");
-
-  const switchPrompt = unique("A windmill in the rain #fake:flex_busy");
-  await (await compose(page, { prompt: switchPrompt })).click();
-  await expect(images(page, switchPrompt)).toHaveCount(1, { timeout: 30_000 });
-  expect(ran(switchPrompt)).toEqual([
-    { speed: "flex", speed_used: "standard", logged: "standard", cost_usd: 0, estimate_min: 0.134 },
-  ]);
-  await expect(page.getByRole("banner")).toContainText(/Spent today\s*\$0\.00/);
 });
 
 test("Runs at once, set in the Limits panel, holds Google to that many at a time", async ({ page }) => {
