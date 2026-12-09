@@ -375,10 +375,19 @@ test("Add a key in the model picker asks before it leaves a painted edit", async
 const panelOf = (page: Page) => detail(page).getByRole("tabpanel", { name: "Edit" });
 const generateIn = (page: Page) => panelOf(page).getByRole("button", { name: /^Generate/ });
 
+/**
+ * OpenAI's fake key, with its mask model as the person's default. Nano Banana 3 takes a mask too
+ * and would be picked first with Google's key; these runs are about OpenAI's mask and Keep the rest.
+ */
+async function onOpenAi(page: Page, token: string) {
+  await api(page.request, token, "PUT", "/api/settings/keys/openai", { apiKey: FAKE_KEY });
+  await api(page.request, token, "PATCH", "/api/settings", { defaultModel: "openai:gpt-image-2.5-sunburst" });
+}
+
 /** An image with OpenAI's fake key added too, so models that take a mask are ready. Opened on Edit. */
 async function editable(page: Page, prompt: string): Promise<{ id: string; token: string }> {
   const token = await sessionToken(page.request);
-  await api(page.request, token, "PUT", "/api/settings/keys/openai", { apiKey: FAKE_KEY });
+  await onOpenAi(page, token);
   const id = await makeImage(page.request, token, prompt);
   await page.goto(`/assets?asset=${id}&tab=edit`);
   await expect(toolbar(page)).toBeVisible();
@@ -634,7 +643,7 @@ test("from a feed tile: a box and a stroke, the words, the price, and the new im
   page,
 }) => {
   const token = await sessionToken(page.request);
-  await api(page.request, token, "PUT", "/api/settings/keys/openai", { apiKey: FAKE_KEY });
+  await onOpenAi(page, token);
   const prompt = unique("a linen dress");
   // A portrait, so a mask with its width and height the wrong way round can't pass.
   const id = await makeImage(page.request, token, prompt, "3:4");
@@ -1134,7 +1143,7 @@ test("a turned photo the Edit tab can't read ahead is turned away by the server,
   page,
 }) => {
   const token = await sessionToken(page.request);
-  await api(page.request, token, "PUT", "/api/settings/keys/openai", { apiKey: FAKE_KEY });
+  await onOpenAi(page, token);
   await api(page.request, token, "PUT", "/api/settings/keys/google", { apiKey: FAKE_KEY });
   await page.goto("/assets");
   // Its tag sits past the first 128 KB, where the Edit tab stops reading.
