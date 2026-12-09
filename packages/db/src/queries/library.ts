@@ -382,7 +382,8 @@ function dropUnusedMasks(tx: Executor, deleted: AssetRow[]): AssetRow[] {
 /**
  * The files and thumbnails no remaining row uses, of the rows deleted. `alsoGone` are rows that
  * went with them (their masks), whose files count but which aren't reported as deleted. An edit's
- * stored model result and fix layer go with it, unless another row still names the same file.
+ * stored model result and fix layer go with it, and an image's SVG, unless another row still names
+ * the same file.
  */
 function orphansOf(db: Executor, deleted: AssetRow[], alsoGone: AssetRow[] = []): PurgeResult {
   const gone = [...deleted, ...alsoGone];
@@ -391,6 +392,7 @@ function orphansOf(db: Executor, deleted: AssetRow[], alsoGone: AssetRow[] = [])
     bytesByPath.set(row.path, row.bytes);
     if (row.resultPath) bytesByPath.set(row.resultPath, row.resultBytes ?? 0);
     if (row.fixesPath) bytesByPath.set(row.fixesPath, row.fixesBytes ?? 0);
+    if (row.svgPath) bytesByPath.set(row.svgPath, row.svgBytes ?? 0);
   }
   const hashes = new Set(gone.map((row) => row.sha256));
 
@@ -424,13 +426,14 @@ export function hashesInUse(db: Executor, hashes: readonly string[]): Set<string
 }
 
 /**
- * Which of these files a row still names: as its image, its stored model result or its fix layer.
+ * Which of these files a row still names: as its image, its stored model result, its fix layer or
+ * its SVG.
  * A file is only deleted once none does.
  */
 export function pathsInUse(db: Executor, paths: readonly string[]): Set<string> {
   const used = new Set<string>();
   for (const part of chunked([...new Set(paths)])) {
-    for (const column of [assets.path, assets.resultPath, assets.fixesPath]) {
+    for (const column of [assets.path, assets.resultPath, assets.fixesPath, assets.svgPath]) {
       for (const row of db.selectDistinct({ value: column }).from(assets).where(inArray(column, part)).all())
         if (row.value) used.add(row.value);
     }
