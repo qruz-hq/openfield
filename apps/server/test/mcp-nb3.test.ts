@@ -112,6 +112,32 @@ describe("upscale", () => {
   });
 });
 
+describe("upscale onto a canvas", () => {
+  test("a node that isn't there is refused before anything is spent", async () => {
+    const { s, c } = await ready();
+    const image = await upload(s);
+    const canvas = (await call(c, "create_canvas", { name: "Prints" })).json.canvasId as string;
+    const refused = await call(c, "upscale", { image, to: "2K", canvas, near: "n_nothing", confirmCost: 1 });
+    expect(refused.text).toBe("There's no node n_nothing on Prints. Call get_canvas for its node ids.");
+    expect(s.services.db.$client.query("SELECT count(*) AS n FROM job_sets").get()).toEqual({ n: 0 });
+  });
+
+  test("counts as changing a canvas too, so Ask on that asks", async () => {
+    const { s, c } = await ready();
+    const image = await upload(s);
+    const canvas = (await call(c, "create_canvas", { name: "Prints" })).json.canvasId as string;
+    await s.json("/api/settings", {
+      method: "PATCH",
+      body: { agentPermissions: { change_canvases: "ask" } },
+    });
+    const asked = await call(c, "upscale", { image, to: "2K", canvas, dryRun: true });
+    expect(asked.isError).toBe(true);
+    expect(asked.text).toContain("change a canvas");
+    // Without a canvas it's only making images.
+    expect((await call(c, "upscale", { image, to: "2K", dryRun: true })).isError).toBe(false);
+  });
+});
+
 describe("separate_layers on Nano Banana 3", () => {
   test("takes 3 to 6 layers with the background counted, and refuses the rest", async () => {
     const { s, c } = await ready();

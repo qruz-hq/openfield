@@ -98,6 +98,12 @@ describe("which actions a call is", () => {
     expect(actionsFor("import_canvas", { job: "x" })).toEqual(["read_canvases"]);
     expect(actionsFor("export_canvas", { canvas: "x" })).toEqual(["export_canvases"]);
     expect(actionsFor("export_canvas", { job: "x" })).toEqual(["read_canvases"]);
+    // An upscale put on a canvas changes it too.
+    expect(actionsFor("upscale", { image: "x", to: "2K" })).toEqual(["make_images"]);
+    expect(actionsFor("upscale", { image: "x", to: "2K", canvas: "x" })).toEqual([
+      "make_images",
+      "change_canvases",
+    ]);
   });
 
   test("the setting takes only known actions and Allow, Ask or Default", async () => {

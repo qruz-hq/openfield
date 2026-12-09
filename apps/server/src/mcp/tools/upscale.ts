@@ -9,11 +9,13 @@ import {
   upscaleSize,
   upscaleStep,
 } from "@openfield/core";
+import { getCanvas } from "@openfield/db";
 import { z } from "zod";
+import { readDocument } from "../../canvas/documents";
 import { upscaleRequest } from "../../routes/upscale";
 import { actorOf, canvasField, resolveCanvas } from "../canvas";
 import { approveSpend, checkSpend, priceOf, spendFields, spendMode } from "../guard";
-import { guarded, Refusal, reply, type ToolContext } from "../kit";
+import { explain, guarded, Refusal, reply, type ToolContext } from "../kit";
 import { IMAGE_REF_HINT, resolveImage } from "../refs";
 import { pickModel } from "../request";
 import { describeRun } from "../runs";
@@ -76,6 +78,12 @@ export function upscaleTools(server: McpServer, ctx: ToolContext): void {
         throw new Refusal(`${model.displayName} upscales to ${list(rules.tiers)}, not ${args.to}.`);
       }
       const canvas = args.canvas ? resolveCanvas(ctx, args.canvas) : undefined;
+      // Checked before anything is spent, so a wrong node never costs an upscale.
+      if (canvas && args.near && !nodeOn(ctx, canvas.id, args.near)) {
+        throw new Refusal(
+          `There's no node ${args.near} on ${canvas.name}. Call get_canvas for its node ids.`,
+        );
+      }
       const image = await resolveImage(ctx, args.image);
       // Too small, too large or already that size: said as the canvas node says it.
       const problem = upscaleProblem(model, args.to, { width: image.width, height: image.height });
@@ -114,17 +122,25 @@ export function upscaleTools(server: McpServer, ctx: ToolContext): void {
       await waitForRuns(ctx, [started.runId], args.wait ?? DEFAULT_WAIT_S, extra);
       const { summary, blocks } = await describeRun(ctx, started.runId, { previews: true });
       const made = summary.images[0]?.assetId;
-      const placed = canvas && made ? place(ctx, canvas.id, made, args.near) : undefined;
+      // The image is made and paid for: a canvas that refuses it only gets a note, never a refusal.
+      let placed: string | undefined;
+      let canvasNote: string | undefined;
+      if (canvas && made) {
+        try {
+          placed = place(ctx, canvas.id, made, args.near);
+        } catch (error) {
+          canvasNote = `The image is in the library, but it couldn't be added to ${canvas.name}: ${explain(error, (msg, data) => ctx.svc.logger.warn(msg, data))} Add it with edit_canvas.`;
+        }
+      } else if (canvas) {
+        canvasNote =
+          "Nothing was added to the canvas: the upscale isn't done yet. Call wait_for, then add it with edit_canvas.";
+      }
       return reply(
         {
           ...summary,
           upscaled: { from: size, to: args.to, size: out, ...(via && { via }) },
           ...(placed && { canvas: { canvasId: canvas!.id, nodeId: placed } }),
-          ...(canvas &&
-            !made && {
-              canvasNote:
-                "Nothing was added to the canvas: the upscale isn't done yet. Call wait_for, then add it with edit_canvas.",
-            }),
+          ...(canvasNote && { canvasNote }),
           price: priceOf(started.estimate),
         },
         blocks,
@@ -154,6 +170,12 @@ function upscaleModel(ctx: ToolContext, requested: string | undefined): ModelKey
     );
   }
   return model.key;
+}
+
+/** Whether the canvas has this node. */
+function nodeOn(ctx: ToolContext, canvasId: string, nodeId: string): boolean {
+  const row = getCanvas(ctx.svc.db, canvasId);
+  return !!row && readDocument(row.graph).nodes.some((n) => n.id === nodeId);
 }
 
 /** Adds the new image to the canvas as an Upload node, next to `near` when given. */
