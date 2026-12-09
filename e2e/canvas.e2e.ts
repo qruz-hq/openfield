@@ -1392,8 +1392,11 @@ test("an Edit node runs its painted mask on OpenAI, shows what it made, and Keep
 }) => {
   const token = await sessionToken(request);
   const home = await libraryRoot(request, token);
-  // OpenAI's fake key too, so the node starts on a model that takes the mask itself.
+  // OpenAI's fake key too, with its mask model as the default: Nano Banana 3 takes a mask and is
+  // the default edit model otherwise, and this run is about OpenAI's mask and Keep the rest.
+  const { defaultModel } = await api<{ defaultModel: string | null }>(request, token, "GET", "/api/settings");
   await api(request, token, "PUT", "/api/settings/keys/openai", { apiKey: FAKE_KEY });
+  await api(request, token, "PATCH", "/api/settings", { defaultModel: "openai:gpt-image-2.5-sunburst" });
   try {
     const photo = await makeImage(request, token, "a blue door in a white wall", "3:4");
     const { id, aliases } = await canvasOf(request, "Front door", [
@@ -1504,6 +1507,7 @@ test("an Edit node runs its painted mask on OpenAI, shows what it made, and Keep
     expect(JSON.parse(second!.request_json).mask).toMatchObject({ composite: false });
     expect(JSON.parse(second!.op_params)).toMatchObject({ edit: { composite: { applied: false } } });
   } finally {
+    await api(request, token, "PATCH", "/api/settings", { defaultModel });
     await request.delete("/api/settings/keys/openai", { headers: { [SESSION_HEADER]: token } });
   }
 });
