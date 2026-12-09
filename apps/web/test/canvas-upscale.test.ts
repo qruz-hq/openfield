@@ -62,7 +62,13 @@ describe("the Upscale node's price", () => {
     expect(price?.note).toContain("3000 × 4000 to ");
     expect(price?.note).not.toContain("3,000");
     expect(price?.note).toContain("1024 × 1024 to ");
-    expect(price?.note).toContain("the smaller ones run in two steps");
+    // One small image: said as one.
+    expect(price?.note).toContain("8K needs a 2K image, so the smaller one runs in two steps.");
+    const two = upscalePrice(nb3, "8K", [...images, { width: 1024, height: 768 }], total);
+    expect(two?.note).toContain("8K needs a 2K image, so the smaller ones run in two steps.");
+    // Too many to list: the steps are still said, counted the same way.
+    const many = upscalePrice(nb3, "8K", [images[0]!, images[1]!, images[1]!, images[1]!, images[1]!], total);
+    expect(many?.note).toBe("8K needs a 2K image, so the smaller one runs in two steps.");
   });
 
   test("several images whose sizes aren't known yet list none", () => {

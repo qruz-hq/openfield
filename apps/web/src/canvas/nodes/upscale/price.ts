@@ -85,8 +85,10 @@ function manyPrice(
     { label: t("canvas.nodes.upscale.price.many", { tier, count: images.length }), value: total },
   ];
   const known = images.filter((image): image is PixelSize => !!image);
-  const via = known.map((image) => upscaleStep(rules, tier, image)).find(Boolean);
-  const steps = { to: tier, via: via ?? "" };
+  const vias = known.map((image) => upscaleStep(rules, tier, image)).filter(Boolean);
+  const via = vias[0];
+  // How many go through the smaller tier first: "the smaller one runs", or "ones run".
+  const steps = { to: tier, via: via ?? "", small: vias.length };
   if (known.length === images.length && known.length <= LISTED) {
     const sizes = known
       .map((image) => t("canvas.nodes.upscale.price.size", sizeValues(rules, tier, image)))

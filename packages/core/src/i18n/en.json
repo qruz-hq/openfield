@@ -1971,8 +1971,8 @@
           "noteSteps": "{fromWidth} × {fromHeight} to {width} × {height}. {to} needs a {via} image, so this runs in two steps.",
           "size": "{fromWidth} × {fromHeight} to {width} × {height}",
           "noteMany": "{sizes}.",
-          "noteManySteps": "{sizes}. {to} needs a {via} image, so the smaller ones run in two steps.",
-          "stepsMany": "{to} needs a {via} image, so the smaller ones run in two steps."
+          "noteManySteps": "{sizes}. {to} needs a {via} image, so {small, plural, one {the smaller one runs} other {the smaller ones run}} in two steps.",
+          "stepsMany": "{to} needs a {via} image, so {small, plural, one {the smaller one runs} other {the smaller ones run}} in two steps."
         }
       }
     },
