@@ -237,7 +237,7 @@ export function geminiCapabilities(opts: GeminiCapabilityOptions): Capabilities 
       ...opts.unsupported,
     },
     unsupportedParamPolicy: "drop-with-warning",
-    ...((opts.marks || nb3) && { marks: { kinds: [...MARK_KINDS], max: MARKS_MAX } }),
+    ...((opts.marks || nb3) && { marks: { kinds: [...MARK_KINDS], max: MARKS_MAX, drawn: true } }),
     ...(nb3 && { layers: NB3_LAYERS, maskEdit: NB3_MASK_EDIT, upscale: NB3_UPSCALE }),
   };
 }

@@ -3,6 +3,7 @@ import { type Ref, useCallback, useEffect, useImperativeHandle, useRef, useState
 import { useAssetDetail } from "../../api/hooks/library";
 import { thumbAt } from "../format";
 import { Media, type MediaHandle, type MediaInset } from "../media";
+import { SvgPill } from "../svg-pill";
 import { BrushOptions, EditToolbar, ShapeOptions, ZoomControl } from "./chrome";
 import {
   AfterLayer,
@@ -22,6 +23,7 @@ import { usePaintSurface, useSpaceHeld } from "./paint-surface";
 import { tooLargeToMask } from "./plan";
 import { GeneratingLabel, ResultsStrip } from "./results";
 import type { EditRunner } from "./runner";
+import { useMaskEditBlock } from "./see-through";
 import { useEditSession } from "./session";
 import { ModeSwitch, SketchHint, SketchToolbar } from "./sketch-chrome";
 import { useSketchSurface } from "./sketch-surface";
@@ -59,20 +61,33 @@ interface ImageMediaProps {
   /** The Edit tab's runs: the results strip and the Generating label show them. */
   runner: EditRunner;
   onZoomedChange: (zoomed: boolean) => void;
+  /** It has a layered SVG beside it: the pill on its corner says so (design 5tLc9NpJLx). */
+  svg?: boolean;
   ref?: Ref<ImageMediaHandle>;
 }
 
-export function ImageMedia({ item, expanded, label, editing, runner, onZoomedChange, ref }: ImageMediaProps) {
+export function ImageMedia({
+  item,
+  expanded,
+  label,
+  editing,
+  runner,
+  onZoomedChange,
+  svg = false,
+  ref,
+}: ImageMediaProps) {
   const media = useRef<MediaHandle>(null);
   const [zoom, setZoom] = useState(0);
   const tool = useEditSession((s) => s.tool);
   const sketchTool = useEditSession((s) => s.sketchTool);
   const picking = useEditSession((s) => s.selectedMark !== null);
   // Sketch & point in place of the mask, for a model that reads marks.
-  const { model, sketch } = useEditModel();
+  const { model, sketch } = useEditModel(item);
   const spaceHeld = useSpaceHeld(editing);
   const turned = useTurnedPhoto(item, editing);
   const tooLarge = tooLargeToMask(item);
+  // The picked model can't change painted areas on this image: its brush options rest (LoTKArL864).
+  const blocked = useMaskEditBlock(item, editing ? model : undefined, sketch) !== null;
   // The browser draws a photo stored on its side upright, so its box is the other way round from
   // the stored size. An upload is the only kind that can be.
   const sideways = useShownSideways(item, editing || item.kind === "uploaded");
@@ -232,6 +247,8 @@ export function ImageMedia({ item, expanded, label, editing, runner, onZoomedCha
             )
           ) : editing && runner.busy ? (
             <GeneratingLabel />
+          ) : svg && !editing ? (
+            <SvgPill />
           ) : null
         }
       >
@@ -295,7 +312,7 @@ export function ImageMedia({ item, expanded, label, editing, runner, onZoomedCha
           ) : (
             <>
               {resting ? null : tool === "brush" || tool === "eraser" ? (
-                <BrushOptions />
+                <BrushOptions hardness={!model?.capabilities.maskEdit} resting={blocked} />
               ) : tool === "lasso" || tool === "rect" ? (
                 <ShapeOptions tool={tool} />
               ) : null}

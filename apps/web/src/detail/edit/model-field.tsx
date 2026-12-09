@@ -62,24 +62,33 @@ export function ModelField({
   // A model without a mask input runs over the whole image (§0.9), so the field says what happens.
   // One that reads marks says Sketch & point is the precise way (design yf6ZmcvOWm).
   const whole = selected && !sketch && !selected.capabilities.ops.inpaint;
+  // A model that takes the mask itself says how its edge reads (design aMaFbeNbi1); one that reads
+  // marks off the picture, that a little of their ink can stay (pGwqczZsIR).
+  const own = !selected
+    ? undefined
+    : sketch
+      ? selected.capabilities.marks?.drawn && t("edit.model.drawn")
+      : selected.capabilities.maskEdit && t("edit.keep.paintNote");
   return (
     // Image edit / Model field: the field, then the note, 6 apart.
     <div inert={resting} className={cn("flex w-full shrink-0 flex-col gap-6", resting && "opacity-45")}>
       <Field label={t("edit.model.label")} labelClassName={labelClassName} className="px-2 py-4">
         <ModelPicker models={models} selected={selected} base={base} onPick={onPick} />
       </Field>
-      {whole ? (
+      {whole || own ? (
         <div className="flex w-full items-center gap-6 px-2">
           <Info size={12} aria-hidden className="shrink-0 text-text-tertiary" />
           <p className="min-w-0 flex-1 text-caption text-text-tertiary">
-            {t(
-              composite
-                ? selected.capabilities.marks
-                  ? "edit.model.wholeKeptSketch"
-                  : "edit.model.wholeKept"
-                : "edit.model.wholeNotKept",
-              { model: selected.displayName },
-            )}
+            {whole
+              ? t(
+                  composite
+                    ? selected.capabilities.marks
+                      ? "edit.model.wholeKeptSketch"
+                      : "edit.model.wholeKept"
+                    : "edit.model.wholeNotKept",
+                  { model: selected.displayName },
+                )
+              : own}
           </p>
         </div>
       ) : null}

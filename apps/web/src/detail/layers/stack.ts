@@ -17,6 +17,7 @@ import {
   t,
 } from "@openfield/core";
 import { chosenLayers, estimate, layerOutputs, priceFor } from "@openfield/providers/manifest";
+import { tightCost } from "../../lib/cost";
 
 // A layer stack as the Layers tab shows it, and what it sends back. The server lists a stack bottom
 // up with the base first; the tab lists it top first with the base pinned at the bottom, the way
@@ -153,6 +154,11 @@ export interface Pricing {
   /** The most layers, besides the base. */
   most: number;
   atMost: string;
+  /**
+   * A model whose layer count takes in the background (layers.countsBase, Nano Banana 3): each
+   * layer's rate, what thinking and the image sent add, and the whole split for the count asked.
+   */
+  counted?: { each: string; extra: string | null; count: number; total: string };
 }
 
 /**
@@ -189,11 +195,30 @@ export function pricingOf(
     formatRate(low, cost.currency) === formatRate(high, cost.currency)
       ? formatRate(low, cost.currency)
       : t("cost.range", { min: formatRate(low, cost.currency), max: formatRate(high, cost.currency) });
+  const counted =
+    model.capabilities.layers?.countsBase && most !== undefined ? countedOf(cost, most) : undefined;
   return {
     estimate: cost,
     rate,
     input: input > 0 ? formatRate(input, cost.currency) : null,
     most: outputs.max - 1,
     atMost: t("layers.price.atMost", { cost: formatPrice(cost.max, cost.currency) }),
+    ...(counted && { counted }),
+  };
+}
+
+/** The price box's rows for a count with the background in it, from the estimate's own parts. */
+function countedOf(cost: CostEstimate, count: number): Pricing["counted"] {
+  const images = cost.breakdown?.find((part) => part.part === "images");
+  if (!images?.count) return undefined;
+  // Everything but the layers themselves: the image sent in and the model's thinking.
+  const rest = (cost.breakdown ?? []).filter((part) => part.part !== "images");
+  const min = rest.reduce((sum, part) => sum + part.min, 0);
+  const max = rest.reduce((sum, part) => sum + part.max, 0);
+  return {
+    each: formatRate(images.max / images.count, cost.currency),
+    extra: max > 0 ? (tightCost({ ...cost, min, max }) ?? null) : null,
+    count,
+    total: tightCost(cost) ?? "",
   };
 }

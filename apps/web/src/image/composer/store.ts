@@ -3,6 +3,7 @@ import type { ComposerValues } from "@openfield/providers/manifest";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { safeStorage } from "../../lib/storage";
+import type { RequestChoices } from "./advanced";
 
 // What the person has set up in the composer. Submitting never clears it, and it survives a
 // reload (§3.1). Unset values mean "the model's own default".
@@ -66,12 +67,17 @@ export interface ComposerState extends ComposerValues, ReferenceSlice {
    * and back keeps them.
    */
   providerOptions: Partial<Record<ModelKey, Record<string, unknown>>>;
+  /** Advanced's background and file format, by model like providerOptions. */
+  requestChoices: Partial<Record<ModelKey, RequestChoices>>;
   setPrompt: (prompt: string) => void;
   setBatch: (batch: number) => void;
   setValues: (values: ComposerValues) => void;
   /** Switch model with the values already carried or clamped for it. */
   switchModel: (model: ModelKey | null, values: ComposerValues, batch: number) => void;
   setProviderOption: (model: ModelKey, field: string, value: unknown) => void;
+  setRequestChoices: (model: ModelKey, choices: RequestChoices) => void;
+  /** Advanced's Reset all: the model's own fields back to their defaults, except those in `keep`. */
+  resetAdvanced: (model: ModelKey, keep: readonly string[]) => void;
 }
 
 export const useComposer = create<ComposerState>()(
@@ -81,6 +87,7 @@ export const useComposer = create<ComposerState>()(
       model: null,
       batch: 1,
       providerOptions: {},
+      requestChoices: {},
       ...referenceSlice(set),
       setPrompt: (prompt) => set({ prompt }),
       setBatch: (batch) => set({ batch }),
@@ -94,6 +101,17 @@ export const useComposer = create<ComposerState>()(
             [model]: { ...state.providerOptions[model], [field]: value },
           },
         })),
+      setRequestChoices: (model, choices) =>
+        set((state) => ({ requestChoices: { ...state.requestChoices, [model]: choices } })),
+      resetAdvanced: (model, keep) =>
+        set((state) => {
+          const own = state.providerOptions[model] ?? {};
+          const kept = Object.fromEntries(Object.entries(own).filter(([field]) => keep.includes(field)));
+          return {
+            providerOptions: { ...state.providerOptions, [model]: kept },
+            requestChoices: { ...state.requestChoices, [model]: {} },
+          };
+        }),
     }),
     {
       name: "openfield.composer",
@@ -101,7 +119,7 @@ export const useComposer = create<ComposerState>()(
       version: 1,
       // Half a second after the last change, not on every keystroke.
       storage: safeStorage({ debounceMs: 500 }),
-      partialize: ({ prompt, model, batch, aspect, resolution, quality, providerOptions }) => ({
+      partialize: ({
         prompt,
         model,
         batch,
@@ -109,6 +127,16 @@ export const useComposer = create<ComposerState>()(
         resolution,
         quality,
         providerOptions,
+        requestChoices,
+      }) => ({
+        prompt,
+        model,
+        batch,
+        aspect,
+        resolution,
+        quality,
+        providerOptions,
+        requestChoices,
       }),
     },
   ),

@@ -4,12 +4,14 @@ import {
   type Asset,
   type AssetListItem,
   aspectRatioSchema,
+  backgroundSchema,
   DETAIL_PREVIEW_EDGE,
   formatDate,
   formatLocale,
   localDayKey,
   type ModelKey,
   modelKeySchema,
+  type NormalizedRequest,
   type PixelSize,
   type ResolutionTier,
   resolutionTierSchema,
@@ -104,6 +106,7 @@ const EXTENSIONS: Record<string, string> = {
   "image/webp": "webp",
   "image/avif": "avif",
   "image/gif": "gif",
+  "image/svg+xml": "svg",
   "image/heic": "heic",
   "image/heif": "heif",
   "video/mp4": "mp4",
@@ -148,6 +151,12 @@ export interface FrozenSettings {
   speedRequested?: SpeedId;
   /** A video run's own settings, for Reuse and Recreate's estimate. */
   video?: VideoRequest;
+  /**
+   * Its model's own options and background, which Recreate sends again: an SVG run makes an SVG
+   * again, a transparent one stays see-through, and each is priced that way.
+   */
+  providerOptions?: Record<string, unknown>;
+  background?: NormalizedRequest["background"];
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -174,6 +183,10 @@ export function frozenSettings(params: Record<string, unknown> | null | undefine
   if (requested.success) out.speedRequested = requested.data;
   const video = videoRequestSchema.safeParse(params.video);
   if (video.success && Object.keys(video.data).length) out.video = video.data;
+  if (isRecord(params.providerOptions) && Object.keys(params.providerOptions).length)
+    out.providerOptions = params.providerOptions;
+  const background = backgroundSchema.safeParse(params.background);
+  if (background.success) out.background = background.data;
 
   const size = params.size;
   if (isRecord(size)) {

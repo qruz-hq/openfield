@@ -32,6 +32,27 @@ export async function downloadOriginal(
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
+/**
+ * Download SVG: the layered SVG made with the image (GET /files/svg/:id), saved under the image's
+ * own name. Only ever saved, never shown in the app: it can hold fonts, filters and scripts.
+ */
+export async function downloadSvg(
+  asset: Pick<AssetListItem, "id" | "createdAt" | "modelId">,
+  trashed: boolean,
+): Promise<void> {
+  const res = await rawFetch(`/files/svg/${asset.id}${trashed ? "?trash=1" : ""}`);
+  if (!res.ok) throw await toApiError(res);
+  // As bytes, so nothing reads it as a picture on the way to the file.
+  const url = URL.createObjectURL(new Blob([await res.arrayBuffer()], { type: "application/octet-stream" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = downloadName({ ...asset, mime: "image/svg+xml" });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
 async function toPng(blob: Blob): Promise<Blob> {
   if (blob.type === "image/png") return blob;
   const bitmap = await createImageBitmap(blob);

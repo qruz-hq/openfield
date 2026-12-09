@@ -5,8 +5,11 @@ import {
   isTerminalState,
   type JobSetWithJobs,
   MASK_MAX_PIXELS,
+  type MaskEditProblem,
   type ModelKey,
   type ModelListItem,
+  maskEditProblem,
+  type PixelSize,
   type ProviderSummary,
   t,
 } from "@openfield/core";
@@ -20,17 +23,25 @@ import type { EditMode } from "./session";
  * The model an edit runs on: the one picked, while it can still edit; else the default model when
  * it takes a mask; else the first ready model that takes one; else the first ready one that redraws
  * the whole image (design 3eiWurzdNj, only a Google key). A company that's early is never picked
- * for the person, as in the composer.
+ * for the person, as in the composer. Unpicked, a model whose own rules turn this image away
+ * (Nano Banana 3 on a small photo) gives way to one that takes it; with none, it stays and says why.
  */
 export function pickEditModel(
   models: readonly ModelListItem[],
   picked: ModelKey | null,
   preferred: ModelKey | null | undefined,
   providers?: readonly Pick<ProviderSummary, "id" | "meta">[],
+  image?: PixelSize,
 ): ModelListItem | undefined {
   const { masked, whole } = modelsForEdit(models);
   const chosen = picked ? [...masked, ...whole].find((m) => m.key === picked) : undefined;
-  return chosen ?? defaultEditModel(models, preferred, (m) => m.ready && !isEarly(providers, m.providerId));
+  if (chosen) return chosen;
+  const usable = (m: ModelListItem) => m.ready && !isEarly(providers, m.providerId);
+  const fitting = image ? models.filter((m) => maskEditBlock(m, image) === null) : undefined;
+  return (
+    (fitting && defaultEditModel(fitting, preferred, usable, false)) ??
+    defaultEditModel(models, preferred, usable)
+  );
 }
 
 /**
@@ -48,6 +59,50 @@ export function anyEditReady(models: readonly ModelListItem[]): boolean {
  */
 export const tooLargeToMask = (image: { width: number; height: number }) =>
   image.width * image.height > MASK_MAX_PIXELS;
+
+/** Why the picked model can't change painted areas on this image (Image too large, LoTKArL864). */
+export interface MaskEditBlock {
+  problem: MaskEditProblem;
+  title: string;
+  body: string;
+  /** "This image is 4096 × 5464.", under the size fields. */
+  size: string;
+}
+
+/**
+ * A model that takes the mask itself checks the image against its own rules (capabilities.maskEdit)
+ * as the server will, so Paint area says why before anything is painted. Null when it can, or when
+ * the model has no such rules. `seeThrough`: whether the image has see-through pixels, once known.
+ */
+export function maskEditBlock(
+  model: Pick<ModelListItem, "displayName" | "capabilities"> | undefined,
+  image: PixelSize,
+  seeThrough = false,
+): MaskEditBlock | null {
+  const rules = model?.capabilities.ops.inpaint ? model.capabilities.maskEdit : undefined;
+  if (!model || !rules) return null;
+  const problem = maskEditProblem(rules, image, seeThrough);
+  if (!problem) return null;
+  // Pixels read as they're written, 4096 × 5464, never grouped like a count.
+  const size = { width: String(image.width), height: String(image.height) };
+  const sketch = model.capabilities.marks ? "yes" : "no";
+  const side = String(Math.floor(Math.sqrt(rules.maxPixels)));
+  const values = {
+    model: model.displayName,
+    sketch,
+    ...size,
+    megapixels: Math.round(rules.maxPixels / 1_000_000),
+    side,
+    min: String(rules.minSide),
+    ratio: rules.maxRatio,
+  };
+  return {
+    problem,
+    title: t(`edit.maskEdit.${problem}.title`, values),
+    body: t(`edit.maskEdit.${problem}.body`, values),
+    size: t("edit.maskEdit.size", size),
+  };
+}
 
 const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
 

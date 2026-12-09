@@ -4,6 +4,8 @@ import {
   formatBytes,
   type GenerateRequest,
   type ModelManifest,
+  maskEditProblem,
+  maskEditProblemText,
   type Op,
   type PixelSize,
   type ReferenceInput,
@@ -125,37 +127,22 @@ export async function requireMaskEditInput(
     hasMarks: Boolean(req.marks?.length),
   });
   if (!rules || op !== "inpaint") return;
-  const model = manifest.displayName;
-  const { width, height } = base;
-  const refuse = (message: string, userMessage: string) =>
-    new ApiFailure(400, "bad_request", message, { field: "base", userMessage });
-  if (width * height > rules.maxPixels) {
-    const side = Math.floor(Math.sqrt(rules.maxPixels));
-    throw refuse(
-      `${width}x${height} is over ${rules.maxPixels} pixels`,
-      t("errors.maskEditTooBig", {
-        model,
-        maxWidth: String(side),
-        maxHeight: String(side),
-        ...px(width, height),
-      }),
-    );
-  }
-  if (Math.min(width, height) < rules.minSide) {
-    throw refuse(
-      `${width}x${height} is under ${rules.minSide} on a side`,
-      t("errors.maskEditTooSmall", { model, min: String(rules.minSide), ...px(width, height) }),
-    );
-  }
-  if (Math.max(width, height) / Math.max(1, Math.min(width, height)) > rules.maxRatio) {
-    throw refuse(
-      `${width}x${height} is over ${rules.maxRatio}:1`,
-      t("errors.maskEditShape", { model, ratio: rules.maxRatio }),
-    );
-  }
-  if (rules.opaque && base.mime !== "image/jpeg" && !(await isOpaque(deps.ingest.fileOf(base.path)))) {
-    throw refuse(`${base.id} has transparency`, t("errors.maskEditTransparent", { model }));
-  }
+  // The size first: reading the pixels for transparency is only worth it on a base that fits.
+  const problem =
+    maskEditProblem(rules, base) ??
+    (rules.opaque && base.mime !== "image/jpeg" && !(await isOpaque(deps.ingest.fileOf(base.path)))
+      ? "transparent"
+      : null);
+  if (!problem) return;
+  throw new ApiFailure(
+    400,
+    "bad_request",
+    `${base.id} (${base.width}x${base.height}) can't take a mask: ${problem}`,
+    {
+      field: "base",
+      userMessage: maskEditProblemText(problem, rules, manifest.displayName, base),
+    },
+  );
 }
 
 /** Sizes as written on the design ("4096 × 5464"), not grouped like counts. */

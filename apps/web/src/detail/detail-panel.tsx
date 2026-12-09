@@ -39,10 +39,12 @@ import {
   Copy,
   Download,
   Ellipsis,
+  FileCode2,
   Folder as FolderIcon,
   FolderInput,
   Heart,
   Image as ImageIcon,
+  Info,
   Pencil,
   PencilLine,
   RefreshCw,
@@ -87,6 +89,12 @@ export interface DetailActions {
   onDelete: () => void;
   onRestore: () => void;
   onDeleteForGood: () => void;
+  /** Upscale, beside Edit, on an image a model with a key can make bigger (design 2qyvgfDQga). */
+  upscale?: ReactNode;
+  /** No Recreate: an upscaled image is made again from its own source (design KVEjVLrYwK). */
+  noRecreate?: boolean;
+  /** Download SVG, on an image made with a layered SVG beside it (design 5tLc9NpJLx). */
+  onDownloadSvg?: (() => void) | undefined;
 }
 
 /** The Speed row's inputs: the speed it ran at and the one the company's settings asked for. */
@@ -142,6 +150,12 @@ interface DetailPanelProps {
    * Size and Cost, and the layer's own footer.
    */
   layer?: { from: ReactNode; format: string; cost?: string; onUseAsReference: () => void } | undefined;
+  /** A line above the blocks about what this image is: an SVG copy, or where an upscale came from. */
+  note?: string | undefined;
+  /** An upscaled image: no Prompt, "Made with" in Model's place, and its tier beside its size. */
+  upscaled?: { madeWith: string; tier: string } | undefined;
+  /** "PNG + SVG (2.7 MB)": the files it has, when there's more than one. */
+  files?: string | undefined;
 }
 
 export function DetailPanel({
@@ -166,6 +180,9 @@ export function DetailPanel({
   tabs,
   layersSection,
   layer,
+  note,
+  upscaled,
+  files,
 }: DetailPanelProps) {
   // A photo uploaded as it is has no words to show (design epAPf9QTJL): Details says where it came from.
   const uploadedOnly = asset.kind === "uploaded" && !prompt.trim();
@@ -185,9 +202,10 @@ export function DetailPanel({
     <>
       {/* The blocks scroll when an open prompt is long, so the footer stays put. */}
       <div className="flex min-h-0 w-full flex-1 flex-col gap-12 overflow-y-auto">
+        {note ? <InfoNote text={note} /> : null}
         {layer ? (
           layer.from
-        ) : editedFrom ? (
+        ) : upscaled ? null : editedFrom ? (
           <EditedFromSection
             id={id}
             from={editedFrom.from}
@@ -214,6 +232,8 @@ export function DetailPanel({
           video={video}
           cost={layer ? layer.cost : cost}
           format={layer?.format}
+          upscaled={upscaled}
+          files={files}
         />
         {loadFailed ? (
           <div className="flex w-full items-center justify-between gap-8 px-12">
@@ -270,6 +290,19 @@ export function DetailPanel({
         ) : null}
       </Surface>
     </Tabs>
+  );
+}
+
+/**
+ * Detail / Note (design 5tLc9NpJLx, KVEjVLrYwK): an info icon and a line about what this image is,
+ * above the blocks. Long lines wrap, so it's at least 40 high rather than exactly.
+ */
+function InfoNote({ text }: { text: string }) {
+  return (
+    <div className="flex min-h-40 w-full shrink-0 items-center gap-10 rounded-10 bg-elevated px-16 py-10 inset-ring inset-ring-border">
+      <Info size={16} aria-hidden className="shrink-0 text-text-secondary" />
+      <p className="min-w-0 flex-1 text-small text-text-primary">{text}</p>
+    </div>
   );
 }
 
@@ -529,6 +562,8 @@ function DetailsSection({
   video,
   cost,
   format,
+  upscaled,
+  files,
 }: {
   asset: DetailPanelProps["asset"];
   folders: readonly Folder[] | undefined;
@@ -538,6 +573,8 @@ function DetailsSection({
   cost?: string | undefined;
   /** A layer's Size row names its file type, and its Details stop at Cost (design lyJVqwC6sG). */
   format?: string | undefined;
+  upscaled?: DetailPanelProps["upscaled"];
+  files?: string | undefined;
 }) {
   const speedName = useSpeedName();
   const providerId = asset.providerId;
@@ -567,13 +604,16 @@ function DetailsSection({
         {asset.kind === "uploaded" && !modelName ? (
           <KeyValueRow label={t("assets.detail.source")} value={t("assets.detail.uploaded")} />
         ) : null}
-        {modelName ? (
+        {upscaled ? (
+          <KeyValueRow label={t("assets.detail.madeWith")} value={upscaled.madeWith} />
+        ) : modelName ? (
           <KeyValueRow
             label={t("assets.detail.model")}
             value={modelName}
             glyph={logo ? <ProviderLogo provider={logo} /> : undefined}
           />
         ) : null}
+        {files ? <KeyValueRow label={t("assets.detail.files")} value={files} /> : null}
         {speedValue ? <KeyValueRow label={t("assets.detail.speed")} value={speedValue} /> : null}
         {video?.seconds !== undefined ? (
           <KeyValueRow
@@ -596,7 +636,13 @@ function DetailsSection({
                 })
               : format
                 ? t("layers.from.size", { width: asset.width, height: asset.height, format })
-                : t("assets.detail.sizeValue", { width: asset.width, height: asset.height })
+                : upscaled
+                  ? t("upscale.sizeTier", {
+                      width: String(asset.width),
+                      height: String(asset.height),
+                      tier: upscaled.tier,
+                    })
+                  : t("assets.detail.sizeValue", { width: asset.width, height: asset.height })
           }
           mono
         />
@@ -706,23 +752,26 @@ function LibraryActions({
     <div className="flex w-full shrink-0 flex-col gap-8">
       {/* Recreate row: Recreate, and Edit beside it, which stays on even when Recreate can't. */}
       <div className="flex w-full gap-8">
-        <Hint content={recreateHint}>
-          <Button
-            icon={RefreshCw}
-            price={actions.canReplay ? actions.recreatePrice : undefined}
-            loading={actions.recreating}
-            aria-disabled={!actions.canReplay || undefined}
-            onClick={actions.canReplay ? actions.onRecreate : undefined}
-            className={cn("min-w-0 flex-1", !actions.canReplay && "cursor-default opacity-40")}
-          >
-            {t("assets.detail.recreate")}
-          </Button>
-        </Hint>
+        {actions.noRecreate ? null : (
+          <Hint content={recreateHint}>
+            <Button
+              icon={RefreshCw}
+              price={actions.canReplay ? actions.recreatePrice : undefined}
+              loading={actions.recreating}
+              aria-disabled={!actions.canReplay || undefined}
+              onClick={actions.canReplay ? actions.onRecreate : undefined}
+              className={cn("min-w-0 flex-1", !actions.canReplay && "cursor-default opacity-40")}
+            >
+              {t("assets.detail.recreate")}
+            </Button>
+          </Hint>
+        )}
         {actions.onEdit ? (
           <Button variant="secondary" size="l" icon={Brush} onClick={actions.onEdit}>
             {t("assets.detail.edit")}
           </Button>
         ) : null}
+        {actions.upscale}
       </div>
       <div className="flex w-full gap-8">
         <Hint content={replayHint}>
@@ -743,9 +792,21 @@ function LibraryActions({
           </Button>
         ) : null}
       </div>
+      {/* An SVG beside the image gets its own row, and Download names the PNG (5tLc9NpJLx). */}
+      {actions.onDownloadSvg ? (
+        <Button
+          variant="secondary"
+          size="l"
+          icon={FileCode2}
+          onClick={actions.onDownloadSvg}
+          className="w-full"
+        >
+          {t("svg.download")}
+        </Button>
+      ) : null}
       <div className="flex w-full gap-8">
         <Button variant="secondary" size="l" icon={Download} onClick={actions.onDownload} className="flex-1">
-          {t("assets.detail.download")}
+          {t(actions.onDownloadSvg ? "svg.downloadPng" : "assets.detail.download")}
         </Button>
         <Tooltip content={favouriteLabel} shortcut="F">
           <IconButton

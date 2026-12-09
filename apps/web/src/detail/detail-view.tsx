@@ -2,6 +2,8 @@ import "./detail.css";
 import {
   type AssetDetailResponse,
   type AssetListItem,
+  formatBytes,
+  formatPrice,
   type JobSetWithJobs,
   type LibraryQuery,
   type ModelListItem,
@@ -52,6 +54,7 @@ import { useReturnFocus } from "../lib/return-focus";
 import {
   copyImage,
   downloadOriginal,
+  downloadSvg,
   focusPromptSoon,
   focusVideoPromptSoon,
   reuseSettings,
@@ -91,6 +94,9 @@ import {
   stepNext,
   stepPrevious,
 } from "./stepping";
+import { upscaleChoices, upscaledInfo, upscaleModel } from "./upscale";
+import { UpscaleButton } from "./upscale-button";
+import { useUpscaleRun } from "./upscale-run";
 import {
   closeDetailView,
   type DetailTab,
@@ -100,6 +106,15 @@ import {
   useDetail,
 } from "./use-detail";
 import { VideoMedia, type VideoMediaHandle } from "./video-media";
+
+/** A library image's model, by name, as its own Info names it. */
+const modelNameOf = (
+  models: readonly ModelListItem[] | undefined,
+  asset: { providerId: string | null; modelId: string | null },
+) =>
+  models?.find((m) => m.providerId === asset.providerId && m.modelId === asset.modelId)?.displayName ??
+  asset.modelId ??
+  undefined;
 
 // The detail view (§4.0, design x7y6U): the image large on its blurred copy, the Info panel on the
 // right, and Previous and Next through the list it was opened from. It's a modal dialog over the
@@ -176,6 +191,21 @@ function DetailContent({
   const leaving = useEditSession((s) => s.leaving !== null);
   // The Edit tab's runs, held here so one carries on while Info is open.
   const runner = useEditRunner();
+  // Upscale's own run. Done, it opens the new image on Info while this one is still shown; from
+  // anywhere else a toast offers it.
+  const shownId = useRef(id);
+  shownId.current = id;
+  const upscaleRun = useUpscaleRun((source, upscaled, tier) => {
+    if (shownId.current === source)
+      leaveEdit(() => {
+        setPending(null);
+        show(upscaled);
+      });
+    else
+      notify(t("upscale.done", { tier }), {
+        action: { label: t("actions.show"), onClick: () => show(upscaled) },
+      });
+  });
   const { reset: resetRunner, adopt: adoptRun } = runner;
   // Edit again's run, carried over to the original it opens: stepping there forgets the runner's.
   const restoring = useRef<{ forId: string; run: JobSetWithJobs } | null>(null);
@@ -368,7 +398,25 @@ function DetailContent({
       : undefined;
   const prompt = jobSet?.promptOriginal ?? data?.asset.prompt ?? item.prompt;
   const modelName = model?.displayName ?? item.modelId ?? undefined;
-  const title = (layersTab.isLayer ? layerOf(data?.asset)?.name : undefined) ?? titleOf(prompt, modelName);
+  // An upscaled image says where it came from, titled after it with its tier (design KVEjVLrYwK).
+  const source = data?.lineage.ancestors[0];
+  const upscaled =
+    data && !isVideo
+      ? upscaledInfo(
+          data.asset,
+          source && source.id === data.asset.parentAssetId
+            ? { title: titleOf(source.prompt, modelNameOf(allModels, source)) }
+            : null,
+          titleOf(prompt, modelName),
+          modelName,
+        )
+      : null;
+  const title =
+    (layersTab.isLayer ? layerOf(data?.asset)?.name : undefined) ??
+    upscaled?.title ??
+    titleOf(prompt, modelName);
+  // A layered SVG made beside the image (design 5tLc9NpJLx): a note, its files and its own download.
+  const svgBytes = !isVideo ? data?.asset.svgBytes : undefined;
   // An edited image's original, mask and references (design Detail / Section / Edited from).
   const from = data && !isVideo ? editedFrom(data, modelName) : null;
   const deletedAt = item.deletedAt ?? data?.asset.deletedAt ?? null;
@@ -394,6 +442,9 @@ function DetailContent({
     : null;
 
   // Recreate replays the whole run at its frozen speed, so that's what the estimate prices (§0.13).
+  // Upscale beside Edit, when this image has a size left to go to (2qyvgfDQga).
+  const upscaler = editable && !layersTab.isLayer ? upscaleModel(allModels) : undefined;
+  const upscaling = !!upscaler && upscaleChoices(upscaler, item).length > 0;
   let recreatePrice: string | undefined;
   if (model && jobSet) {
     const request: EstimateRequest = {
@@ -406,6 +457,8 @@ function DetailContent({
     if (frozen.size) request.size = frozen.size;
     if (frozen.prompt !== undefined) request.prompt = frozen.prompt;
     if (frozen.video) request.video = frozen.video;
+    if (frozen.providerOptions) request.providerOptions = frozen.providerOptions;
+    if (frozen.background) request.background = frozen.background;
     // A model its company prices per request replays at the price its run was sent at, as the
     // server prices the replay.
     recreatePrice = asksForPrice(model)
@@ -417,13 +470,21 @@ function DetailContent({
             min: jobSet.costEstimateUsd,
             max: jobSet.costEstimateUsd,
           })
-      : tightCost(estimate(model, request));
+      : (() => {
+          const cost = estimate(model, request);
+          // Beside Edit and Upscale the row has room for one amount: the most it may cost.
+          return tightCost(upscaling ? { ...cost, min: cost.max } : cost);
+        })();
   }
   const recreateInexact = !model?.capabilities.seed.supported || data?.asset.seed === null;
   // The Details panel's Cost row: a video's own row (§0.16). An image's panel doesn't have one yet.
   const knownCost = jobSet?.costActualUsd ?? jobSet?.costEstimateUsd ?? null;
+  // An upscale or an SVG shows its own cost, as drawn (KVEjVLrYwK, 5tLc9NpJLx).
+  const imageCost =
+    (upscaled || svgBytes) && data?.asset.costUsd != null ? formatPrice(data.asset.costUsd) : undefined;
   const detailCost =
-    !isVideo || knownCost === null
+    imageCost ??
+    (!isVideo || knownCost === null
       ? undefined
       : tightCost({
           currency: "usd",
@@ -432,7 +493,7 @@ function DetailContent({
           confidence: jobSet?.costActualUsd !== null ? "exact" : "estimated",
           basis: "",
           pricedAt: "",
-        });
+        }));
 
   // Through the registered closer: Recreate's Show can be clicked after this view has moved on.
   const workspacePath = isVideo ? "/video" : "/image";
@@ -530,6 +591,26 @@ function DetailContent({
       );
     },
     onDeleteForGood: () => setConfirm("purge"),
+    noRecreate: upscaled !== null,
+    ...(svgBytes && {
+      onDownloadSvg: () =>
+        void downloadSvg(item, trashed).catch((error: unknown) => notifyError(errorMessage(error))),
+    }),
+    // Upscale stays on Info: the button works, then the new image opens there (KVEjVLrYwK).
+    ...(upscaler &&
+      upscaling && {
+        upscale: (
+          <UpscaleButton
+            model={upscaler}
+            image={{ width: item.width, height: item.height }}
+            busy={upscaleRun.busy}
+            busyTier={upscaleRun.tier}
+            onUpscale={(choice) =>
+              upscaleRun.upscale(id, { model: upscaler.key, image: id, to: choice.tier }, choice.estimate)
+            }
+          />
+        ),
+      }),
   };
 
   // The keys that exist because the view does (§4.0). Keys typed into a field, a menu or the
@@ -662,6 +743,7 @@ function DetailContent({
               editing={editing}
               runner={runner}
               onZoomedChange={setZoomed}
+              svg={!!svgBytes}
             />
           )}
         </div>
@@ -772,6 +854,11 @@ function DetailContent({
             />
           ) : undefined
         }
+        note={upscaled?.note ?? (svgBytes ? t("svg.banner") : undefined)}
+        upscaled={upscaled ? { madeWith: upscaled.madeWith, tier: upscaled.to } : undefined}
+        files={
+          svgBytes && data ? t("svg.files", { size: formatBytes(data.asset.bytes + svgBytes) }) : undefined
+        }
         layer={
           ownLayer && layersTab.stack
             ? {
@@ -834,6 +921,7 @@ function DetailContent({
         </ModalClose>
       ) : null}
       {runner.dialog}
+      {upscaleRun.dialog}
       <ConfirmDialog
         kind={confirm ?? (leaving ? "leave" : null)}
         retention={settings.data?.trashRetentionDays ?? null}

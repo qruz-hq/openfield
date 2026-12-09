@@ -34,6 +34,13 @@ export interface SizeFieldsProps {
   resting: boolean;
   /** The size the new image comes out at, under the fields. */
   note?: boolean;
+  /** Other words in that note's place: the image's own size while it can't be edited. */
+  noteText?: string;
+  /**
+   * Resolution. Off for a model that changes the painted area itself: its new image keeps the
+   * image's size, and the price follows that size.
+   */
+  resolution?: boolean;
   /** The aspect ratio locked to the image. Sketch & point's panel leaves it out (design 42o8VYRkhr). */
   aspect?: boolean;
   /** For the fields' labels, where the surface sets its own (a canvas node's settings). */
@@ -51,6 +58,8 @@ export function SizeFields({
   speed,
   resting,
   note = true,
+  noteText,
+  resolution: showResolution = true,
   aspect = true,
   labelClassName,
   onValues,
@@ -84,12 +93,15 @@ export function SizeFields({
     base && model && resolved ? editedSize(model, resolved, { base, masked: true, composite }) : base;
   const kept = !!size && !!base && size.width === base.width && size.height === base.height;
 
+  const resolutionShown = showResolution && offered(resolution?.state) && !!resolved?.resolution;
+  const qualityShown = offered(quality?.state) && !!caps?.quality && !!resolved?.quality;
+
   return (
     // Image edit / Size fields: a column, 12 apart.
     <div inert={resting} className={cn("flex w-full shrink-0 flex-col gap-12", resting && "opacity-45")}>
-      {/* Size row */}
-      <div className="flex w-full gap-8">
-        {offered(resolution?.state) && resolved?.resolution ? (
+      {/* Size row: gone with nothing in it, so the column's gap doesn't double. */}
+      <div className={cn("flex w-full gap-8", !resolutionShown && !qualityShown && "hidden")}>
+        {resolutionShown && resolved?.resolution ? (
           <Field
             label={t("edit.size.resolution")}
             labelClassName={labelClassName}
@@ -117,7 +129,7 @@ export function SizeFields({
             </Select>
           </Field>
         ) : null}
-        {offered(quality?.state) && caps?.quality && resolved?.quality ? (
+        {qualityShown && caps?.quality && resolved?.quality ? (
           <Field
             label={t("edit.size.quality")}
             labelClassName={labelClassName}
@@ -167,13 +179,15 @@ export function SizeFields({
           </span>
         </span>
       </div>
-      {note && size ? (
+      {note && (noteText || size) ? (
         <p className="w-full text-caption leading-[1.45] text-text-tertiary">
           {/* Pixels read as they're written, 1152 × 1536, never grouped like a count. */}
-          {t(kept ? "edit.size.keepsSize" : "edit.size.comesOut", {
-            width: String(size.width),
-            height: String(size.height),
-          })}
+          {noteText ??
+            (size &&
+              t(kept ? "edit.size.keepsSize" : "edit.size.comesOut", {
+                width: String(size.width),
+                height: String(size.height),
+              }))}
         </p>
       ) : null}
     </div>

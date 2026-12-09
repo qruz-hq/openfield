@@ -308,6 +308,8 @@ export function generateBody(
   idempotencyKey: string,
   references: readonly ReferenceInput[] = [],
   providerOptions?: Readonly<Record<string, unknown>>,
+  /** Advanced's background and file format, when set. */
+  extra: Pick<GenerateBody, "background" | "output"> = {},
 ): GenerateBody {
   const caps = model.capabilities;
   return {
@@ -326,6 +328,8 @@ export function generateBody(
     ...(providerOptions && Object.keys(providerOptions).length
       ? { providerOptions: { ...providerOptions } }
       : {}),
+    ...(extra.background && { background: extra.background }),
+    ...(extra.output && { output: { ...extra.output } }),
   };
 }
 
@@ -380,7 +384,9 @@ export function editedSize(
   resolved: Resolved,
   edit: EditPlan & { composite: boolean },
 ): PixelSize {
-  if (edit.masked && edit.composite) return { width: edit.base.width, height: edit.base.height };
+  // A model that changes the painted area itself (capabilities.maskEdit) returns the base's size.
+  const native = !!model.capabilities.maskEdit && model.capabilities.ops.inpaint;
+  if (edit.masked && (edit.composite || native)) return { width: edit.base.width, height: edit.base.height };
   const fit = editSize(model, resolved, edit.base);
   if (fit.size.kind === "pixels") return { width: fit.size.width, height: fit.size.height };
   const aspect = fit.size.kind === "aspect" ? fit.size.ratio : "1:1";

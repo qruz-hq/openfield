@@ -321,7 +321,7 @@
           "2K": "Good for most uses",
           "3K": "Sharper, for print",
           "4K": "Largest, costs more",
-          "8K": "8K"
+          "8K": "Huge files, can take a few minutes"
         }
       },
       "quality": {
@@ -369,7 +369,11 @@
       "advanced": {
         "label": "Advanced",
         "reset": "Reset",
-        "resetAll": "Reset all"
+        "resetAll": "Reset all",
+        "changed": "changed",
+        "transparent": "Transparent background",
+        "notWithSvg": "Not available with SVG.",
+        "svgThinking": "SVG files always think at {level}."
       },
       "toolbar": "Image settings",
       "toolbarVideo": "Video settings",
@@ -1148,6 +1152,7 @@
     "background": "Background",
     "layer": "Layer {n}",
     "baseDescription": "Everything behind the layers",
+    "backgroundDescription": "Filled in where the layers were",
     "intro": {
       "title": "Split into layers",
       "body": "Each part of the image becomes its own layer you can hide, reorder, edit or download."
@@ -1170,7 +1175,10 @@
       "upTo": "{count, plural, one {Up to # layer} other {Up to # layers}}",
       "atMost": "{cost} at most",
       "note": "You pay for the layers you get. If it doesn't work, you aren't charged.",
-      "input": "The image you're splitting"
+      "input": "The image you're splitting",
+      "extra": "Thinking and the image sent",
+      "count": "{count, plural, one {# layer} other {# layers}}",
+      "noteEach": "You pay for each layer {company} returns. If it does not work, you are not charged."
     },
     "separate": "Separate layers",
     "tryAgain": "Try again",
@@ -1183,6 +1191,7 @@
     "wrongType": "Layers work with PNG and JPEG images.",
     "done": {
       "title": "{count, plural, one {# layer and a base} other {# layers and a base}}",
+      "titleBackground": "{count, plural, one {# layer and a background} other {# layers and a background}}",
       "cost": "{model} · {cost}"
     },
     "list": "Layers, top first",
@@ -1219,6 +1228,7 @@
     },
     "most": {
       "label": "Most layers",
+      "countsBase": "Layers",
       "fewer": "Fewer layers",
       "more": "More layers"
     },
@@ -2283,6 +2293,8 @@
       "lengthWithSound": "{seconds} s · with sound",
       "size": "Size",
       "sizeValue": "{width} × {height}",
+      "madeWith": "Made with",
+      "files": "Files",
       "sizeValueVideo": "{width} × {height} · {resolution}",
       "cost": "Cost",
       "created": "Created",
@@ -2465,7 +2477,8 @@
       "wholeNotKept": "{model} redraws the whole image, so anything can change.",
       "needsKey": "Needs {vowel, select, yes {an} other {a}} {company} key",
       "sketch": "Sketch and point",
-      "wholeKeptSketch": "{model} redraws the whole image, then the original is put back wherever it didn't really change. For a precise change, try Sketch & point."
+      "wholeKeptSketch": "{model} redraws the whole image, then the original is put back wherever it didn't really change. For a precise change, try Sketch & point.",
+      "drawn": "Your marks are drawn on the copy it sees. A little ink can stay in the result."
     },
     "size": {
       "resolution": "Resolution",
@@ -2504,7 +2517,7 @@
       "openSaved": "Open",
       "pendingOff": "Not saved.",
       "nativeOff": "{model} already leaves the rest nearly untouched. Turn on to keep every pixel exactly.",
-      "paintNote": "Changes only what you paint, and may soften a few pixels past your edge."
+      "paintNote": "Changes only what you paint. The edge blends into the area around it, so pixels close to it can shift slightly."
     },
     "saved": {
       "done": "Saved as {count, plural, one {# new image} other {# new images}}. The original stays as it is.",
@@ -2537,6 +2550,26 @@
       "fromOriginal": "From the original",
       "yourMask": "Your mask",
       "yourMarks": "Your marks"
+    },
+    "maskEdit": {
+      "size": "This image is {width} × {height}.",
+      "useSketch": "Use Sketch & point",
+      "tooBig": {
+        "title": "Too big for {model}",
+        "body": "It changes painted areas on images up to about {megapixels} megapixels, like {side} × {side}. This one is {width} × {height}. Choose another model{sketch, select, yes {, or point at the change with Sketch & point} other {}}."
+      },
+      "tooSmall": {
+        "title": "Too small for {model}",
+        "body": "It changes painted areas on images at least {min} pixels on the short side. This one is {width} × {height}. Choose another model{sketch, select, yes {, or point at the change with Sketch & point} other {}}."
+      },
+      "shape": {
+        "title": "Too long and thin for {model}",
+        "body": "It changes painted areas on images up to {ratio}:1. This one is {width} × {height}. Choose another model{sketch, select, yes {, or point at the change with Sketch & point} other {}}."
+      },
+      "transparent": {
+        "title": "See-through parts",
+        "body": "{model} can't change painted areas on an image with see-through parts. Choose another model{sketch, select, yes {, or point at the change with Sketch & point} other {}}."
+      }
     },
     "turned": {
       "title": "This photo can't be edited yet",
@@ -2651,13 +2684,27 @@
     "stepsNote": "Goes to {via} first, then {to}.",
     "from": "Upscaled from {name} ({width} × {height}).",
     "fromSteps": "Upscaled from {name} ({width} × {height}) in two steps, to {via} and then {to}.",
-    "approx": "About {width} × {height}"
+    "approx": "About {width} × {height}",
+    "size": "{width} × {height}",
+    "sizeSteps": "{width} × {height}, in two steps",
+    "to": "Upscale to",
+    "note": "Keeps the picture as it is, only bigger and sharper. Uses {model} and saves a new image.",
+    "titled": "{title} · {tier}",
+    "madeWith": "{model} · Upscale",
+    "sizeTier": "{width} × {height} ({tier})",
+    "working": "Upscaling to {tier}",
+    "done": "Upscaled to {tier}.",
+    "failed": "Couldn't upscale this image."
   },
   "svg": {
     "option": "SVG with editable text",
     "note": "PNG keeps the most detail. SVG adds a file with text you can edit.",
     "transparentNote": "Saves a PNG. Not with SVG.",
+    "layered": "A layered file where you can change the words. A PNG copy goes to your library.",
     "files": "PNG + SVG ({size})",
-    "download": "Download SVG"
+    "download": "Download SVG",
+    "downloadPng": "Download PNG",
+    "pill": "SVG · text you can edit",
+    "banner": "This image has an SVG copy. Open it in Figma, Illustrator or a browser to change the words or move the parts."
   }
 }

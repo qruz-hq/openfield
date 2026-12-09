@@ -10,6 +10,7 @@ import {
   t,
   UPLOAD_MAX_BYTES,
   type UploadResponse,
+  type UpscaleBody,
 } from "@openfield/core";
 import { useMutation } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -57,8 +58,14 @@ export interface EditStarted {
   maskAssetId?: string;
 }
 
+/** An upscale, run and shown like an edit (POST /api/upscale). */
+export interface UpscaleInput {
+  upscale: UpscaleBody;
+}
+
 /** Saves the mask when it's new, then asks for the edit. Nothing is posted if the mask isn't saved. */
-export async function runEdit(input: EditInput): Promise<EditStarted> {
+export async function runEdit(input: EditInput | UpscaleInput): Promise<EditStarted> {
+  if ("upscale" in input) return { accepted: await call(api.api.upscale.$post({ json: input.upscale })) };
   const maskAssetId =
     input.mask instanceof Blob ? (await saveMask(input.mask, input.baseAssetId)).asset.id : input.mask;
   const accepted = await call(api.api.edit.$post({ json: input.body(maskAssetId) }));
@@ -309,7 +316,7 @@ export function useEditRun({ onStopFailed }: { onStopFailed?: (error: unknown) =
   );
 
   const mutation = useMutation({
-    mutationFn: async (input: EditInput) => {
+    mutationFn: async (input: EditInput | UpscaleInput) => {
       follower.current?.stop();
       stops.begin();
       setRun(undefined);

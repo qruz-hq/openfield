@@ -90,7 +90,7 @@ export const GOOGLE_MODELS: readonly ModelManifest[] = [
     key: "google:gemini-nano-banana-3",
     modelId: "gemini-nano-banana-3",
     displayName: "Nano Banana 3",
-    description: "Layers, upscale, up to 8K",
+    description: "Layers, upscale, up to 8K.",
     badges: ["new"],
     capabilities: geminiCapabilities({
       displayName: "Nano Banana 3",
@@ -110,7 +110,7 @@ export const GOOGLE_MODELS: readonly ModelManifest[] = [
     key: "google:gemini-nano-banana-2.1",
     modelId: "gemini-nano-banana-2.1",
     displayName: "Nano Banana 2.1",
-    description: "Fast, sharp text, up to 4K",
+    description: "Fast, sharp text, up to 4K.",
     badges: ["new"],
     capabilities: geminiCapabilities({
       displayName: "Nano Banana 2.1",

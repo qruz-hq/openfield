@@ -47,6 +47,7 @@ import {
 import { type KeyboardEvent, type PointerEvent, useId, useRef, useState } from "react";
 import { queryClient, queryKeys } from "../../api/client";
 import { useAuthedImage } from "../../api/hooks/images";
+import { useProviders } from "../../api/hooks/keys";
 import { exportStack, flattenStack } from "../../api/hooks/layers";
 import { useModels } from "../../api/hooks/models";
 import { useSettings } from "../../api/hooks/settings";
@@ -55,7 +56,7 @@ import { useAddReference } from "../../image/composer/use-reference";
 import { tightCost } from "../../lib/cost";
 import { focusSelected, Listbox } from "../../lib/listbox";
 import { notify, notifyError } from "../../lib/notify";
-import { logoFor } from "../../lib/provider";
+import { companyName, logoFor } from "../../lib/provider";
 import { downloadOriginal } from "../actions";
 import { thumbAt } from "../format";
 import type { DetailTab } from "../use-detail";
@@ -93,7 +94,30 @@ export function LayersPanel({ item, tab, onOpen }: LayersPanelProps) {
 }
 
 /** The price box (Layers Price), shared with a canvas Layers node's settings. */
-export function LayersPriceBox({ pricing, className }: { pricing: Pricing; className?: string }) {
+export function LayersPriceBox({
+  pricing,
+  company,
+  className,
+}: {
+  pricing: Pricing;
+  /** Who bills each layer, named in the note when the count takes in the background. */
+  company?: string;
+  className?: string;
+}) {
+  const { counted } = pricing;
+  if (counted) {
+    // Each layer, what thinking and the image sent add, and the split for the count asked (9FmJiJEcrJ).
+    return (
+      <div className={cn("flex w-full shrink-0 flex-col gap-8 rounded-14 bg-surface p-12", className)}>
+        <PriceRow label={t("layers.price.each")} value={counted.each} />
+        {counted.extra ? <PriceRow label={t("layers.price.extra")} value={counted.extra} /> : null}
+        <PriceRow label={t("layers.price.count", { count: counted.count })} value={counted.total} />
+        <p className="w-full text-caption leading-[1.45] text-text-tertiary">
+          {t("layers.price.noteEach", { company: company ?? "" })}
+        </p>
+      </div>
+    );
+  }
   return (
     <div className={cn("flex w-full shrink-0 flex-col gap-8 rounded-14 bg-surface p-12", className)}>
       {pricing.input ? <PriceRow label={t("layers.price.input")} value={pricing.input} /> : null}
@@ -128,10 +152,12 @@ export function MostLayersRow({
   const rules = model?.capabilities.layers;
   const most = chosenLayers(rules, value);
   if (!rules?.choose || most === undefined) return null;
-  return (
-    <div className={cn("flex w-full items-center justify-between px-2", className)}>
+  const row = (
+    <div
+      className={cn("flex w-full items-center justify-between", !rules.countsBase && cn("px-2", className))}
+    >
       <span id={label} className="text-small font-medium text-text-primary">
-        {t("layers.most.label")}
+        {t(rules.countsBase ? "layers.most.countsBase" : "layers.most.label")}
       </span>
       <Stepper
         aria-labelledby={label}
@@ -146,6 +172,20 @@ export function MostLayersRow({
       />
     </div>
   );
+  if (!rules.countsBase) return row;
+  // The count takes in the background, and the model may return one more or one fewer (9FmJiJEcrJ).
+  return (
+    <div className={cn("flex w-full flex-col gap-8 px-2 py-4", className)}>
+      {row}
+      <p className="w-full text-caption leading-[1.45] text-text-tertiary">
+        {t("layers.countsBase", {
+          model: model?.displayName ?? "",
+          min: rules.choose.min,
+          max: rules.maxLayers,
+        })}
+      </p>
+    </div>
+  );
 }
 
 function SplitForm({
@@ -156,6 +196,7 @@ function SplitForm({
   status: "running" | "failed" | "done" | undefined;
 }) {
   const models = layerModels(useModels().data ?? []).filter((m) => m.ready);
+  const providers = useProviders().data;
   const defaultModel = useSettings().data?.defaultModel;
   const picked = useLayers((s) => s.model);
   const pickedSize = useLayers((s) => s.size);
@@ -253,7 +294,13 @@ function SplitForm({
         className={cn("shrink-0", rest)}
       />
       {/* Price */}
-      {pricing ? <LayersPriceBox pricing={pricing} className={rest} /> : null}
+      {pricing ? (
+        <LayersPriceBox
+          pricing={pricing}
+          company={model ? companyName(providers, model.providerId) : undefined}
+          className={rest}
+        />
+      ) : null}
       {/* Footer */}
       <div className="flex w-full flex-1 flex-col justify-end gap-10">
         {running ? (
@@ -413,6 +460,8 @@ function StackPanel({
   const model = base
     ? models.find((m) => m.providerId === base.asset.providerId && m.modelId === base.asset.modelId)
     : undefined;
+  // The model counts the background as a layer (layers.countsBase): the base reads as one (Uqd3mxnAz6).
+  const background = !!model?.capabilities.layers?.countsBase;
   const cost = tab.stack ? stackCost(tab.stack) : null;
   const entries = stackEntries(rows, tab.hidden);
   const nothing = entries.length === 0;
@@ -473,7 +522,7 @@ function StackPanel({
       {/* Title row */}
       <div className="flex w-full shrink-0 items-center justify-between gap-8 px-2">
         <span className="text-small font-medium text-text-primary">
-          {t("layers.done.title", { count: layers.length })}
+          {t(background ? "layers.done.titleBackground" : "layers.done.title", { count: layers.length })}
         </span>
         {model && cost !== null ? (
           <span className="truncate text-mono-11 text-text-tertiary">
@@ -492,7 +541,11 @@ function StackPanel({
           const index = layers.indexOf(row);
           const selected = tab.view.selected === id && !isBase;
           const hidden = tab.hidden.has(id);
-          const name = row.name ?? (isBase ? t("layers.base") : t("layers.layer", { n: row.zIndex }));
+          const name =
+            row.name ??
+            (isBase
+              ? t(background ? "layers.background" : "layers.base")
+              : t("layers.layer", { n: row.zIndex }));
           const words = layerTextSummary(row.text);
           return (
             <li key={id} className="flex flex-col">
@@ -546,7 +599,10 @@ function StackPanel({
                     ) : (
                       <span className="flex w-full">
                         <span className="truncate text-caption text-text-tertiary">
-                          {row.description ?? (isBase ? t("layers.baseDescription") : "")}
+                          {row.description ??
+                            (isBase
+                              ? t(background ? "layers.backgroundDescription" : "layers.baseDescription")
+                              : "")}
                         </span>
                       </span>
                     )}
