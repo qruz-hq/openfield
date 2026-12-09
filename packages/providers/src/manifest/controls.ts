@@ -236,7 +236,9 @@ export function estimateRun(
   const fit = edit && editSize(model, resolved, edit.base);
   const spec = fit ? fit.size : sizeSpec(model.capabilities, resolved);
   const resolution = fit ? fit.resolution : resolved.resolution;
-  const op = edit ? (edit.masked ? "inpaint" : "edit") : "generate";
+  // Sketch & point's mask only keeps the rest: marks steer the model, which is priced as an edit,
+  // as the server prices a run with marks.
+  const op = edit ? (edit.masked && !edit.sketch ? "inpaint" : "edit") : "generate";
   const base = edit && { assetId: edit.base.assetId, role: "base" as const };
   // Its company prices each request (Higgsfield): asked of it, once there's a key to ask with.
   if (askPrice && asksForPrice(model) && model.ready) {
