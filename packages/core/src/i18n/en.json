@@ -1962,8 +1962,8 @@
           "then": "Then to {tier}",
           "one": "To {tier}",
           "total": "Total",
-          "note": "{fromWidth} × {fromHeight} to about {width} × {height}.",
-          "noteSteps": "{fromWidth} × {fromHeight} to about {width} × {height}. {to} needs a {via} image, so this runs in two steps."
+          "note": "{fromWidth} × {fromHeight} to {width} × {height}.",
+          "noteSteps": "{fromWidth} × {fromHeight} to {width} × {height}. {to} needs a {via} image, so this runs in two steps."
         }
       }
     },

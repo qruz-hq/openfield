@@ -102,6 +102,11 @@ function tileOf(
       const made = c.doc.results[id]?.assetIds ?? NO_IDS;
       return made.length ? { kind: "image", assetIds: made.slice(0, 4), grid: true } : panel;
     }
+    case "image.upscale": {
+      // The larger image once made.
+      const made = c.doc.results[id]?.assetIds ?? NO_IDS;
+      return made.length ? { kind: "image", assetIds: [made[0]!], grid: false } : panel;
+    }
     case "image.layers": {
       // The base its last run split off stands for the image it splits, over the rows' panel.
       const base = layerOutputs(c.doc.results[id] ?? null).get("base")?.assetId;

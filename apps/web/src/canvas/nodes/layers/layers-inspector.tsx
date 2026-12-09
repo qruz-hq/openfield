@@ -12,8 +12,10 @@ import { cn, Input, Segmented, SegmentedItem } from "@openfield/ui";
 import { useId } from "react";
 import { useNavigate } from "react-router";
 import { useStore } from "zustand";
+import { useProviders } from "../../../api/hooks/keys";
 import { LayersModelPicker, LayersPriceBox, MostLayersRow } from "../../../detail/layers/layers-panel";
 import { layerModels, pricingOf } from "../../../detail/layers/stack";
+import { companyName } from "../../../lib/provider";
 import { useCanvasEngineContext, useNodeAnalysis } from "../../engine/engine-store";
 import { useCanvas, useLocked, useNodeFrame, useReadOnly } from "../../store/context";
 import { cardMedia } from "../generate/card-media";
@@ -59,6 +61,7 @@ export function LayersInspector({ nodeId }: { nodeId: string }) {
   const pricing =
     model && image ? pricingOf(model, { id: image, width: dims?.w, height: dims?.h }, size, most) : null;
   const busy = display.state === "queued" || display.state === "running";
+  const providers = useProviders().data;
 
   if (!frame) return null;
   const subtitle = !from
@@ -144,7 +147,13 @@ export function LayersInspector({ nodeId }: { nodeId: string }) {
         className={cn(locked && LOCKED_DIM)}
       />
       {/* Price */}
-      {pricing ? <LayersPriceBox pricing={pricing} className={cn(locked && LOCKED_DIM)} /> : null}
+      {pricing ? (
+        <LayersPriceBox
+          pricing={pricing}
+          company={model ? companyName(providers, model.providerId) : undefined}
+          className={cn(locked && LOCKED_DIM)}
+        />
+      ) : null}
       <InspectorRun
         estimate={analysis?.estimate ?? null}
         models={[model]}
