@@ -86,7 +86,8 @@ async function actualSize(page: Page) {
 }
 
 async function shot(target: Page | Locator, name: string) {
-  if (SHOTS) await target.screenshot({ path: `${SHOTS}/${name}.png` });
+  // Transitions jump to their end, so a segment that just changed isn't caught mid-fade.
+  if (SHOTS) await target.screenshot({ path: `${SHOTS}/${name}.png`, animations: "disabled" });
 }
 
 /** An image Nano Banana 3 made through the API, as a run would make it; its id. */
@@ -359,8 +360,18 @@ test("a Generate node's Advanced: the model's own settings, sent with the run", 
   await sheet.getByRole("button", { name: /^Advanced/ }).click();
   await expect(sheet.getByText("Thinking", { exact: true })).toBeVisible();
   await expect(sheet.getByText("Transparent background")).toBeVisible();
+  const thinking = sheet
+    .getByRole("radiogroup")
+    .filter({ has: page.getByRole("radio", { name: "Minimal" }) });
+  // Medium picked first, so an SVG has a stored level of its own to override.
+  await thinking.getByRole("radio", { name: "Medium" }).click();
+  await expect(thinking.getByRole("radio", { name: "Medium" })).toBeChecked();
   await sheet.getByRole("combobox", { name: "File type" }).click();
   await page.getByRole("option", { name: /SVG/ }).click();
+  // An SVG always thinks at High: shown picked and locked, whatever was set before.
+  await expect(thinking.getByRole("radio", { name: "High" })).toBeChecked();
+  await expect(thinking.getByRole("radio", { name: "Medium" })).not.toBeChecked();
+  await expect(sheet).toContainText("SVG files always think at High.");
   await expect(sheet.getByRole("button", { name: /^Advanced/ })).toContainText("1");
   await shot(sheet, "generate-advanced");
   const running = page.waitForRequest(
