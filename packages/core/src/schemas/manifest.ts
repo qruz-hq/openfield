@@ -333,6 +333,8 @@ export const capabilitiesSchema = z.strictObject({
     .strictObject({
       kinds: z.array(z.enum(MARK_KINDS)).min(1),
       max: z.int().min(1).max(MARKS_MAX),
+      /** Every mark is drawn onto the copy the model sees, so a little ink can stay in the result. */
+      drawn: z.boolean().optional(),
     })
     .optional(),
 

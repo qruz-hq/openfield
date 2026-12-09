@@ -7,6 +7,7 @@ export * from "./image/grid";
 export * from "./image/keep-rest";
 export * from "./image/marks-area";
 export * from "./image/mask";
+export * from "./image/mask-edit";
 export * from "./image/png";
 export * from "./image/upscale";
 export * from "./library";
