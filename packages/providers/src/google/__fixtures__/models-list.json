@@ -26,6 +26,26 @@
           "thinking": true
         },
         {
+          "name": "models/gemini-nano-banana-3",
+          "version": "3",
+          "displayName": "Nano Banana 3",
+          "description": "Gemini image generation and editing model",
+          "inputTokenLimit": 131072,
+          "outputTokenLimit": 32768,
+          "supportedGenerationMethods": ["generateContent", "countTokens", "batchGenerateContent"],
+          "thinking": true
+        },
+        {
+          "name": "models/gemini-nano-banana-2.1",
+          "version": "2.1",
+          "displayName": "Nano Banana 2.1",
+          "description": "Gemini image generation and editing model",
+          "inputTokenLimit": 131072,
+          "outputTokenLimit": 32768,
+          "supportedGenerationMethods": ["generateContent", "countTokens", "batchGenerateContent"],
+          "thinking": true
+        },
+        {
           "name": "models/gemini-3.1-flash-image",
           "version": "3.1",
           "displayName": "Nano Banana 2",

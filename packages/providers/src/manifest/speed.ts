@@ -4,6 +4,7 @@ import {
   BATCH_DEADLINE_GRACE_MS,
   FLEX_JOB_DEADLINE_MS,
   type ModelManifest,
+  type NormalizedRequest,
   type Op,
   type PriceModel,
   SPEED_IDS,
@@ -75,6 +76,18 @@ export function pricedOp(op: Op | undefined): AdapterOp {
   return (op && adapterOpFor(op, { hasMask: false, canInpaint: false, canDecompose: true })) ?? "generate";
 }
 
+type HeavyCall = Pick<NormalizedRequest, "op" | "resolution" | "providerOptions">;
+
+/**
+ * A call that takes minutes rather than seconds, and gets the model's heavyRequestTimeoutMs: a
+ * layer split, an upscale, a layered SVG, or an image at 4K or more.
+ */
+export function heavyCall(call: HeavyCall): boolean {
+  if (call.op === "decompose" || call.op === "upscale") return true;
+  if (call.providerOptions?.fileType === "svg") return true;
+  return call.resolution === "4K" || call.resolution === "8K";
+}
+
 export interface SpeedTimeouts {
   /** One call's timeout. For Batch, the create, poll and cancel calls. */
   attemptTimeoutMs: number;
@@ -90,8 +103,13 @@ export function speedTimeouts(
   manifest: Pick<ModelManifest, "capabilities" | "speeds">,
   speed: SpeedId,
   base: { jobDeadlineMs: number },
+  call?: HeavyCall,
 ): SpeedTimeouts {
-  const attempt = manifest.capabilities.limits.requestTimeoutMs;
+  const limits = manifest.capabilities.limits;
+  const attempt =
+    call && limits.heavyRequestTimeoutMs && heavyCall(call)
+      ? Math.max(limits.requestTimeoutMs, limits.heavyRequestTimeoutMs)
+      : limits.requestTimeoutMs;
   const offer = speedOffer(manifest, speed);
   switch (speed) {
     case "flex":

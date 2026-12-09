@@ -121,6 +121,27 @@ export class MemoryAssetSink implements AssetSink {
     return this.read(assetId);
   }
 
+  /** Masks an adapter asked for in black and white, in order. */
+  readonly masksRead: string[] = [];
+
+  // The server redraws the mask with sharp; here it comes back as stored.
+  async readMaskAsBlackAndWhite(assetId: string): Promise<StoredAsset> {
+    this.masksRead.push(assetId);
+    return this.read(assetId);
+  }
+
+  /** Files an adapter kept beside its images (a layered SVG), by id. */
+  readonly files = new Map<string, { mimeType: string; bytes: Uint8Array }>();
+
+  async writeFile(
+    bytes: Uint8Array,
+    meta: { mimeType: "image/svg+xml" },
+  ): Promise<{ fileId: string; bytes: number }> {
+    const fileId = newId();
+    this.files.set(fileId, { mimeType: meta.mimeType, bytes });
+    return { fileId, bytes: bytes.byteLength };
+  }
+
   async read(assetId: string): Promise<StoredAsset> {
     const asset = this.assets.get(assetId);
     if (!asset) throw new Error(`No asset ${assetId}`);

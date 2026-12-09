@@ -11,7 +11,7 @@ import { GOOGLE_MODELS } from "./models";
 
 // A family id, then an optional "-preview" and an optional "-MM-YYYY" snapshot date.
 const FAMILY_RE =
-  /^(gemini-3-pro-image|gemini-3\.1-flash-image|gemini-3\.1-flash-lite-image)(-preview)?(-\d{2}-\d{4})?$/;
+  /^(gemini-3-pro-image|gemini-3\.1-flash-image|gemini-3\.1-flash-lite-image|gemini-nano-banana-3|gemini-nano-banana-2\.1)(-preview)?(-\d{2}-\d{4})?$/;
 
 export const recognise = (modelId: string): boolean => FAMILY_RE.test(modelId);
 

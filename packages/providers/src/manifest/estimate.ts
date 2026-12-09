@@ -11,10 +11,12 @@ import {
   pixelPriceFor,
   type ResolutionTier,
   type SpeedId,
+  type TokenRange,
   t,
+  upscaleStep,
 } from "@openfield/core";
 import { inOneCall, isGroupRun } from "./batch";
-import { mostLayers } from "./layers";
+import { layerCountCountsBase, mostLayers } from "./layers";
 import { editSizeFor } from "./size";
 import { pricedOp, priceFor, resolveSpeed, speedOffer } from "./speed";
 import { resolveVideo, videoRate, videoSize, videoSizes, videoTokens } from "./video";
@@ -44,6 +46,9 @@ export type EstimateRequest = Pick<NormalizedRequest, "batch"> &
       | "video"
       | "layers"
       | "providerOptions"
+      | "mask"
+      | "marks"
+      | "background"
     >
   > & {
     speed?: SpeedId;
@@ -117,9 +122,33 @@ export function estimate(manifest: ModelManifest, req: EstimateRequest): CostEst
     speed === "standard" ? undefined : (speedOffer(manifest, speed)?.label ?? t(`speed.names.${speed}`));
   switch (price.kind) {
     case "per_image":
+      if (req.op === "upscale" && price.upscale) return upscaleCost(manifest, price, req, speedLabel);
       if (req.op === "decompose" && price.decompose)
-        return withInputs(manifest, price, req, 1, layersCost(manifest, price, req, speedLabel));
-      return withInputs(manifest, price, req, count, perImage(manifest, price, req, count, speedLabel));
+        return withThinking(
+          price,
+          req,
+          1,
+          withInputs(manifest, price, req, 1, layersCost(manifest, price, req, speedLabel)),
+        );
+      if (price.inpaint && takesMask(manifest, req))
+        return withThinking(price, req, count, maskEditCost(manifest, price, req, count, speedLabel));
+      return withThinking(
+        price,
+        req,
+        count,
+        withInputs(
+          manifest,
+          price,
+          req,
+          count,
+          imagesRow(
+            price,
+            perImage(manifest, price, req, count, speedLabel),
+            count,
+            req.resolution ?? manifest.capabilities.resolution?.default,
+          ),
+        ),
+      );
     case "per_token": {
       const output = perToken(manifest, price, req, count, speedLabel);
       return output.confidence === "unknown" ? output : withInputs(manifest, price, req, count, output);
@@ -186,6 +215,12 @@ function withInputs(
   const high = inputs.max * calls;
   return {
     ...cost,
+    ...(cost.breakdown && {
+      breakdown: [
+        ...cost.breakdown,
+        { part: "inputs" as const, min: round(low), max: round(high), count: inputs.count },
+      ],
+    }),
     min: round(cost.min + low),
     max: round(cost.max + high),
     // Counted tokens are the company's rule for the image, not a bill: never exact.
@@ -297,14 +332,19 @@ function layersCost(
   const high = Math.max(...amounts);
   const each = [moneyRange(low, high, price.currency), speedLabel].filter(Boolean).join(", ");
   const { min, max } = layerOutputs(manifest, price, req);
-  return {
+  const cost: CostEstimate = {
     currency: price.currency,
     min: round(low * min),
     max: round(high * max),
     confidence: "estimated",
-    basis: t("cost.layers", { max: max - 1, each }),
+    basis: layerCountCountsBase(manifest.capabilities.layers)
+      ? t("cost.layersCounted", { min, max, each })
+      : t("cost.layers", { max: max - 1, each }),
     pricedAt: price.pricedAt,
   };
+  return keepsBreakdown(price)
+    ? { ...cost, breakdown: [{ part: "images", min: cost.min, max: cost.max, count: max }] }
+    : cost;
 }
 
 /** How many images a split can bill, base included: from a base and one layer to the most asked for. */
@@ -314,9 +354,198 @@ export function layerOutputs(
   req: Pick<EstimateRequest, "layers">,
 ): { min: number; max: number } {
   const { outputs } = price.decompose!;
-  const most = mostLayers(manifest.capabilities.layers, req.layers?.maxLayers);
+  const rules = manifest.capabilities.layers;
+  const most = mostLayers(rules, req.layers?.maxLayers);
+  if (layerCountCountsBase(rules) && most !== undefined) {
+    // The count asked for includes the base, and the model may make one more or one fewer.
+    return { min: Math.max(2, most - 1), max: most + 1 };
+  }
   const max = most === undefined ? outputs.max : Math.min(outputs.max, Math.max(outputs.min, most + 1));
   return { min: Math.min(outputs.min, max), max };
+}
+
+/** A breakdown row added to an estimate that keeps one (priced with thinking, steps or an SVG). */
+function withPart(
+  cost: CostEstimate,
+  row: NonNullable<CostEstimate["breakdown"]>[number],
+  basis?: string,
+): CostEstimate {
+  return {
+    ...cost,
+    min: round(cost.min + row.min),
+    max: round(cost.max + row.max),
+    confidence: cost.confidence === "exact" ? "estimated" : cost.confidence,
+    ...(basis && { basis }),
+    breakdown: [...(cost.breakdown ?? []), { ...row, min: round(row.min), max: round(row.max) }],
+  };
+}
+
+/** Whether a price lists what a run is made of: the models billed by token rates do (Gemini 3 and 2.1). */
+const keepsBreakdown = (price: PerImagePriceModel) => Boolean(price.thinking);
+
+/** The images row of an estimate that keeps a breakdown, from its own totals. */
+function imagesRow(
+  price: PerImagePriceModel,
+  cost: CostEstimate,
+  count: number,
+  tier?: ResolutionTier,
+): CostEstimate {
+  if (!keepsBreakdown(price)) return cost;
+  return {
+    ...cost,
+    breakdown: [{ part: "images", min: cost.min, max: cost.max, count, ...(tier && { tier }) }],
+  };
+}
+
+/**
+ * Whether an edit goes to the model with its mask (a native mask edit): an inpaint, or an edit
+ * with a mask on a model that takes one, unless marks steer it (Sketch & point).
+ */
+const takesMask = (manifest: ModelManifest, req: EstimateRequest) =>
+  manifest.capabilities.ops.inpaint &&
+  !req.marks?.length &&
+  (req.op === "inpaint" || (req.op === "edit" && Boolean(req.mask)));
+
+/** Whether the request asks for a layered SVG beside the image (Nano Banana 3's File type). */
+const wantsSvg = (price: PerImagePriceModel, req: EstimateRequest) =>
+  Boolean(price.svg) && req.providerOptions?.fileType === "svg";
+
+/**
+ * Thinking a run spends before it draws, billed per call as text out. The level asked for, else the
+ * model's default; a layer split and an SVG always think hard, at their own measured ranges.
+ */
+function withThinking(
+  price: PerImagePriceModel,
+  req: EstimateRequest,
+  calls: number,
+  cost: CostEstimate,
+): CostEstimate {
+  const thinking = price.thinking;
+  if (!thinking || cost.confidence === "unknown") return cost;
+  const svg = wantsSvg(price, req);
+  const asked = req.providerOptions?.thinking;
+  const range: TokenRange | undefined =
+    req.op === "decompose"
+      ? thinking.decompose
+      : svg
+        ? thinking.svg
+        : thinking.levels[
+            typeof asked === "string" && thinking.levels[asked] ? asked : thinking.defaultLevel
+          ];
+  let out = cost;
+  if (svg && price.svg) {
+    // The PNG preview is billed as a second image, and the SVG itself as text.
+    const each = cost.breakdown?.find((r) => r.part === "images");
+    const extra = each ? (each.max / (each.count ?? 1)) * (price.svg.images - 1) * calls : 0;
+    out = withPart(out, { part: "images", min: extra, max: extra, count: calls });
+    out = withPart(out, {
+      part: "text",
+      min: (price.svg.textTokens.min * price.svg.perMTok * calls) / 1e6,
+      max: (price.svg.textTokens.max * price.svg.perMTok * calls) / 1e6,
+    });
+  }
+  if (!range) return out;
+  const min = (range.min * thinking.perMTok * calls) / 1e6;
+  const max = (range.max * thinking.perMTok * calls) / 1e6;
+  return withPart(
+    out,
+    { part: "thinking", min, max },
+    t("cost.withThinking", { basis: out.basis, cost: moneyRange(min, max, price.currency) }),
+  );
+}
+
+/**
+ * A native mask edit: billed at the rate its base's pixels fall in (measured: up to 1024 × 1024 at
+ * 1K, larger at 2K), whatever tier was asked, with its mask sent as one more image. Without the
+ * base's size, either rate.
+ */
+function maskEditCost(
+  manifest: ModelManifest,
+  price: PerImagePriceModel,
+  req: EstimateRequest,
+  count: number,
+  speedLabel: string | undefined,
+): CostEstimate {
+  const rows = price.inpaint!.byPixels;
+  const base = req.inputImageSizes?.[0];
+  const amounts = base ? [pixelPriceFor(rows, base.width * base.height)] : rows.map((r) => r.usd);
+  const low = Math.min(...amounts);
+  const high = Math.max(...amounts);
+  const tier = base ? (low === rows[0]!.usd ? "1K" : "2K") : undefined;
+  const each = moneyRange(low, high, price.currency);
+  const detail = [tier, speedLabel].filter(Boolean).join(", ");
+  const images: CostEstimate = imagesRow(
+    price,
+    {
+      currency: price.currency,
+      min: round(low * count),
+      max: round(high * count),
+      confidence: base ? "exact" : "estimated",
+      basis: detail ? t("cost.basisWith", { count, each, detail }) : t("cost.basis", { count, each }),
+      pricedAt: price.pricedAt,
+    },
+    count,
+    tier,
+  );
+  const withBase = withInputs(manifest, price, req, count, images);
+  const rate = price.inputImage;
+  if (!rate || "usd" in rate || !rate.countsMask) return withBase;
+  // The mask, sent as one more image at the base's size.
+  const tokens = inputImageTokens(rate.tokens, base);
+  const calls = inOneCall(manifest, req) ? 1 : count;
+  return withPart(withBase, {
+    part: "inputs",
+    min: (tokens.min * rate.perMTok * calls) / 1e6,
+    max: (tokens.max * rate.perMTok * calls) / 1e6,
+    count: 1,
+  });
+}
+
+/**
+ * An upscale: its tier's rate, and nothing for the image sent in (measured). One the image is too
+ * small for goes via another tier first, and both steps are billed; without the image's size, the
+ * range runs from one step to two.
+ */
+function upscaleCost(
+  manifest: ModelManifest,
+  price: PerImagePriceModel,
+  req: EstimateRequest,
+  speedLabel: string | undefined,
+): CostEstimate {
+  const rules = manifest.capabilities.upscale;
+  const tiers = price.upscale!.tiers;
+  const tier = (req.resolution ?? rules?.default) as ResolutionTier | undefined;
+  const usdOf = (at: ResolutionTier | undefined) => tiers.find((r) => r.tier === at)?.usd;
+  const target = usdOf(tier);
+  if (!rules || !tier || target === undefined) return unknownCost(price.pricedAt);
+  const source = req.inputImageSizes?.[0];
+  const step = rules.steps?.find((s) => s.tier === tier);
+  const via = source ? upscaleStep(rules, tier, source) : step?.via;
+  const viaUsd = via ? (usdOf(via) ?? 0) : 0;
+  // Unknown size: two steps at most, one at least.
+  const min = source || !step ? target + viaUsd : target;
+  const max = target + viaUsd;
+  const detail = [tier, speedLabel].filter(Boolean).join(", ");
+  const steps: NonNullable<CostEstimate["breakdown"]> = [
+    ...(via ? [{ part: "step" as const, tier: via, min: source || !step ? viaUsd : 0, max: viaUsd }] : []),
+    { part: "step", tier, min: target, max: target },
+  ];
+  const each = formatMoney(target, price.currency, true);
+  const basis = via
+    ? [
+        t("cost.basisWith", { count: 1, each: formatMoney(viaUsd, price.currency, true), detail: via }),
+        t("cost.basisWith", { count: 1, each, detail }),
+      ].join(" + ")
+    : t("cost.basisWith", { count: 1, each, detail });
+  return {
+    currency: price.currency,
+    min: round(min),
+    max: round(max),
+    confidence: min === max ? "exact" : "estimated",
+    basis,
+    pricedAt: price.pricedAt,
+    breakdown: steps,
+  };
 }
 
 function perToken(

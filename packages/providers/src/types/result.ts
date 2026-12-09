@@ -1,4 +1,4 @@
-import type { CostActual, JobState, LayerOpParams, SpeedId } from "@openfield/core";
+import type { CostActual, JobState, LayerOpParams, SpeedId, UpscaleOpParams } from "@openfield/core";
 import type { ProviderError } from "./errors";
 
 // §6.6, §6.7. In-process result types: they never cross HTTP as-is, so they aren't core schemas.
@@ -29,6 +29,10 @@ export interface GeneratedImage {
    * base as the job's image and each layer beside it.
    */
   layer?: LayerOpParams;
+  /** A layered SVG that came with the image, already kept through ctx.assets.writeFile. */
+  svg?: { fileId: string; bytes: number };
+  /** An upscale's record: the tier, the one it went through first, and the size it came from. */
+  upscale?: UpscaleOpParams;
 }
 
 export interface ProviderUsage {

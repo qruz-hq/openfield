@@ -1,0 +1,53 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/v1beta/models/gemini-nano-banana-3:generateContent"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=UTF-8"
+    },
+    "body": {
+      "candidates": [
+        {
+          "content": {
+            "parts": [
+              {
+                "inlineData": {
+                  "mimeType": "image/png",
+                  "data": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAAsSAAALEgHS3X78AAACeklEQVQ4jYWTe0hTcRTHr68/zHQZM6hcrrlXbW2pFEFgUdh6yGDQRJT8swdZ2vyrBK/0sCIVRaH6x0Jig5WpuOhhbo3Fwloq2XDbNTaHjwhECkVt2/3Grle91qQDPy7ncL6fc879nR9BsAYgDkD8sk+AYHybzZZIkuRq/H8GIBVAFoAkTjQKi1tPEMd+t7k81rZOR+OEpf9OyD70ZAhA3o/gaPEU5VawOYn/gMAG6DlkDnpeD7X2ngD5PDdc/kCNXtfTMY+1B4HgaAObGx9zHKx2Ifgw0DlZc3c/dIYd4ZqKfPplVWl45Cb5+0tz08QkRRlijgKWOu6nDFRlFZxqJf02V4FHB6W0UavAsPYQXgiFEef5C5jyeq9yNQSnOj/Q0jwV1BZgvusxPXPtEsaOHcZXlQr9Mjks2eJwKy8dn+/VfweQsaI1m80JUWcGODJQWoKAToOZh7cx3URivEwHat9eDEilsIjEaOSlo6ukFACORjWMFixgevbnyU9FRRjJ2QP/8Xz4NfnwHciDW7EbH8USdAiyUL9pM919pgwLs7OnmA4YALk0CwCZq/LK/KBKCU+OmnbL5RiWyTEokcG2MxvtmZl0A38L7NXVCwB2Ld8Kwf2rXpPp3Xu1Gi65POySSJnKdlE2U72BnxFpU6rge9bh+Pv2iOUx5oDTzrPnYErjhV6JxBGLUEQbBVl0y9btkdrkDSHbxXIsLi4WczUExxia3+Fo7ynQoDklNdKUxkPdxjTUJqdEugsLEXA4jNzc9ZYpxdfX1/Lm+o1vlssVv6LHeqsuQFmt96PvZE3rSw5DWwlwQNG9F7AniX2t61ZeA4i173q9PiEW4A9KPKQLysM5HAAAAABJRU5ErkJggg=="
+                },
+                "thoughtSignature": "[stripped]"
+              }
+            ],
+            "role": "model"
+          },
+          "finishReason": "STOP",
+          "index": 0
+        }
+      ],
+      "usageMetadata": {
+        "promptTokenCount": 14,
+        "candidatesTokenCount": 1120,
+        "totalTokenCount": 1668,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 14
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1120
+          }
+        ],
+        "thoughtsTokenCount": 534,
+        "serviceTier": "standard"
+      },
+      "modelVersion": "gemini-nano-banana-3",
+      "responseId": "oCYZa92uLdbj4t4PneqcOA"
+    }
+  }
+}

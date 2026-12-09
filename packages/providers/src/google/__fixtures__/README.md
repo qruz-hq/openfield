@@ -43,4 +43,17 @@ Each file is one exchange:
 
 The speed and batch files follow the [generateContent reference](https://ai.google.dev/api/generate-content) (`serviceTier`, `UsageMetadata.serviceTier`) and the [Batch API reference](https://ai.google.dev/api/batch-mode) (`Operation`, `GenerateContentBatch`, `InlinedResponse`) as of 2026-09-23.
 
+`nano-banana-3/` is different: those are **recorded** answers from live calls on 2026-12-09 (see `../README.md`, "Nano Banana 3 and 2.1"), with every image shrunk to 16 px, the SVG's embedded images swapped for a stub and thought signatures removed. The mask edit's answer is from a synthetic test image, never a library one. Their token counts are as Google billed them.
+
+| File | Call | Shows |
+|---|---|---|
+| `nano-banana-3/generate.json` | 1K image, thinking medium | one JPEG, cost from usage |
+| `nano-banana-3/transparent.json` | 1K, `background: TRANSPARENT` | an RGBA PNG |
+| `nano-banana-3/layers.json` | 4 layers from an image, thinking high, PNG | four PNG parts, background first |
+| `nano-banana-3/upscale.json` | `task: UPSCALE` 1K to 2K | 1 prompt token: the image sent isn't billed |
+| `nano-banana-3/svg.json` | `task: SVG_LAYERING` | tool call parts, then the SVG, then its PNG preview |
+| `nano-banana-3/mask-edit.json` | Paint area, BASE_IMAGE and MASK, 1152 × 1536 | billed at 2K, the base's size back |
+| `nano-banana-3/sketch.json` | Sketch & point, numbered marks drawn on | marks left out of the result |
+| `nano-banana-3/nb21-generate.json` | Nano Banana 2.1, 3:2, web and image search | 1264 × 848 JPEG |
+
 **Replace them with recorded exchanges** the first time someone runs the live suite with a real key (`OPENFIELD_CONFORMANCE=live`). Remove the key and any auth headers before committing, and swap large images for small ones.

@@ -174,7 +174,9 @@ describe.each(kits.map((kit) => [kit.provider.meta.id, kit] as const))("%s", (_i
           expect(first.min).toBeLessThanOrEqual(first.max);
           if (manifest.price.kind === "per_image") {
             const row = manifest.price.tiers.find((p) => p.tier === resolution);
-            if (row) expect(first.min).toBeCloseTo(row.usd * 3, 6);
+            // Thinking and the like are billed on top: the images' own row says what they cost.
+            const images = first.breakdown?.find((r) => r.part === "images")?.min ?? first.min;
+            if (row) expect(images).toBeCloseTo(row.usd * 3, 6);
             expect(first.pricedAt).toBe(manifest.price.pricedAt);
           }
           if (manifest.price.kind !== "unknown") expect(manifest.price.sourceUrl).toMatch(/^https:\/\//);

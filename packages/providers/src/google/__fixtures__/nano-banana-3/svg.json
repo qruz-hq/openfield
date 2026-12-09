@@ -1,0 +1,101 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/v1beta/models/gemini-nano-banana-3:generateContent"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=UTF-8"
+    },
+    "body": {
+      "candidates": [
+        {
+          "content": {
+            "parts": [
+              {
+                "thoughtSignature": "[stripped]",
+                "toolCall": {
+                  "toolType": "MEDIA_PROCESSING",
+                  "id": "call_13582756962528595529"
+                }
+              },
+              {
+                "thoughtSignature": "[stripped]",
+                "toolResponse": {
+                  "toolType": "MEDIA_PROCESSING",
+                  "id": "call_13582756962528595529"
+                }
+              },
+              {
+                "thoughtSignature": "[stripped]",
+                "toolCall": {
+                  "toolType": "MEDIA_PROCESSING",
+                  "id": "call_10661885283878877630"
+                }
+              },
+              {
+                "thoughtSignature": "[stripped]",
+                "toolResponse": {
+                  "toolType": "MEDIA_PROCESSING",
+                  "id": "call_10661885283878877630"
+                }
+              },
+              {
+                "thoughtSignature": "[stripped]",
+                "toolCall": {
+                  "toolType": "MEDIA_PROCESSING",
+                  "id": "call_7523496704792013575"
+                }
+              },
+              {
+                "thoughtSignature": "[stripped]",
+                "toolResponse": {
+                  "toolType": "MEDIA_PROCESSING",
+                  "id": "call_7523496704792013575"
+                }
+              },
+              {
+                "inlineData": {
+                  "mimeType": "image/svg+xml",
+                  "data": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmlld0JveD0iMCAwIDEwMjQgMTAyNCIgd2lkdGg9IjEwMjQiIGhlaWdodD0iMTAyNCI+CiAgPGRlZnM+CiAgICA8c3R5bGU+QGltcG9ydCB1cmwoJ2h0dHBzOi8vZm9udHMuZ29vZ2xlYXBpcy5jb20vY3NzMj9mYW1pbHk9TW9udHNlcnJhdDp3Z2h0QDgwMCcpOzwvc3R5bGU+CgogICAgCiAgICA8ZmlsdGVyIGlkPSJjdXAtc2hhZG93LXNvZnQiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iLTMwJSIgeT0iLTMwJSIgd2lkdGg9IjE2MCUiIGhlaWdodD0iMTYwJSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KICAgICAgPGZlRmxvb2QgZmxvb2QtY29sb3I9IiMwOTE0MGUiIGZsb29kLW9wYWNpdHk9IjAuNDgiIHJlc3VsdD0ic2hhZG93Q29sb3IiIC8+CiAgICAgIDxmZUNvbXBvc2l0ZSBpbj0ic2hhZG93Q29sb3IiIGluMj0iU291cmNlQWxwaGEiIG9wZXJhdG9yPSJpbiIgcmVzdWx0PSJzaWxob3VldHRlIiAvPgogICAgICA8ZmVHYXVzc2lhbkJsdXIgaW49InNpbGhvdWV0dGUiIHN0ZERldmlhdGlvbj0iMjQiIHJlc3VsdD0iYmx1cnJlZFNoYWRvdyIgLz4KICAgIDwvZmlsdGVyPgoKICAgIDxmaWx0ZXIgaWQ9ImN1cC1zaGFkb3ctY29udGFjdCIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSItMzAlIiB5PSItMzAlIiB3aWR0aD0iMTYwJSIgaGVpZ2h0PSIxNjAlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgogICAgICA8ZmVGbG9vZCBmbG9vZC1jb2xvcj0iIzA2MGUwOSIgZmxvb2Qtb3BhY2l0eT0iMC42NSIgcmVzdWx0PSJjb250YWN0Q29sb3IiIC8+CiAgICAgIDxmZUNvbXBvc2l0ZSBpbj0iY29udGFjdENvbG9yIiBpbjI9IlNvdXJjZUFscGhhIiBvcGVyYXRvcj0iaW4iIHJlc3VsdD0iY29udGFjdFNpbCIgLz4KICAgICAgPGZlR2F1c3NpYW5CbHVyIGluPSJjb250YWN0U2lsIiBzdGREZXZpYXRpb249IjEwIiByZXN1bHQ9ImJsdXJyZWRDb250YWN0IiAvPgogICAgPC9maWx0ZXI+CgogICAgCiAgICA8ZyBpZD0ic3ViamVjdC1jdXAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAsIDApIj4KICAgICAgPGltYWdlIGhyZWY9ImRhdGE6aW1hZ2UvcG5nO2Jhc2U2NCxpVkJPUncwS0dnbz0iIHg9IjAiIHk9IjAiIHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiIC8+CiAgICA8L2c+CgogICAgCiAgICA8ZyBpZD0idGl0bGUtZnJlc2gtYnJldyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCwgMCkiPgogICAgICA8dGV4dCB4PSI1MTIiIHk9IjI2MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IiZhcG9zO01vbnRzZXJyYXQmYXBvczssIHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI4MDAiIGZvbnQtc2l6ZT0iMTE2IiBsZXR0ZXItc3BhY2luZz0iNSIgdGV4dC1yZW5kZXJpbmc9Imdlb21ldHJpY1ByZWNpc2lvbiI+RlJFU0ggQlJFVzwvdGV4dD4KICAgIDwvZz4KICA8L2RlZnM+CgogIAogIDxnIGlkPSJiYWNrZ3JvdW5kLWxheWVyIj4KICAgIDxpbWFnZSBocmVmPSJkYXRhOmltYWdlL3BuZztiYXNlNjQsaVZCT1J3MEtHZ289IiB4PSIwIiB5PSIwIiB3aWR0aD0iMTAyNCIgaGVpZ2h0PSIxMDI0IiAvPgogIDwvZz4KCiAgCiAgPGcgaWQ9ImxheWVyLWN1cCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCwgMCkiPgogICAgCiAgICA8ZyBmaWx0ZXI9InVybCgjY3VwLXNoYWRvdy1zb2Z0KSIgcG9pbnRlci1ldmVudHM9Im5vbmUiIHN0eWxlPSJtaXgtYmxlbmQtbW9kZTogbXVsdGlwbHk7Ij4KICAgICAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTk1LCA3NjYpIHNjYWxlKDAuNzgsIDAuMjIpIHNrZXdYKC01NikgdHJhbnNsYXRlKC01MDUsIC03NjYpIj4KICAgICAgICA8dXNlIGhyZWY9IiNzdWJqZWN0LWN1cCIgLz4KICAgICAgPC9nPgogICAgPC9nPgogICAgCiAgICA8ZyBmaWx0ZXI9InVybCgjY3VwLXNoYWRvdy1jb250YWN0KSIgcG9pbnRlci1ldmVudHM9Im5vbmUiIHN0eWxlPSJtaXgtYmxlbmQtbW9kZTogbXVsdGlwbHk7Ij4KICAgICAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTA4LCA3NjgpIHNjYWxlKDAuNDUsIDAuMDgpIHRyYW5zbGF0ZSgtNTA1LCAtNzY4KSI+CiAgICAgICAgPHVzZSBocmVmPSIjc3ViamVjdC1jdXAiIC8+CiAgICAgIDwvZz4KICAgIDwvZz4KICAgIAogICAgPHVzZSBocmVmPSIjc3ViamVjdC1jdXAiIC8+CiAgPC9nPgoKICAKICA8ZyBpZD0ibGF5ZXItdHlwb2dyYXBoeSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCwgMCkiPgogICAgPHVzZSBocmVmPSIjdGl0bGUtZnJlc2gtYnJldyIgZmlsbD0iI0YyRTdDRiIgb3BhY2l0eT0iMC45NyIgLz4KICA8L2c+Cjwvc3ZnPg=="
+                }
+              },
+              {
+                "inlineData": {
+                  "mimeType": "image/png",
+                  "data": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAACXBIWXMAAAsSAAALEgHS3X78AAACvUlEQVQokTXSyYscZRjH8YII2YTMTGfSWy291frWW+v7vrUvXV1V3VVd3TPT7TQJigTmIOohQZAQRQzmYIy5uEGigycTT4Jn/zrpiPA9Pp/T76FAbIPYViJLCk3R13lPGzvqEMmsLbKmwGgTGo57YNSRB22JPRZoysp9mBIQIzmyRN/gPX3swBEBHJJpg+/pkw4YtvfX3B2B6UgcFTbZ5v52d7Fbv3969uGmvtdk27m7TPwmmW2KsEmTdZqsUpQRPbL66ojKd8tvnj9+dfn9mz9/fnn5/MWPT379/cWjJw8ePP749ZufXl1+9/K3Z189/eyP1z88fPRRS2Qp/zSPt+X0fJHfXc52Vbot402B6gjVsbdOSRXgRaBnWJti3ocdbUSZVaAvPFi4au6AGQGFo6QWDCEM4MTXekRhsMQgsWvyXWPSNyYULF1YOmrpKDmBBTGMocneqpWDh8X42f3sgzXhfJV1FAaLfYvvGmMKzl213CcVxFk4K639Sc799bn79xfJP9++98tFqBpDwZUZItO20Ld5yqwjrQ60OgAL3668L7fo6y18uuE/rcTKYmX6QAKsaXAckRks0Uik8HpqrRKzifU6NOrwYq7eNdt293r/3XcOr1K9zq0RlgWFZpHYs4WexVPkLMcnGVonVhNrTVwV1ka7bdI36aNr7ZtXbh/e6LDHXYW9ow6OJaYl0JS7LZ2zGT7N0Gpv8DIKDG7QunZ4/crRwY39OyhcS6Rbk/4Rv48KzufeW0NOpqRJ7GWsF94ESaw+Gbhg4KkslvoW39HGbTjc7xCcz/1t6W5ycjLFTYqqyFoEehWA0uUTc+hDzlEYJDL225BIhf8D5zTDqxQtY7sK9dIFM6JkWJ7aYmwKkTEOtKGnDl1ARbsqPF/4m8I7m5H1FDeJXUVG6cHCATkG/5nE5ENj7KsDB/wLD26sVMELI/AAAAAASUVORK5CYII="
+                },
+                "thoughtSignature": "[stripped]"
+              }
+            ],
+            "role": "model"
+          },
+          "finishReason": "STOP",
+          "index": 0
+        }
+      ],
+      "usageMetadata": {
+        "promptTokenCount": 35,
+        "candidatesTokenCount": 5147,
+        "totalTokenCount": 13560,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 35
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "IMAGE",
+            "tokenCount": 2240
+          }
+        ],
+        "thoughtsTokenCount": 8378,
+        "serviceTier": "standard"
+      },
+      "modelVersion": "gemini-nano-banana-3",
+      "responseId": "OCYZa8jvBeHujuMPgeeGoQ4"
+    }
+  }
+}

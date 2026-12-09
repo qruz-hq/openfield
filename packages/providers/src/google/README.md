@@ -73,6 +73,40 @@ The probe ran the storage and disconnect tests on free-tier text models (`gemini
 
 If Google adds background support for an image model, that speed can move onto Interactions and into `resumableSpeeds`, with no runner change: POST with `background: true`, keep the returned `id` as the handle's `providerRef`, poll `GET /v1beta/interactions/{id}` until `status` is terminal, and read the image from `steps[type=model_output].content[type=image].data` (base64 JPEG). Map a 404 on that read to `notFoundError()`, and keep `DELETE` for cleanup.
 
+## Nano Banana 3 and 2.1
+
+`gemini-nano-banana-3` and `gemini-nano-banana-2.1` are listed after the three older models, so a first key still picks Nano Banana Pro as the default model. Both bill by token: input $1.50, text and thinking $7.50, image out $30 per 1M (1K 1,120 tokens, 2K 1,680, 4K 3,780, 8K 11,340; Nano Banana 2.1 draws 4K in 2,520, so $0.0756); Batch is half. A finished run is priced from `usageMetadata` (`costOf` in `map-response.ts`), so thinking and an SVG's text are paid as billed. Estimates add a thinking range by level from the runs below.
+
+Both: up to 14 references, thinking `MINIMAL`, `MEDIUM` (default) or `HIGH`, Search the web, Search images (`googleSearch.searchTypes`; web alone stays the bare `googleSearch: {}`), Sketch & point. Nano Banana 3 only: Paint area with its own mask, transparent background, PNG or JPEG out, layers, upscale, "SVG with editable text" (`providerOptions.fileType: "svg"`) and 8K. Nano Banana 2 also gets Search images.
+
+How each job is sent (all on `generateContent`, field names confirmed live):
+
+- Paint area: the prompt, then the base and the mask as parts with `imageMetadata.referenceType` `BASE_IMAGE` and `MASK`, then any references. The mask is sent opaque black and white, white changing (`readMaskAsBlackAndWhite`). No size or aspect: the result keeps the base's size. Always PNG out. The base must be at most 2048 × 2048 pixels in all, at least 512 on the short side, within 8:1 and opaque; the server refuses anything else before a run (`capabilities.maskEdit`). Keep the rest of the image is off by default (`maskEdit.keepRest`): outside the mask the model leaves PNG pixels within ±1 past about 32 px from the edge.
+- Sketch & point: every mark is drawn onto the image with its number in a badge (`marks.ts`, drawn by the server), and the prompt names each by number with its note and material, never its colour. Marks with a mask stay a whole-image edit.
+- Layers: the prompt asks for exactly N full-canvas layers, the background first (`layersPrompt`), with thinking `HIGH`, PNG out and the background left to the model. N counts the background (`layers.countsBase`): 3 to 6, default 4. The model sometimes returns one more or one fewer.
+- Upscale: `imageConfig.task: "UPSCALE"` and an `imageSize` of 2K, 4K or 8K, with the image alone (text or an aspect ratio is refused). 8K needs an image above the 1K tier (more than 2,048 patches of 32 px, or a long side of 4096); a smaller one goes to 2K first, in the same run, and both steps are billed.
+- SVG: `task: "SVG_LAYERING"`, `responseModalities: ["TEXT", "IMAGE"]`, thinking `HIGH`, no tools or background. The answer holds tool call parts (`MEDIA_PROCESSING`), then the `image/svg+xml` part, then a PNG preview. The PNG is the library image; the SVG is stored beside it and only served as a download.
+- Transparent: `imageConfig.background: "TRANSPARENT"`, which always answers a PNG.
+
+Timeouts: 120 s per call, 600 s for layers, an SVG, an upscale and 4K or 8K on Nano Banana 3 (300 s for 2.1 at 4K), from `limits.heavyRequestTimeoutMs`.
+
+Measured live on 2026-12-09 (Standard, prices worked out from the usage reported):
+
+| Call | Time | Out | Usage | Cost |
+|---|---|---|---|---|
+| NB3 1K image, medium | 8.8 s | JPEG 1024 × 1024 | 1,120 image, 713 thinking | $0.0390 |
+| NB3 1K transparent | 7.7 s | RGBA PNG 1024 × 1024 | 1,120 image, 534 thinking | $0.0376 |
+| NB3 4 layers from a 1K image, high | 87.5 s | 4 PNGs 1024 × 1024, layer 0 opaque | 1,224 in, 4,480 image, 15,191 thinking | $0.2502 |
+| NB3 upscale 1K to 2K | 12.9 s | JPEG 2048 × 2048 | 1 prompt token, 1,680 image | $0.0504 |
+| NB3 SVG at 1K, high | 78.8 s | 2.7 MB SVG + PNG 1024 × 1024 | 2,240 image, about 2,900 text, 8,378 thinking | $0.1519 |
+| NB3 Paint area, 1152 × 1536 base | about 16 s | PNG at the base's size | 2,240 in, 1,680 image (2K) | $0.0617 |
+| NB3 Sketch & point, 1K | 13.3 s | PNG 864 × 1152 | 1,189 in, 1,120 image, 1,319 thinking | $0.0453 |
+| NB 2.1 1K 3:2, medium, both searches | 19.2 s | JPEG 1264 × 848 | 1,120 image, 669 other text, 820 thinking | $0.0448 |
+
+A 4-layer split costs about $0.25, not the $0.22 the design first showed: thinking alone was $0.114. An SVG is about $0.15, not $0.07. A Paint area edit bills at 1K for a base up to 1024 × 1024 and at 2K above, whatever tier was asked.
+
+Not verified: 8K (never run live, $0.3402 an image), Batch for either model (priced at half, limited to generations and plain edits), the output sizes of 4K and 8K upscales (`upscaleSize` follows the model page's tables), thinking at minimal and high on a plain image, and where exactly the Paint area pixel limit sits between 4.19 and 5.76 MP. Google's docs say an upscale bills 1,120 tokens per image sent; live it billed 1. Nano Banana Pro, 2 and 2 Lite keep their prices and speeds: Standard prices match the pricing page today, but its Batch, Flex and Priority tabs for them couldn't be read clearly, so those weren't changed.
+
 ## Verified
 
 - The three model ids and their Nano Banana names (models page).
@@ -110,7 +144,7 @@ If Google adds background support for an image model, that speed can move onto I
 
 ## Discovery
 
-`GET /v1beta/models` doesn't say which models make images, so `recognise()` accepts only the three families, optionally followed by `-preview` and a `-MM-YYYY` snapshot date. A recognised new id borrows its family's capabilities and shows as, for example, "Nano Banana Pro (preview)", but only when the key doesn't also list the family's own id: otherwise the picker would show the same model twice. Everything else is listed in Settings as not supported.
+`GET /v1beta/models` doesn't say which models make images, so `recognise()` accepts only the five families, optionally followed by `-preview` and a `-MM-YYYY` snapshot date. A recognised new id borrows its family's capabilities and shows as, for example, "Nano Banana Pro (preview)", but only when the key doesn't also list the family's own id: otherwise the picker would show the same model twice. Everything else is listed in Settings as not supported.
 
 ## Fixtures
 

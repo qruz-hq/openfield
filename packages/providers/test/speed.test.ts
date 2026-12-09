@@ -265,8 +265,14 @@ describe("the settings modal's helpers", () => {
       );
     expect(offering("flex")).toEqual(["Nano Banana Pro"]);
     expect(offering("priority")).toEqual(["Nano Banana Pro"]);
-    expect(offering("batch")).toEqual(["Nano Banana Pro", "Nano Banana 2", "Nano Banana 2 Lite"]);
-    expect(offering("standard")).toHaveLength(3);
+    expect(offering("batch")).toEqual([
+      "Nano Banana Pro",
+      "Nano Banana 2",
+      "Nano Banana 2 Lite",
+      "Nano Banana 3",
+      "Nano Banana 2.1",
+    ]);
+    expect(offering("standard")).toHaveLength(5);
   });
 
   test("a patch: defaults unset, others set, the cap separate", () => {
