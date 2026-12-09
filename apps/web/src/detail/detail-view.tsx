@@ -2,9 +2,12 @@ import "./detail.css";
 import {
   type AssetDetailResponse,
   type AssetListItem,
+  formatBytes,
+  formatPrice,
   type JobSetWithJobs,
   type LibraryQuery,
   type ModelListItem,
+  newId,
   t,
 } from "@openfield/core";
 import { type EstimateRequest, estimate } from "@openfield/providers/manifest";
@@ -52,6 +55,7 @@ import { useReturnFocus } from "../lib/return-focus";
 import {
   copyImage,
   downloadOriginal,
+  downloadSvg,
   focusPromptSoon,
   focusVideoPromptSoon,
   reuseSettings,
@@ -91,6 +95,8 @@ import {
   stepNext,
   stepPrevious,
 } from "./stepping";
+import { upscaledInfo, upscaleModel } from "./upscale";
+import { UpscaleButton } from "./upscale-button";
 import {
   closeDetailView,
   type DetailTab,
@@ -100,6 +106,15 @@ import {
   useDetail,
 } from "./use-detail";
 import { VideoMedia, type VideoMediaHandle } from "./video-media";
+
+/** A library image's model, by name, as its own Info names it. */
+const modelNameOf = (
+  models: readonly ModelListItem[] | undefined,
+  asset: { providerId: string | null; modelId: string | null },
+) =>
+  models?.find((m) => m.providerId === asset.providerId && m.modelId === asset.modelId)?.displayName ??
+  asset.modelId ??
+  undefined;
 
 // The detail view (§4.0, design x7y6U): the image large on its blurred copy, the Info panel on the
 // right, and Previous and Next through the list it was opened from. It's a modal dialog over the
@@ -368,7 +383,25 @@ function DetailContent({
       : undefined;
   const prompt = jobSet?.promptOriginal ?? data?.asset.prompt ?? item.prompt;
   const modelName = model?.displayName ?? item.modelId ?? undefined;
-  const title = (layersTab.isLayer ? layerOf(data?.asset)?.name : undefined) ?? titleOf(prompt, modelName);
+  // An upscaled image says where it came from, titled after it with its tier (design KVEjVLrYwK).
+  const source = data?.lineage.ancestors[0];
+  const upscaled =
+    data && !isVideo
+      ? upscaledInfo(
+          data.asset,
+          source && source.id === data.asset.parentAssetId
+            ? { title: titleOf(source.prompt, modelNameOf(allModels, source)) }
+            : null,
+          titleOf(prompt, modelName),
+          modelName,
+        )
+      : null;
+  const title =
+    (layersTab.isLayer ? layerOf(data?.asset)?.name : undefined) ??
+    upscaled?.title ??
+    titleOf(prompt, modelName);
+  // A layered SVG made beside the image (design 5tLc9NpJLx): a note, its files and its own download.
+  const svgBytes = !isVideo ? data?.asset.svgBytes : undefined;
   // An edited image's original, mask and references (design Detail / Section / Edited from).
   const from = data && !isVideo ? editedFrom(data, modelName) : null;
   const deletedAt = item.deletedAt ?? data?.asset.deletedAt ?? null;
@@ -417,13 +450,21 @@ function DetailContent({
             min: jobSet.costEstimateUsd,
             max: jobSet.costEstimateUsd,
           })
-      : tightCost(estimate(model, request));
+      : (() => {
+          const cost = estimate(model, request);
+          // Beside Edit and Upscale the row has room for one amount: the most it may cost.
+          return tightCost(upscaleModel(allModels) && editable ? { ...cost, min: cost.max } : cost);
+        })();
   }
   const recreateInexact = !model?.capabilities.seed.supported || data?.asset.seed === null;
   // The Details panel's Cost row: a video's own row (§0.16). An image's panel doesn't have one yet.
   const knownCost = jobSet?.costActualUsd ?? jobSet?.costEstimateUsd ?? null;
+  // An upscale or an SVG shows its own cost, as drawn (KVEjVLrYwK, 5tLc9NpJLx).
+  const imageCost =
+    (upscaled || svgBytes) && data?.asset.costUsd != null ? formatPrice(data.asset.costUsd) : undefined;
   const detailCost =
-    !isVideo || knownCost === null
+    imageCost ??
+    (!isVideo || knownCost === null
       ? undefined
       : tightCost({
           currency: "usd",
@@ -432,7 +473,7 @@ function DetailContent({
           confidence: jobSet?.costActualUsd !== null ? "exact" : "estimated",
           basis: "",
           pricedAt: "",
-        });
+        }));
 
   // Through the registered closer: Recreate's Show can be clicked after this view has moved on.
   const workspacePath = isVideo ? "/video" : "/image";
@@ -479,6 +520,7 @@ function DetailContent({
     );
   };
 
+  const upscaler = upscaleModel(allModels);
   const actions: DetailActions = {
     recreatePrice,
     recreateInexact,
@@ -530,6 +572,38 @@ function DetailContent({
       );
     },
     onDeleteForGood: () => setConfirm("purge"),
+    noRecreate: upscaled !== null,
+    ...(svgBytes && {
+      onDownloadSvg: () =>
+        void downloadSvg(item, trashed).catch((error: unknown) => notifyError(errorMessage(error))),
+    }),
+    // Upscale runs like an edit: the Edit tab follows it and shows the new image (2qyvgfDQga).
+    ...(upscaler &&
+      editable &&
+      !layersTab.isLayer && {
+        upscale: (
+          <UpscaleButton
+            model={upscaler}
+            image={{ width: item.width, height: item.height }}
+            onUpscale={(choice) => {
+              const session = useEditSession.getState();
+              runner.submit(choice.estimate, async () => ({
+                input: {
+                  upscale: { idempotencyKey: newId(), model: upscaler.key, image: id, to: choice.tier },
+                },
+                count: 1,
+                maskVersion: session.maskVersion,
+                marksVersion: session.marksVersion,
+                prompt: "",
+                composite: false,
+                references: [],
+                estimate: choice.estimate,
+              }));
+              setTab("edit");
+            }}
+          />
+        ),
+      }),
   };
 
   // The keys that exist because the view does (§4.0). Keys typed into a field, a menu or the
@@ -662,6 +736,7 @@ function DetailContent({
               editing={editing}
               runner={runner}
               onZoomedChange={setZoomed}
+              svg={!!svgBytes}
             />
           )}
         </div>
@@ -771,6 +846,11 @@ function DetailContent({
               onOpenTab={() => setTab("layers")}
             />
           ) : undefined
+        }
+        note={upscaled?.note ?? (svgBytes ? t("svg.banner") : undefined)}
+        upscaled={upscaled ? { madeWith: upscaled.madeWith, tier: upscaled.to } : undefined}
+        files={
+          svgBytes && data ? t("svg.files", { size: formatBytes(data.asset.bytes + svgBytes) }) : undefined
         }
         layer={
           ownLayer && layersTab.stack

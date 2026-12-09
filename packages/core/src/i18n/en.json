@@ -2293,6 +2293,8 @@
       "lengthWithSound": "{seconds} s · with sound",
       "size": "Size",
       "sizeValue": "{width} × {height}",
+      "madeWith": "Made with",
+      "files": "Files",
       "sizeValueVideo": "{width} × {height} · {resolution}",
       "cost": "Cost",
       "created": "Created",
@@ -2682,7 +2684,14 @@
     "stepsNote": "Goes to {via} first, then {to}.",
     "from": "Upscaled from {name} ({width} × {height}).",
     "fromSteps": "Upscaled from {name} ({width} × {height}) in two steps, to {via} and then {to}.",
-    "approx": "About {width} × {height}"
+    "approx": "About {width} × {height}",
+    "size": "{width} × {height}",
+    "sizeSteps": "{width} × {height}, in two steps",
+    "to": "Upscale to",
+    "note": "Keeps the picture as it is, only bigger and sharper. Uses {model} and saves a new image.",
+    "titled": "{title} · {tier}",
+    "madeWith": "{model} · Upscale",
+    "sizeTier": "{width} × {height} ({tier})"
   },
   "svg": {
     "option": "SVG with editable text",
@@ -2690,6 +2699,9 @@
     "transparentNote": "Saves a PNG. Not with SVG.",
     "layered": "A layered file where you can change the words. A PNG copy goes to your library.",
     "files": "PNG + SVG ({size})",
-    "download": "Download SVG"
+    "download": "Download SVG",
+    "downloadPng": "Download PNG",
+    "pill": "SVG · text you can edit",
+    "banner": "This image has an SVG copy. Open it in Figma, Illustrator or a browser to change the words or move the parts."
   }
 }

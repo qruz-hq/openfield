@@ -35,6 +35,7 @@ export type Contracts = [
   Assert<Same<InferResponseType<Api["job-sets"]["$get"], 200>, JobSetsListResponse>>,
   Assert<Same<InferResponseType<Api["generate"]["$post"], 202>, JobSetAccepted>>,
   Assert<Same<InferResponseType<Api["edit"]["$post"], 202>, JobSetAccepted>>,
+  Assert<Same<InferResponseType<Api["upscale"]["$post"], 202>, JobSetAccepted>>,
   Assert<Same<InferResponseType<Api["usage"]["$get"], 200>, UsageResponse>>,
   Assert<Same<InferResponseType<Api["providers"][":id"]["settings"]["$get"], 200>, ProviderSettingsResponse>>,
   Assert<
@@ -43,6 +44,6 @@ export type Contracts = [
 ];
 
 test("route types line up with core schemas (checked by tsc)", () => {
-  const checked: Contracts["length"] = 12;
-  expect(checked).toBe(12);
+  const checked: Contracts["length"] = 13;
+  expect(checked).toBe(13);
 });

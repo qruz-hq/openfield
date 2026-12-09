@@ -3,6 +3,7 @@ import { type Ref, useCallback, useEffect, useImperativeHandle, useRef, useState
 import { useAssetDetail } from "../../api/hooks/library";
 import { thumbAt } from "../format";
 import { Media, type MediaHandle, type MediaInset } from "../media";
+import { SvgPill } from "../svg-pill";
 import { BrushOptions, EditToolbar, ShapeOptions, ZoomControl } from "./chrome";
 import {
   AfterLayer,
@@ -60,10 +61,21 @@ interface ImageMediaProps {
   /** The Edit tab's runs: the results strip and the Generating label show them. */
   runner: EditRunner;
   onZoomedChange: (zoomed: boolean) => void;
+  /** It has a layered SVG beside it: the pill on its corner says so (design 5tLc9NpJLx). */
+  svg?: boolean;
   ref?: Ref<ImageMediaHandle>;
 }
 
-export function ImageMedia({ item, expanded, label, editing, runner, onZoomedChange, ref }: ImageMediaProps) {
+export function ImageMedia({
+  item,
+  expanded,
+  label,
+  editing,
+  runner,
+  onZoomedChange,
+  svg = false,
+  ref,
+}: ImageMediaProps) {
   const media = useRef<MediaHandle>(null);
   const [zoom, setZoom] = useState(0);
   const tool = useEditSession((s) => s.tool);
@@ -235,6 +247,8 @@ export function ImageMedia({ item, expanded, label, editing, runner, onZoomedCha
             )
           ) : editing && runner.busy ? (
             <GeneratingLabel />
+          ) : svg && !editing ? (
+            <SvgPill />
           ) : null
         }
       >

@@ -104,6 +104,7 @@ const EXTENSIONS: Record<string, string> = {
   "image/webp": "webp",
   "image/avif": "avif",
   "image/gif": "gif",
+  "image/svg+xml": "svg",
   "image/heic": "heic",
   "image/heif": "heif",
   "video/mp4": "mp4",
