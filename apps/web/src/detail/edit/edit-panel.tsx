@@ -106,7 +106,8 @@ export function EditPanel({ item, runner, onOpen }: EditPanelProps) {
   const sends = sketch ? sketchComposite && marked : masked;
   const resolved = model ? resolveValues(model.capabilities, values, batch) : undefined;
   const base: EditBase = { assetId: item.id, width: item.width, height: item.height };
-  const plan: EditPlan = { base, masked: sends, ...(sketch && { sketch }) };
+  // Held back, Generate still shows what painting this image would cost: a mask edit at its size.
+  const plan: EditPlan = { base, masked: sends || !!block, ...(sketch && { sketch }) };
   const run = model ? runSpeedFor(model, editOpFor(model.capabilities, sends)) : undefined;
   const speed = run?.speed ?? "standard";
   // Sketch & point sends references too (design 42o8VYRkhr): the marks stay on this image, image 1.
@@ -310,6 +311,7 @@ export function EditPanel({ item, runner, onOpen }: EditPanelProps) {
             masked={sends}
             note={!sketch}
             {...(block && { noteText: block.size })}
+            resolution={sketch || !(model?.capabilities.ops.inpaint && model.capabilities.maskEdit)}
             aspect={!sketch}
             composite={composite}
             speed={speed}

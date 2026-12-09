@@ -1,11 +1,12 @@
 // biome-ignore lint/style/noRestrictedImports: tests run under Bun, never in the browser.
 import { beforeAll, describe, expect, test } from "bun:test";
 import { type ModelListItem, maskEditProblem, setFormatLocale } from "@openfield/core";
-import { estimateRun, resolveValues } from "@openfield/providers/manifest";
+import { editedSize, estimateRun, resolveValues } from "@openfield/providers/manifest";
 // biome-ignore lint/style/noRestrictedImports: the real manifests, so these tests follow the adapter.
 import { GOOGLE_MODELS } from "../../../packages/providers/src/google/models";
 import { maskEditBlock, pickEditModel } from "../src/detail/edit/plan";
 import { paintKeepsRest } from "../src/detail/edit/session";
+import { tightCost } from "../src/lib/cost";
 import { banana, flareEdit } from "./fixtures";
 
 beforeAll(() => setFormatLocale("en-US"));
@@ -73,6 +74,28 @@ describe("prices", () => {
     const plain = estimateRun(nb3, resolved, "", "standard", { edit: { base, masked: false, sketch: true } });
     expect(sketched).toEqual(plain);
     expect(painted.basis).not.toEqual(sketched.basis);
+  });
+
+  test("Paint area is priced at the image's own size, whatever Resolution says, and keeps that size", () => {
+    const at = (r: Record<string, unknown>, size = base) =>
+      tightCost(
+        estimateRun(nb3, resolveValues(nb3.capabilities, r, 1), "", "standard", {
+          edit: { base: size, masked: true },
+        }),
+      );
+    expect(at({})).toBe("~$0.041–0.046");
+    expect(at({ resolution: "4K" })).toBe("~$0.041–0.046");
+    expect(at({}, { ...base, width: 1152, height: 1536 })).toBe("~$0.058–0.063");
+    expect(
+      editedSize(nb3, resolveValues(nb3.capabilities, { resolution: "4K" }, 1), {
+        base,
+        masked: true,
+        composite: false,
+      }),
+    ).toEqual({
+      width: 1024,
+      height: 1024,
+    });
   });
 });
 
