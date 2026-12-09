@@ -30,6 +30,10 @@ describe("Upscale", () => {
     expect(eight && choiceSubtitle(eight)).toMatch(/^\d+ × \d+, in two steps$/);
     expect(eight?.estimate.breakdown?.filter((part) => part.part === "step")).toHaveLength(2);
     expect(choices.every((c) => c.price?.startsWith("~$"))).toBe(true);
+    // What the server prices it at: 4K in one step, 8K as 2K and then 8K.
+    expect(choices[1]?.estimate.max).toBeCloseTo(0.1134, 4);
+    expect(eight?.estimate.max).toBeCloseTo(0.3906, 4);
+    expect(upscaleChoices(nb3, { width: 1024, height: 1024 })[0]?.estimate.max).toBeCloseTo(0.0504, 4);
   });
 
   test("no tier the image is already as large as, and none for an image it won't take", () => {

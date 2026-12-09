@@ -27,5 +27,7 @@ describe("Nano Banana 3's layer price box", () => {
     // The layer rate leaves thinking out, so it's a plain per-image price.
     expect(counted.each).toBe(`$${((images?.max ?? 0) / (images?.count ?? 1)).toFixed(4)}`);
     expect(counted.extra).not.toBeNull();
+    // The server's price for 4 layers at 1K.
+    expect(counted.total).toBe("~$0.18–0.32");
   });
 });
