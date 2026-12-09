@@ -144,10 +144,14 @@ function fingerprintParams(node: EngineNode<GenerateParams>, ctx: EngineContext)
   const p = node.params;
   const key = modelKeyOf(p.model, ctx);
   const model = ctx.model(key);
+  // A layered SVG drops thinking and search when it runs, so a level left over from before hashes
+  // as the run it makes. Only SVG nodes, so every other node keeps the hash it had.
+  const sent =
+    model && p.providerOptions.fileType === "svg" ? generateExtras(model, p).providerOptions : undefined;
   const common = {
     prompt: p.prompt.trim(),
     enhancePrompt: p.enhancePrompt,
-    providerOptions: p.providerOptions,
+    providerOptions: sent ?? p.providerOptions,
     // Only a node that set them says so, so every other node hashes as it always has.
     ...(p.background && { background: p.background }),
     ...(p.output && { output: p.output }),

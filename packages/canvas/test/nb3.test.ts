@@ -185,4 +185,30 @@ describe("a Generate node's Advanced settings", () => {
     });
     expect(generateExtras(banana, { providerOptions: {} })).toEqual({});
   });
+
+  const fingerprintsOf = async (options: Record<string, Record<string, unknown>>) => {
+    const ctx = contextWith([nb3], { width: 1024, height: 1024 });
+    const doc = docOf(
+      Object.entries(options).map(([id, providerOptions]) =>
+        node(id, "image.generate", { params: { prompt: "a poster", model: nb3.key, providerOptions } }),
+      ),
+    );
+    return resolveFingerprints(planFingerprints(doc, specRegistry, ctx), new Map());
+  };
+
+  test("an SVG node hashes what it sends, so a thinking level left from before changes nothing", async () => {
+    const fp = await fingerprintsOf({
+      bare: { fileType: "svg" },
+      medium: { fileType: "svg", thinking: "medium" },
+      searched: { fileType: "svg", thinking: "minimal", grounding: true },
+    });
+    expect(fp.medium).toBe(fp.bare);
+    expect(fp.searched).toBe(fp.bare);
+  });
+
+  test("any other node still hashes its own settings", async () => {
+    const fp = await fingerprintsOf({ medium: { thinking: "medium" }, high: { thinking: "high" }, png: {} });
+    expect(fp.medium).not.toBe(fp.high);
+    expect(fp.medium).not.toBe(fp.png);
+  });
 });
