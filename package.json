@@ -30,11 +30,11 @@
     "desktop:sidecar": "bun run scripts/build-sidecar.ts"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.14",
-    "@modelcontextprotocol/sdk": "1.30.1",
-    "@playwright/test": "1.63.0",
-    "@types/bun": "1.4.2",
-    "typescript": "7.0.2"
+    "@biomejs/biome": "2.6.11",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@playwright/test": "1.66.1",
+    "@types/bun": "1.5.0",
+    "typescript": "7.1.2"
   },
   "engines": {
     "bun": ">=1.3.0"
